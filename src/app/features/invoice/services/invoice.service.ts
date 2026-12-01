@@ -255,8 +255,23 @@ export class InvoiceService {
   }
 
   exportPDF(invoiceId: string): void {
-    // Placeholder for PDF export functionality
-    console.log('Export PDF for invoice:', invoiceId);
+    this.http
+      .get(`${environment.apiUrl}/documents/invoices/${invoiceId}/pdf`, {
+        responseType: 'blob',
+      })
+      .subscribe({
+        next: (blob) => {
+          const url = URL.createObjectURL(blob);
+          const link = document.createElement('a');
+          link.href = url;
+          link.download = `invoice-${invoiceId}.pdf`;
+          link.click();
+          setTimeout(() => URL.revokeObjectURL(url), 0);
+        },
+        error: (error) => {
+          console.error('Failed to download invoice PDF', error);
+        },
+      });
   }
 
   cancelOrAdjust(invoiceId: string): void {
