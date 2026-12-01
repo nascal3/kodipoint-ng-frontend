@@ -249,9 +249,8 @@ export class InvoiceService {
     console.log('Record payment for invoice:', invoiceId);
   }
 
-  resendAlert(invoiceId: string): void {
-    // Placeholder for resend alert functionality
-    console.log('Resend alert for invoice:', invoiceId);
+  resendAlert(invoiceId: string): Observable<unknown> {
+    return this.sendInvoice(invoiceId, ['EMAIL', 'SMS']);
   }
 
   exportPDF({ id, invoiceNumber }: Pick<Invoice, 'id' | 'invoiceNumber'>): void {

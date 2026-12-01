@@ -5,6 +5,7 @@ import { PageEvent } from '@angular/material/paginator';
 import { debounceTime, distinctUntilChanged, Subject } from 'rxjs';
 import { MATERIAL_MODULES } from '@app/shared/material.imports';
 import { InvoiceService } from './services/invoice.service';
+import { SnackbarService } from '@app/shared/components/snackbar/snackbar.service';
 import type { Invoice, InvoiceDetails, InvoiceQueryParams, InvoiceSummaryResponse } from './models/invoice.model';
 import { CreateInvoiceModalComponent } from './create-invoice-modal/create-invoice-modal.component';
 
@@ -23,6 +24,7 @@ import { CreateInvoiceModalComponent } from './create-invoice-modal/create-invoi
 })
 export class InvoiceComponent {
   private readonly invoiceService = inject(InvoiceService);
+  private readonly snackbarService = inject(SnackbarService);
   private readonly searchInput$ = new Subject<string>();
 
   readonly invoices = this.invoiceService.getInvoices;
@@ -224,7 +226,10 @@ export class InvoiceComponent {
   }
 
   resendAlert(invoiceId: string): void {
-    this.invoiceService.resendAlert(invoiceId);
+    this.invoiceService.resendAlert(invoiceId).subscribe({
+      next: () => this.snackbarService.success('Invoice alert sent via SMS and email.'),
+      error: () => this.snackbarService.error('Could not resend the invoice alert. Please try again.'),
+    });
   }
 
   exportPDF(invoice: InvoiceDetails): void {
