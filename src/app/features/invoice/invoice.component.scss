@@ -1234,6 +1234,40 @@
       color: #475569;
       font-size: 18px;
     }
+
+    &.delivery-sent {
+      color: #047857;
+
+      ::ng-deep .mat-icon {
+        color: #047857;
+      }
+    }
+
+    &.delivery-pending {
+      color: #dc2626;
+
+      ::ng-deep .mat-icon {
+        color: #dc2626;
+      }
+    }
+  }
+}
+
+:host-context(html.dark-theme) .cell-delivery .delivery-action-btn {
+  &.delivery-sent {
+    color: #34d399;
+
+    ::ng-deep .mat-icon {
+      color: #34d399;
+    }
+  }
+
+  &.delivery-pending {
+    color: #fb7185;
+
+    ::ng-deep .mat-icon {
+      color: #fb7185;
+    }
   }
 }
 
@@ -1554,12 +1588,22 @@
 
   &.delivered {
     color: #047857;
+    --mat-chip-label-text-color: #047857;
     --mdc-chip-label-text-color: #047857;
+
+    ::ng-deep .mdc-evolution-chip__text-label {
+      color: #047857;
+    }
   }
 
   &.pending {
     color: #d97706;
+    --mat-chip-label-text-color: #d97706;
     --mdc-chip-label-text-color: #d97706;
+
+    ::ng-deep .mdc-evolution-chip__text-label {
+      color: #d97706;
+    }
   }
 }
 
@@ -1667,6 +1711,7 @@
   }
 
   .delivery-status.delivered {
+    --mat-chip-label-text-color: #34d399;
     --mdc-chip-label-text-color: #34d399;
     color: #34d399 !important;
 
@@ -1674,6 +1719,18 @@
     ::ng-deep .mat-mdc-chip-action-label,
     span {
       color: #34d399 !important;
+    }
+  }
+
+  .delivery-status.pending {
+    --mat-chip-label-text-color: #fbbf24;
+    --mdc-chip-label-text-color: #fbbf24;
+    color: #fbbf24 !important;
+
+    ::ng-deep .mdc-evolution-chip__text-label,
+    ::ng-deep .mat-mdc-chip-action-label,
+    span {
+      color: #fbbf24 !important;
     }
   }
 

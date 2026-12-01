@@ -210,6 +210,8 @@
               <button
                 mat-icon-button
                 class="delivery-action-btn"
+                [class.delivery-sent]="invoice.delivery.emailStatus === 'delivered'"
+                [class.delivery-pending]="invoice.delivery.emailStatus !== 'delivered'"
                 [matTooltip]="invoice.delivery.emailStatus || 'pending'"
                 [attr.aria-label]="'Email delivery ' + (invoice.delivery.emailStatus || 'pending')">
                 <mat-icon>mail_outline</mat-icon>
@@ -218,6 +220,8 @@
                 <button
                   mat-icon-button
                   class="delivery-action-btn"
+                  [class.delivery-sent]="invoice.delivery.smsStatus === 'ok'"
+                  [class.delivery-pending]="invoice.delivery.smsStatus !== 'ok'"
                   [matTooltip]="invoice.delivery.smsStatus || 'pending'"
                   [attr.aria-label]="'SMS delivery ' + (invoice.delivery.smsStatus || 'pending')">
                   <mat-icon>sms</mat-icon>
@@ -340,14 +344,22 @@
               <mat-icon class="channel-icon">email</mat-icon>
               <div class="delivery-info">
                 <span class="delivery-contact">{{ selectedInvoice()!.deliveryVerificationTrace.email }}</span>
-                <mat-chip class="delivery-status delivered">Delivered</mat-chip>
+                <mat-chip
+                  class="delivery-status"
+                  [ngClass]="selectedInvoice()!.delivery.emailStatus === 'delivered' ? 'delivered' : 'pending'">
+                  {{ selectedInvoice()!.delivery.emailStatus === 'delivered' ? 'Delivered' : 'Pending' }}
+                </mat-chip>
               </div>
             </div>
             <div class="delivery-item">
               <mat-icon class="channel-icon">phone</mat-icon>
               <div class="delivery-info">
                 <span class="delivery-contact">{{ selectedInvoice()!.deliveryVerificationTrace.phone }}</span>
-                <mat-chip class="delivery-status delivered">SMS Sent</mat-chip>
+                <mat-chip
+                  class="delivery-status"
+                  [ngClass]="selectedInvoice()!.delivery.smsStatus === 'ok' ? 'delivered' : 'pending'">
+                  {{ selectedInvoice()!.delivery.smsStatus === 'ok' ? 'SMS Sent' : 'Pending' }}
+                </mat-chip>
               </div>
             </div>
           </div>
