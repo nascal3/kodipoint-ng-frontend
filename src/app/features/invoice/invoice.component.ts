@@ -227,8 +227,8 @@ export class InvoiceComponent {
     this.invoiceService.resendAlert(invoiceId);
   }
 
-  exportPDF(invoiceId: string): void {
-    this.invoiceService.exportPDF(invoiceId);
+  exportPDF(invoice: InvoiceDetails): void {
+    this.invoiceService.exportPDF(invoice);
   }
 
   cancelOrAdjust(invoiceId: string): void {

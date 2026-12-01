@@ -254,9 +254,9 @@ export class InvoiceService {
     console.log('Resend alert for invoice:', invoiceId);
   }
 
-  exportPDF(invoiceId: string): void {
+  exportPDF({ id, invoiceNumber }: Pick<Invoice, 'id' | 'invoiceNumber'>): void {
     this.http
-      .get(`${environment.apiUrl}/documents/invoices/${invoiceId}/pdf`, {
+      .get(`${environment.apiUrl}/documents/invoices/${id}/pdf`, {
         responseType: 'blob',
       })
       .subscribe({
@@ -264,7 +264,7 @@ export class InvoiceService {
           const url = URL.createObjectURL(blob);
           const link = document.createElement('a');
           link.href = url;
-          link.download = `invoice-${invoiceId}.pdf`;
+          link.download = `${invoiceNumber.replace(/^#/, '')}.pdf`;
           link.click();
           setTimeout(() => URL.revokeObjectURL(url), 0);
         },
