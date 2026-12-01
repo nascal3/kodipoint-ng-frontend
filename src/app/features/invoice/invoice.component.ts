@@ -265,19 +265,10 @@ export class InvoiceComponent {
     return totalInvoiced > 0 ? (Number(summary.totalUnpaid) / totalInvoiced) * 100 : 0;
   }
 
-  formatKpiAmount(amount?: string): string {
+  formatAmount(amount: number | string = 0): string {
     return new Intl.NumberFormat('en-KE', {
       maximumFractionDigits: 0,
       useGrouping: true,
-    }).format(Number(amount ?? 0));
-  }
-
-  formatCurrency(amount: number): string {
-    return new Intl.NumberFormat('en-KE', {
-      style: 'currency',
-      minimumFractionDigits: 0,
-      maximumFractionDigits: 0,
-      useGrouping: true,
-    }).format(amount);
+    }).format(Number(amount));
   }
 }

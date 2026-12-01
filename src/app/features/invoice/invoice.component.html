@@ -19,7 +19,7 @@
         } @else {
           <div class="kpi-main-val">
             <span class="currency-prefix default">{{ invoiceSummary()?.currency ?? '--' }}</span>
-            <span class="amount-val default">{{ formatKpiAmount(invoiceSummary()?.totalInvoiced) }}</span>
+            <span class="amount-val default">{{ formatAmount(invoiceSummary()?.totalInvoiced) }}</span>
           </div>
         }
       </div>
@@ -42,7 +42,7 @@
         } @else {
           <div class="kpi-main-val">
             <span class="currency-prefix">{{ invoiceSummary()?.currency ?? '--' }}</span>
-            <span class="amount-val green">{{ formatKpiAmount(invoiceSummary()?.totalCollected) }}</span>
+            <span class="amount-val green">{{ formatAmount(invoiceSummary()?.totalCollected) }}</span>
           </div>
           <div class="kpi-progress-track">
             <div class="kpi-progress-fill fill-green" [style.width.%]="invoiceSummary()?.settledPercentage ?? 0"></div>
@@ -71,7 +71,7 @@
         } @else {
           <div class="kpi-main-val">
             <span class="currency-prefix">{{ invoiceSummary()?.currency ?? '--' }}</span>
-            <span class="amount-val red">{{ formatKpiAmount(invoiceSummary()?.totalUnpaid) }}</span>
+            <span class="amount-val red">{{ formatAmount(invoiceSummary()?.totalUnpaid) }}</span>
           </div>
           <div class="kpi-progress-track">
             <div class="kpi-progress-fill fill-red" [style.width.%]="unpaidPercentage"></div>
@@ -183,7 +183,7 @@
           <ng-container matColumnDef="amount">
             <th mat-header-cell *matHeaderCellDef class="header-amount">AMOUNT</th>
             <td mat-cell *matCellDef="let invoice" class="cell-amount">
-              {{invoice.currency}} &nbsp; {{ formatCurrency(invoice.amount) }}
+              {{invoice.currency}} &nbsp; {{ formatAmount(invoice.amount) }}
             </td>
           </ng-container>
 
@@ -302,13 +302,9 @@
               <div class="breakdown-row">
                 <span class="label">{{ item.description }}</span>
                 <span class="amount">
-                  {{ selectedInvoice()!.currency }} &nbsp; {{ formatCurrency(item.totalAmount) }}
+                  {{ selectedInvoice()!.currency }} &nbsp; {{ formatAmount(item.totalAmount) }}
                 </span>
               </div>
-            }
-
-            @if (selectedInvoice()!.balanceBroughtForward !== "0.00" || selectedInvoice()!.prepaymentBroughtForward !== "0.00") {
-              <mat-divider class="divider"></mat-divider>
             }
 
             @if (selectedInvoice()!.balanceBroughtForward !== "0.00") {
@@ -328,12 +324,10 @@
               </div>
             }
 
-            <mat-divider class="divider"></mat-divider>
-
             <div class="breakdown-row total">
               <span class="label">Total Payable</span>
               <span class="amount">
-                {{ selectedInvoice()!.currency }} &nbsp; {{ formatCurrency(selectedInvoice()!.totalPayable) }}
+                {{ selectedInvoice()!.currency }} &nbsp; {{ formatAmount(selectedInvoice()!.totalPayable) }}
               </span>
             </div>
           </div>
@@ -353,7 +347,7 @@
               <mat-icon class="channel-icon">phone</mat-icon>
               <div class="delivery-info">
                 <span class="delivery-contact">{{ selectedInvoice()!.deliveryVerificationTrace.phone }}</span>
-                <mat-chip class="delivery-status delivered">SMS OK</mat-chip>
+                <mat-chip class="delivery-status delivered">SMS Sent</mat-chip>
               </div>
             </div>
           </div>
