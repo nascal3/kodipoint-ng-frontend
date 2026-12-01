@@ -13,6 +13,7 @@ import {
   Validators,
 } from '@angular/forms';
 import {ErrorStateMatcher, MATERIAL_MODULES} from '@app/shared/material.imports';
+import parsePhoneNumber from 'libphonenumber-js/max';
 import {finalize} from 'rxjs';
 import {SnackbarService} from '@app/shared/components/snackbar/snackbar.service';
 import {SettingsService} from '../../services/settings.service';
@@ -126,6 +127,17 @@ export class ProfileSettingsComponent implements OnInit {
       nonNullable: true,
       validators: [Validators.email],
     }),
+    billingPhone: new FormControl('', {
+      nonNullable: true,
+      validators: [
+        (control) => {
+          const phone = control.value.trim();
+          return !phone || parsePhoneNumber(phone, { extract: false })?.isValid()
+            ? null
+            : { phoneNumber: true };
+        },
+      ],
+    }),
   });
   readonly passwordForm = new FormGroup(
     {
@@ -167,6 +179,7 @@ export class ProfileSettingsComponent implements OnInit {
           address: user.address,
           billingAddress: user.billingAddress || '',
           billingEmail: user.billingEmail || '',
+          billingPhone: user.billingPhone ?? '',
         });
         this.profileForm.controls.phone.markAsTouched();
         this.profileForm.controls.phone.markAsDirty();
@@ -189,14 +202,15 @@ export class ProfileSettingsComponent implements OnInit {
     if (this.profileForm.valid && !this.isUpdatingProfile()) {
       const formValue = this.profileForm.getRawValue();
       const profileData: UpdateProfileRequest = {
-        email: formValue.email,
-        firstName: formValue.firstName,
-        lastName: formValue.lastName,
-        address: formValue.address,
-        phone: formValue.phone,
-        organization: formValue.organization || '',
-        billingAddress: formValue.billingAddress|| '',
-        billingEmail: formValue.billingEmail || '',
+        email: formValue.email.trim(),
+        firstName: formValue.firstName.trim(),
+        lastName: formValue.lastName.trim(),
+        address: formValue.address.trim(),
+        phone: formValue.phone.trim(),
+        organization: formValue.organization.trim() || '',
+        billingAddress: formValue.billingAddress.trim() || '',
+        billingEmail: formValue.billingEmail.trim() || '',
+        billingPhone: formValue.billingPhone.trim() || null,
       };
 
       this.isUpdatingProfile.set(true);
@@ -216,6 +230,7 @@ export class ProfileSettingsComponent implements OnInit {
               address: updatedUser.address,
               billingAddress: updatedUser.billingAddress || '',
               billingEmail: updatedUser.billingEmail || '',
+              billingPhone: updatedUser.billingPhone ?? '',
             });
 
             const user: User = {

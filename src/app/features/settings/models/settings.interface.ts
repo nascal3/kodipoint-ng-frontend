@@ -2,6 +2,7 @@ export interface UserProfileResponse {
   address: string;
   billingAddress: string | null;
   billingEmail: string | null;
+  billingPhone: string | null;
   createdAt: string;
   email: string;
   firstName: string;
@@ -22,6 +23,7 @@ export interface UpdateProfileRequest {
   address: string;
   billingAddress?: string | null;
   billingEmail?: string | null;
+  billingPhone?: string | null;
   organization?: string | null;
   phone: string;
 }
