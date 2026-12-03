@@ -188,7 +188,7 @@
                 {{ tenant.tenant.identificationDocNumber || 'N/A' }}
                 </div>
                 <div class="identification-type">
-                {{ tenant.tenant.identificationDoc || 'N/A' }}
+                {{ formatIdentificationType(tenant.tenant.identificationDoc) }}
                 </div>
               </div>
             </td>

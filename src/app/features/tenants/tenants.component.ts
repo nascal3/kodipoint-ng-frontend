@@ -491,6 +491,10 @@ export class TenantsComponent implements OnInit {
     return calendarDate;
   }
 
+  formatIdentificationType(value: string | null | undefined): string {
+    return value ? value.replace(/_/g, ' ') : 'N/A';
+  }
+
   private formatDate(dateString: string): string {
     const date = new Date(dateString);
     return date.toLocaleDateString('en-GB', {day: 'numeric', month: 'short', year: 'numeric'});
