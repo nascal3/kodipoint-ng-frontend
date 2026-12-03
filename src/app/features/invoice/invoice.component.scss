@@ -1667,6 +1667,15 @@
   }
 }
 
+.action-buttons .action-btn.danger.disabled,
+.action-buttons .action-btn.danger:disabled {
+  color: #94a3b8;
+  background: #f1f5f9;
+  opacity: 0.72;
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
 :host-context(html.dark-theme) .inspector-content {
   color: #e2e8f0;
 
@@ -1774,6 +1783,15 @@
       background: rgba(244, 63, 94, 0.12);
     }
   }
+}
+
+:host-context(html.dark-theme) .inspector-content .action-btn.danger.disabled,
+:host-context(html.dark-theme) .inspector-content .action-btn.danger:disabled {
+  color: #728198;
+  background: #111c2a;
+  opacity: 0.72;
+  cursor: not-allowed;
+  pointer-events: none;
 }
 
 @media (max-width: 1023px) {
