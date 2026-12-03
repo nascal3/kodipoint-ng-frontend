@@ -213,6 +213,11 @@
 .charge-row mat-checkbox {
   flex: 1;
   min-width: 0;
+  --mat-checkbox-selected-icon-color: #3425d6;
+  --mat-checkbox-selected-checkmark-color: #fff;
+  --mat-checkbox-unselected-icon-color: #64748b;
+  --mat-checkbox-unselected-hover-icon-color: #475569;
+  --mat-checkbox-unselected-focus-icon-color: #475569;
 }
 
 .charge-copy {
@@ -411,6 +416,14 @@
 
 :host-context(html.dark-theme) .status-option ::ng-deep .mdc-form-field {
   color: #cbd5e1;
+}
+
+:host-context(html.dark-theme) .charge-row mat-checkbox {
+  --mat-checkbox-selected-icon-color: #60a5fa;
+  --mat-checkbox-selected-checkmark-color: #0a1928;
+  --mat-checkbox-unselected-icon-color: #94a3b8;
+  --mat-checkbox-unselected-hover-icon-color: #cbd5e1;
+  --mat-checkbox-unselected-focus-icon-color: #cbd5e1;
 }
 
 :host-context(html.dark-theme) .unit-form-error {
