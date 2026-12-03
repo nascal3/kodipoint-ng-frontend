@@ -1,0 +1,133 @@
+<div class="modal-backdrop" (click)="close()" (keydown.escape)="close()">
+  <section
+    class="invoice-modal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="cancel-adjust-title"
+    cdkTrapFocus
+    [cdkTrapFocusAutoCapture]="true"
+    (click)="$event.stopPropagation()"
+  >
+    <header class="modal-header">
+      <div class="header-copy">
+        <h2 id="cancel-adjust-title">
+          <mat-icon>edit_note</mat-icon>
+          <span>Cancel or Adjust Invoice</span>
+        </h2>
+        <p>Update due date and notes or void invoice {{ invoice().invoiceNumber }}</p>
+      </div>
+      <button class="close-button" type="button" aria-label="Close dialog" (click)="close()" [disabled]="isSubmitting()">
+        <mat-icon>close</mat-icon>
+      </button>
+    </header>
+
+    <form (ngSubmit)="saveChanges()">
+      <div class="modal-content">
+        <div class="invoice-summary">
+          <div class="invoice-identity">
+            <strong>{{ invoice().invoiceNumber }}</strong>
+            <span class="status-badge" [ngClass]="getStatusClass(invoice().status)">
+              {{ getStatusLabel(invoice().status) }}
+            </span>
+            <span class="tenant-property">{{ invoice().tenant }} • {{ invoice().propertyUnit }}</span>
+          </div>
+          <div class="invoice-total">
+            <span>Total Payable</span>
+            <strong>{{ invoice().currency }} {{ formatAmount(invoice().totalPayable) }}</strong>
+          </div>
+        </div>
+
+        <section class="details-section" aria-labelledby="editable-details-heading">
+          <h3 id="editable-details-heading">
+            <mat-icon>tune</mat-icon>
+            Editable Invoice Details
+          </h3>
+
+          <div class="field-group">
+            <mat-form-field appearance="outline" class="invoice-input due-date-field" subscriptSizing="dynamic">
+              <mat-label>Due Date</mat-label>
+              <input
+                matInput
+                id="invoice-due-date"
+                [matDatepicker]="dueDatePicker"
+                [formControl]="dueDateControl"
+                [min]="issueDateMin()"
+                required
+                cdkFocusInitial
+              />
+              <mat-hint>Adjust the payment deadline for this invoice.</mat-hint>
+              <mat-datepicker-toggle matIconSuffix [for]="dueDatePicker">
+                <mat-icon>calendar_today</mat-icon>
+              </mat-datepicker-toggle>
+              <mat-datepicker #dueDatePicker></mat-datepicker>
+              @if (dueDateControl.hasError('matDatepickerMin')) {
+                <mat-error>Due date cannot be before the issued date.</mat-error>
+              } @else if (dueDateControl.hasError('matDatepickerParse')) {
+                <mat-error>Enter a valid due date.</mat-error>
+              }
+              @if (dueDateControl.touched && dueDateControl.hasError('required')) {
+                <mat-error>A due date is required.</mat-error>
+              }
+            </mat-form-field>
+          </div>
+
+          <div class="form-field full-width description-field">
+            <mat-form-field
+              appearance="outline"
+              class="auth-input notes-field"
+              subscriptSizing="dynamic"
+            >
+              <mat-label>Invoice Notes (Optional)</mat-label>
+              <textarea
+                matInput
+                id="invoice-notes"
+                rows="3"
+                [formControl]="notesControl"
+                placeholder="Add details about this invoice"
+                aria-label="Invoice Notes"
+              ></textarea>
+            </mat-form-field>
+          </div>
+        </section>
+
+        <section class="cancel-section" aria-labelledby="cancel-invoice-heading">
+          <div class="cancel-copy">
+            <h3 id="cancel-invoice-heading">
+              <mat-icon>error_outline</mat-icon>
+              Void / Cancel Invoice
+            </h3>
+            <p>Marks {{ invoice().invoiceNumber }} as cancelled and halts automated reminders.</p>
+          </div>
+          <button
+            class="cancel-invoice-button"
+            type="button"
+            (click)="cancelInvoice()"
+            [disabled]="isSubmitting() || invoice().status === 'cancelled'"
+          >
+            {{ isSubmitting() ? 'Please wait…' : 'Cancel Invoice' }}
+          </button>
+        </section>
+
+        @if (errorMessage()) {
+          <p class="submit-error" role="alert">{{ errorMessage() }}</p>
+        }
+      </div>
+
+      <footer class="modal-footer">
+        <button class="discard-button" type="button" (click)="close()" [disabled]="isSubmitting()">Discard</button>
+        <button
+          class="save-button"
+          type="submit"
+          [disabled]="isSubmitting() || dueDateControl.invalid"
+        >
+          @if (isSubmitting()) {
+            <mat-spinner diameter="16"></mat-spinner>
+          } @else {
+            <mat-icon>save</mat-icon>
+          }
+          Save Changes
+        </button>
+      </footer>
+    </form>
+  </section>
+</div>
