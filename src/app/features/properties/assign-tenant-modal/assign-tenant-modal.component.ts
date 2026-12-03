@@ -44,8 +44,8 @@ export class AssignTenantModalComponent implements OnInit {
   readonly formError = signal('');
   readonly statusOptions: { value: TenancyStatus; label: string }[] = [
     { value: 'ACTIVE', label: 'Active (Lease Incepted)' },
-    { value: 'NOTICE', label: 'Notice' },
-    { value: 'ENDED', label: 'Ended' },
+    // { value: 'NOTICE', label: 'Notice' },
+    // { value: 'ENDED', label: 'Ended' },
   ];
   readonly form = new FormGroup({
     tenantId: new FormControl('', { nonNullable: true, validators: Validators.required }),
