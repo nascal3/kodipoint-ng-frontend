@@ -401,4 +401,14 @@
       (invoiceCreated)="onInvoiceCreated()"
     />
   }
+
+  @if (isCancelAdjustInvoiceModalOpen()) {
+    @if (selectedInvoice(); as invoice) {
+      <app-cancel-adjust-invoice-modal
+        [invoice]="invoice"
+        (closed)="closeCancelAdjustInvoiceModal()"
+        (invoiceChanged)="onInvoiceChanged()"
+      />
+    }
+  }
 </div>

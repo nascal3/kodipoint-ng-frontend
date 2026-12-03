@@ -1,6 +1,6 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject, signal } from '@angular/core';
-import { Observable, shareReplay } from 'rxjs';
+import { Observable, shareReplay, tap } from 'rxjs';
 import { environment } from '../../../../environments/environment';
 import type {
   CreateInvoiceRequest,
@@ -15,6 +15,7 @@ import type {
   InvoiceQueryParams,
   InvoiceStatus,
   InvoiceSummaryResponse,
+  UpdateInvoiceRequest,
 } from '../models/invoice.model';
 
 const AVATAR_VARIANTS: Invoice['avatarVariant'][] = [
@@ -107,6 +108,9 @@ export class InvoiceService {
       propertyUnit,
       currency: item.property?.currency || '--',
       dueDate: this.formatDate(item.dueDate),
+      dueDateISO: item.dueDate.slice(0, 10),
+      issueDateISO: item.issueDate.slice(0, 10),
+      notes: item.notes || '',
       daysInfo: this.buildDaysInfo(item),
       breakdown: {
         baseRent: subtotal,
@@ -239,6 +243,28 @@ export class InvoiceService {
     return this.http.post(`${environment.apiUrl}/invoices/${invoiceId}/send`, { channels });
   }
 
+  updateInvoice(invoiceId: string, request: UpdateInvoiceRequest): Observable<unknown> {
+    return this.http.patch(`${environment.apiUrl}/invoices/${invoiceId}`, request).pipe(
+      tap(() => this.updateInvoiceInStore(invoiceId, {
+        dueDate: this.formatDate(request.dueDate),
+        dueDateISO: request.dueDate,
+        notes: request.notes,
+      })),
+    );
+  }
+
+  cancelInvoice(invoiceId: string): Observable<unknown> {
+    return this.http.post(`${environment.apiUrl}/invoices/${invoiceId}/cancel`, {}).pipe(
+      tap(() => this.updateInvoiceInStore(invoiceId, { status: 'cancelled' })),
+    );
+  }
+
+  private updateInvoiceInStore(invoiceId: string, updates: Partial<Invoice>): void {
+    this.invoices.update((invoices) =>
+      invoices.map((invoice) => invoice.id === invoiceId ? { ...invoice, ...updates } : invoice),
+    );
+  }
+
   batchSend(): void {
     // Placeholder for batch send functionality
     console.log('Batch send clicked');
@@ -273,8 +299,4 @@ export class InvoiceService {
       });
   }
 
-  cancelOrAdjust(invoiceId: string): void {
-    // Placeholder for cancel/adjust functionality
-    console.log('Cancel or adjust invoice:', invoiceId);
-  }
 }

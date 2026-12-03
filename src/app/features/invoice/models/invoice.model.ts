@@ -47,6 +47,9 @@ export interface Invoice {
   propertyUnit: string;
   currency: string;
   dueDate: string;
+  dueDateISO: string;
+  issueDateISO: string;
+  notes?: string;
   daysInfo?: string; // e.g., "Paid on Oct 03" or "3 days overdue"
   breakdown: {
     baseRent: number;
@@ -147,6 +150,11 @@ export interface InvoiceApiInvoiceItem {
 export interface CreateInvoiceRequest {
   tenancyId: string;
   issueDate: string;
+  dueDate: string;
+  notes: string;
+}
+
+export interface UpdateInvoiceRequest {
   dueDate: string;
   notes: string;
 }

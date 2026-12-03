@@ -8,6 +8,7 @@ import { InvoiceService } from './services/invoice.service';
 import { SnackbarService } from '@app/shared/components/snackbar/snackbar.service';
 import type { Invoice, InvoiceDetails, InvoiceQueryParams, InvoiceSummaryResponse } from './models/invoice.model';
 import { CreateInvoiceModalComponent } from './create-invoice-modal/create-invoice-modal.component';
+import { CancelAdjustInvoiceModalComponent } from './cancel-adjust-invoice-modal/cancel-adjust-invoice-modal.component';
 
 @Component({
   selector: 'app-invoice',
@@ -16,6 +17,7 @@ import { CreateInvoiceModalComponent } from './create-invoice-modal/create-invoi
     CommonModule,
     FormsModule,
     CreateInvoiceModalComponent,
+    CancelAdjustInvoiceModalComponent,
     ...MATERIAL_MODULES,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -116,6 +118,7 @@ export class InvoiceComponent {
   readonly selectedFilter = signal('all');
   readonly searchQuery = signal('');
   readonly isCreateInvoiceModalOpen = signal(false);
+  readonly isCancelAdjustInvoiceModalOpen = signal(false);
 
   readonly filterOptions = [
     { label: 'All', value: 'all' },
@@ -237,7 +240,27 @@ export class InvoiceComponent {
   }
 
   cancelOrAdjust(invoiceId: string): void {
-    this.invoiceService.cancelOrAdjust(invoiceId);
+    const invoice = this.invoiceService.getInvoiceById(invoiceId);
+    if (!invoice) {
+      this.snackbarService.error('Could not load the selected invoice. Please refresh and try again.');
+      return;
+    }
+
+    this.selectedInvoice.set(invoice);
+    this.isCancelAdjustInvoiceModalOpen.set(true);
+  }
+
+  closeCancelAdjustInvoiceModal(): void {
+    this.isCancelAdjustInvoiceModalOpen.set(false);
+  }
+
+  onInvoiceChanged(): void {
+    const invoice = this.selectedInvoice();
+    if (invoice) {
+      this.selectedInvoice.set(this.invoiceService.getInvoiceById(invoice.id) ?? invoice);
+    }
+    this.loadInvoices();
+    this.loadInvoiceSummary();
   }
 
   get filteredInvoices() {
