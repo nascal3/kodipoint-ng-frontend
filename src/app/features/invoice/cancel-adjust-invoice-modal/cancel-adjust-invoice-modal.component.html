@@ -102,7 +102,7 @@
             class="cancel-invoice-button"
             type="button"
             (click)="cancelInvoice()"
-            [disabled]="isSubmitting() || ['partially_paid', 'paid', 'overdue', 'cancelled'].includes(invoice().status)"
+            [disabled]="isSubmitting() || ['partially_paid', 'paid', 'cancelled'].includes(invoice().status)"
           >
             {{ isSubmitting() ? 'Please wait…' : 'Cancel Invoice' }}
           </button>
@@ -118,7 +118,7 @@
         <button
           class="save-button"
           type="submit"
-          [disabled]="isSubmitting() || dueDateControl.invalid || ['partially_paid', 'paid', 'overdue', 'cancelled'].includes(invoice().status)"
+          [disabled]="isSubmitting() || dueDateControl.invalid || ['partially_paid', 'paid', 'cancelled'].includes(invoice().status)"
         >
           @if (isSubmitting()) {
             <mat-spinner diameter="16"></mat-spinner>

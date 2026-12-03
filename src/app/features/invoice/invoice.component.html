@@ -375,7 +375,13 @@
               <mat-icon>picture_as_pdf</mat-icon>
               <span>PDF Download</span>
             </button>
-            <button mat-stroked-button class="action-btn primary" (click)="recordPayment(selectedInvoice()!.id)">
+            <button
+              mat-stroked-button
+              class="action-btn primary"
+              (click)="recordPayment(selectedInvoice()!.id)"
+              [class.disabled]="['draft', 'paid', 'cancelled'].includes(selectedInvoice()!.status)"
+              [disabled]="['draft', 'paid', 'cancelled'].includes(selectedInvoice()!.status)"
+            >
               <mat-icon>payments</mat-icon>
               <span>Record Payment / Receipt</span>
             </button>
@@ -383,8 +389,8 @@
               mat-stroked-button
               class="action-btn danger"
               (click)="cancelOrAdjust(selectedInvoice()!.id)"
-              [class.disabled]="['partially_paid', 'paid', 'overdue', 'cancelled'].includes(selectedInvoice()!.status)"
-              [disabled]="['partially_paid', 'paid', 'overdue', 'cancelled'].includes(selectedInvoice()!.status)"
+              [class.disabled]="['partially_paid', 'paid', 'cancelled'].includes(selectedInvoice()!.status)"
+              [disabled]="['partially_paid', 'paid', 'cancelled'].includes(selectedInvoice()!.status)"
             >
               <mat-icon>cancel</mat-icon>
               <span>Cancel or Adjust Invoice</span>

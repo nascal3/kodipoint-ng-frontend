@@ -1676,6 +1676,21 @@
   pointer-events: none;
 }
 
+.action-buttons .action-btn.primary.disabled,
+.action-buttons .action-btn.primary:disabled {
+  color: #64748b;
+  background: #e2e8f0;
+  border-color: #cbd5e1;
+  opacity: 1;
+  cursor: not-allowed;
+  pointer-events: none;
+
+  ::ng-deep .mdc-button__label,
+  ::ng-deep .mat-icon {
+    color: #64748b;
+  }
+}
+
 :host-context(html.dark-theme) .inspector-content {
   color: #e2e8f0;
 
@@ -1792,6 +1807,21 @@
   opacity: 0.72;
   cursor: not-allowed;
   pointer-events: none;
+}
+
+:host-context(html.dark-theme) .inspector-content .action-btn.primary.disabled,
+:host-context(html.dark-theme) .inspector-content .action-btn.primary:disabled {
+  color: #8492a8;
+  background: #263447;
+  border-color: #334155;
+  opacity: 1;
+  cursor: not-allowed;
+  pointer-events: none;
+
+  ::ng-deep .mdc-button__label,
+  ::ng-deep .mat-icon {
+    color: #8492a8;
+  }
 }
 
 @media (max-width: 1023px) {
