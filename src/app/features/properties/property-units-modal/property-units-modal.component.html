@@ -31,10 +31,12 @@
           <mat-icon>add</mat-icon>
           Add Unit
         </button>
-        <button matButton="outlined" type="button" class="secondary-action" (click)="exportUnits()" [disabled]="isLoading() || !units().length">
-          <mat-icon>download</mat-icon>
-          Export
-        </button>
+        @if (units().length) {
+          <button matButton="outlined" type="button" class="secondary-action" (click)="exportUnits()" [disabled]="isLoading()">
+            <mat-icon>download</mat-icon>
+            Export
+          </button>
+        }
         <button mat-icon-button type="button" class="icon-action" aria-label="Close dialog" (click)="close()">
           <mat-icon>close</mat-icon>
         </button>
@@ -145,7 +147,7 @@
           <table mat-table [dataSource]="units()" class="units-table">
             <ng-container matColumnDef="unitNumber">
               <th mat-header-cell *matHeaderCellDef>Unit Number</th>
-              <td mat-cell *matCellDef="let unit" class="unit-number">{{ unit.unitNumber }}</td>
+              <td mat-cell *matCellDef="let unit" class="unit-number">{{ unit.unitNumber.toUpperCase() }}</td>
             </ng-container>
             <ng-container matColumnDef="bedrooms">
               <th mat-header-cell *matHeaderCellDef>Rooms</th>
