@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, ViewChild, inject, OnInit, signal } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import {CommonModule, NgOptimizedImage} from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { MATERIAL_MODULES } from '@app/shared/material.imports';
 import { PropertyService } from '@app/features/properties/services/properties.service';
@@ -26,6 +26,7 @@ import { SnackbarService } from '@app/shared/components/snackbar/snackbar.servic
     EditPropertyModalComponent,
     AddPropertyUnitModalComponent,
     PropertyUnitsModalComponent,
+    NgOptimizedImage,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './properties.component.html',
