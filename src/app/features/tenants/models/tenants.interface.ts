@@ -36,7 +36,7 @@ export interface CreateTenantRequest {
 }
 
 export interface UpdateTenantRequest extends CreateTenantRequest {
-  status: TenantStatus;
+  status?: TenantStatus;
 }
 
 export interface Tenancy {

@@ -2,7 +2,7 @@ import {ChangeDetectionStrategy, Component, EventEmitter, Input, Output, inject,
 import {FormControl, FormGroup, ReactiveFormsModule, Validators} from '@angular/forms';
 import {MATERIAL_MODULES} from '@app/shared/material.imports';
 import {SnackbarService} from '@app/shared/components/snackbar/snackbar.service';
-import {Tenant, TenantStatus, UpdateTenantRequest} from '../models/tenants.interface';
+import {Tenant, UpdateTenantRequest} from '../models/tenants.interface';
 import {TenantsService} from '../services/tenants.service';
 
 @Component({
@@ -52,10 +52,6 @@ export class EditTenantModalComponent {
       nonNullable: true,
       validators: [Validators.required, Validators.pattern(/\S/)]
     }),
-    status: new FormControl<TenantStatus>('ACTIVE', {
-      nonNullable: true,
-      validators: [Validators.required],
-    }),
   });
 
   ngOnInit(): void {
@@ -99,7 +95,6 @@ export class EditTenantModalComponent {
       emergencyContactName: formValue.emergencyContactName.trim(),
       emergencyContactPhone: formValue.emergencyContactPhone.trim(),
       emergencyContactRelationship: formValue.emergencyContactRelationship.trim(),
-      status: formValue.status,
     };
 
     this.tenantsService.updateTenant(this.tenant.id, update).subscribe({
