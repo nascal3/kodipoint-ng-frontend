@@ -1,6 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, inject, signal, viewChild } from '@angular/core';
 import { DateRange } from '@angular/material/datepicker';
+import { debounceTime, distinctUntilChanged, Subject } from 'rxjs';
 import { MatPaginator } from '@angular/material/paginator';
 import { MatSort } from '@angular/material/sort';
 import { MatTableDataSource } from '@angular/material/table';
@@ -40,9 +41,19 @@ export class InvoiceTableComponent {
   readonly totalRecords = computed(() => this.totalRecordsSignal());
   protected readonly currentPage = signal(1);
   protected readonly pageSize = signal(10);
+  private readonly searchInput$ = new Subject<string>();
+  private searchTerm = '';
 
   constructor() {
     this.loadInvoices();
+
+    this.searchInput$
+      .pipe(debounceTime(300), distinctUntilChanged())
+      .subscribe((term) => {
+        this.searchTerm = term.trim();
+        this.currentPage.set(1);
+        this.loadInvoices();
+      });
   }
 
   private loadInvoices(): void {
@@ -53,6 +64,7 @@ export class InvoiceTableComponent {
       'DESC',
       this.dateRangeStart(),
       this.dateRangeEnd(),
+      this.searchTerm,
     ).subscribe({
       next: (response) => {
         const transformedData = response.data.map((data) => this.transformInvoiceData(data));
@@ -223,18 +235,12 @@ export class InvoiceTableComponent {
       dataSource.sort = sortRef;
     }
 
-    dataSource.filterPredicate = (data: InvoiceRecord, filter: string) => {
-      const searchString = `${data.tenant} ${data.invoiceNumber} ${data.propertyUnit} ${data.paymentMethod} ${data.reference} ${data.status}`.toLowerCase();
-      return searchString.includes(filter);
-    };
-
     return dataSource;
   });
 
   applyFilter(event: Event): void {
     const filterValue = (event.target as HTMLInputElement).value;
-    const dataSource = this.dataSource();
-    dataSource.filter = filterValue.trim().toLowerCase();
+    this.searchInput$.next(filterValue);
   }
 
   onDateRangeChange(range: DateRange<Date> | null): void {

@@ -97,6 +97,7 @@ export class DashboardService {
     sortOrder: 'ASC' | 'DESC',
     fromDate: Date,
     toDate: Date,
+    search?: string,
   ): Observable<InvoicesResponse> {
     const adjustedFromDate = new Date(fromDate);
     adjustedFromDate.setHours(0, 0, 0, 0);
@@ -111,12 +112,16 @@ export class DashboardService {
       return `${year}-${month}-${day}`;
     };
 
-    const params = new HttpParams()
+    let params = new HttpParams()
       .set('page', page)
       .set('limit', limit)
       .set('sortOrder', sortOrder)
       .set('fromDate', formatDate(adjustedFromDate))
       .set('toDate', formatDate(adjustedToDate));
+
+    if (search?.trim()) {
+      params = params.set('search', search.trim());
+    }
 
     return this.http.get<InvoicesResponse>(
       `${environment.apiUrl}/reports/invoices`,
