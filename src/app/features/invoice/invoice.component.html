@@ -423,4 +423,14 @@
       />
     }
   }
+
+  @if (isRecordPaymentModalOpen()) {
+    @if (selectedInvoice(); as invoice) {
+      <app-record-payment-modal
+        [invoice]="invoice"
+        (closed)="closeRecordPaymentModal()"
+        (paymentRecorded)="onPaymentRecorded()"
+      />
+    }
+  }
 </div>

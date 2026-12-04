@@ -158,6 +158,16 @@ export interface UpdateInvoiceRequest {
   notes: string;
 }
 
+export type PaymentMethod = 'MPESA' | 'CASH' | 'BANK_TRANSFER' | 'CHEQUE' | 'OTHER';
+
+export interface CreatePaymentRequest {
+  invoiceId: string;
+  amount: number;
+  paymentDate: string;
+  paymentMethod: PaymentMethod;
+  notes: string;
+}
+
 export interface InvoicePreview {
   tenancyId: string;
   propertyId: string;

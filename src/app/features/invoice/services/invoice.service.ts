@@ -5,6 +5,7 @@ import { environment } from '../../../../environments/environment';
 import type {
   CreateInvoiceRequest,
   CreateInvoiceResponse,
+  CreatePaymentRequest,
   Invoice,
   InvoiceApiItem,
   InvoiceDeliveryChannel,
@@ -245,6 +246,10 @@ export class InvoiceService {
     return this.http.post<CreateInvoiceResponse>(`${environment.apiUrl}/invoices`, request);
   }
 
+  createPayment(request: CreatePaymentRequest): Observable<unknown> {
+    return this.http.post(`${environment.apiUrl}/payments`, request);
+  }
+
   sendInvoice(invoiceId: string, channels: InvoiceDeliveryChannel[]): Observable<unknown> {
     return this.http.post(`${environment.apiUrl}/invoices/${invoiceId}/send`, { channels });
   }
@@ -274,11 +279,6 @@ export class InvoiceService {
   batchSend(): void {
     // Placeholder for batch send functionality
     console.log('Batch send clicked');
-  }
-
-  recordPayment(invoiceId: string): void {
-    // Placeholder for record payment functionality
-    console.log('Record payment for invoice:', invoiceId);
   }
 
   resendAlert(invoiceId: string): Observable<unknown> {
