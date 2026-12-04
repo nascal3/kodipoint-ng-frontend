@@ -68,24 +68,12 @@ export class InvoiceComponent {
     });
   }
 
-  private formatQueryDate(date: Date): string {
-    const year = date.getFullYear();
-    const month = String(date.getMonth() + 1).padStart(2, '0');
-    const day = String(date.getDate()).padStart(2, '0');
-    return `${year}-${month}-${day}`;
-  }
-
   private buildQueryParams(): InvoiceQueryParams {
-    const now = new Date();
-    const fromDate = new Date(now.getFullYear(), now.getMonth(), 1);
-    const toDate = new Date(now.getFullYear(), now.getMonth() + 1, 0);
     const filter = this.selectedFilter();
 
     return {
       status: filter === 'all' ? undefined : filter,
       invoiceNumber: this.searchQuery().trim() || undefined,
-      fromDate: this.formatQueryDate(fromDate),
-      toDate: this.formatQueryDate(toDate),
       page: this.page(),
       limit: this.pageSize(),
     };
