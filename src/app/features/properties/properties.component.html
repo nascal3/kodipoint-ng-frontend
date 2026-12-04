@@ -241,9 +241,8 @@
               [ngSrc]="getPropertyImage(property)"
               [alt]="property.name"
               class="property-image"
-              loading="lazy"
-              width="1024"
-              height="1024"
+              fill
+              sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
             />
 
             <!-- Floating Occupancy Badge -->

@@ -1,3 +1,4 @@
+import { HttpErrorResponse } from '@angular/common/http';
 import { ChangeDetectionStrategy, Component, EventEmitter, Output, inject, input, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MATERIAL_MODULES } from '@app/shared/material.imports';
@@ -112,8 +113,11 @@ export class AddPropertyModalComponent {
       },
       error: (error) => {
         console.error('Failed to create property:', error);
-        this.propertyCreationError.set('Could not create property. Please check the details and try again.');
-        this.snackbarService.error('Could not create property. Please check the details and try again.');
+        const message = error instanceof HttpErrorResponse && typeof error.error?.message === 'string'
+          ? error.error.message
+          : 'Could not create property. Please check the details and try again.';
+        this.propertyCreationError.set(message);
+        this.snackbarService.error(message);
         this.isCreatingProperty.set(false);
       },
     });
