@@ -34,7 +34,8 @@ export class FinancialChartComponent {
   private themeObserver: MutationObserver | null = null;
   private chartData: {
     income: Array<{ month: string; total: string }>;
-    owed: Array<{ month: string; total: string }>;
+    unpaid: Array<{ month: string; total: string }>;
+    overdue: Array<{ month: string; total: string }>;
   } | null = null;
 
   readonly dateRangeStart = model.required<Date | null>();
@@ -42,6 +43,7 @@ export class FinancialChartComponent {
   readonly maxDate = input<Date>(new Date());
   readonly dateRangeChange = output<{ start: Date | null; end: Date | null }>();
   readonly showCollected = signal(true);
+  readonly showUnpaid = signal(true);
   readonly showOverdue = signal(true);
   readonly isLoading = signal(false);
 
@@ -104,7 +106,11 @@ export class FinancialChartComponent {
       if (typeof document !== 'undefined' && typeof MutationObserver !== 'undefined') {
         this.themeObserver = new MutationObserver(() => {
           if (this.chartData) {
-            this.updateChart(this.chartData.income, this.chartData.owed);
+            this.updateChart(
+              this.chartData.income,
+              this.chartData.unpaid,
+              this.chartData.overdue,
+            );
           }
         });
         this.themeObserver.observe(document.documentElement, {
@@ -127,6 +133,17 @@ export class FinancialChartComponent {
       this.chartInstance.dispatchAction({
         type: 'legendToggleSelect',
         name: 'Collected',
+      });
+    }
+  }
+
+  toggleUnpaid(): void {
+    const nextValue = !this.showUnpaid();
+    this.showUnpaid.set(nextValue);
+    if (this.chartInstance) {
+      this.chartInstance.dispatchAction({
+        type: 'legendToggleSelect',
+        name: 'Unpaid',
       });
     }
   }
@@ -161,10 +178,14 @@ export class FinancialChartComponent {
 
     forkJoin({
       income: this.dashboardService.getAllPropertiesIncome(startDate, endDate),
-      owed: this.dashboardService.getTotalRentOwed(startDate, endDate),
+      unpaid: this.dashboardService.getTotalRentOwed(startDate, endDate),
     }).subscribe({
-      next: ({ income, owed }) => {
-        this.updateChart(income.monthlyTotals, owed.monthlyTotals);
+      next: ({ income, unpaid }) => {
+        this.updateChart(
+          income.monthlyTotals,
+          unpaid.monthlyUnpaidTotals,
+          unpaid.monthlyOverdueTotals,
+        );
         this.isLoading.set(false);
       },
       error: () => {
@@ -175,13 +196,14 @@ export class FinancialChartComponent {
 
   private updateChart(
     incomeData: Array<{ month: string; total: string }>,
-    owedData: Array<{ month: string; total: string }>,
+    unpaidData: Array<{ month: string; total: string }>,
+    overdueData: Array<{ month: string; total: string }>,
   ): void {
     if (!this.chartInstance) {
       return;
     }
 
-    this.chartData = { income: incomeData, owed: owedData };
+    this.chartData = { income: incomeData, unpaid: unpaidData, overdue: overdueData };
     const isDarkTheme = typeof document !== 'undefined' &&
       document.documentElement.classList.contains('dark-theme');
     const textColor = isDarkTheme ? '#8492a8' : '#464555';
@@ -194,10 +216,18 @@ export class FinancialChartComponent {
     });
 
     const collectedValues = incomeData.map(item => parseFloat(item.total) / 1_000_000);
-    const overdueValues = owedData.map(item => parseFloat(item.total) / 1_000_000);
+    const unpaidValues = unpaidData.map(item => parseFloat(item.total) / 1_000_000);
+    const overdueValues = overdueData.map(item => parseFloat(item.total) / 1_000_000);
 
-    const maxValue = Math.max(...collectedValues, ...overdueValues);
-    const yAxisMax = Math.ceil(maxValue / 5) * 5;
+    const maxValue = Math.max(0, ...collectedValues, ...unpaidValues, ...overdueValues);
+    const rawInterval = maxValue > 0 ? maxValue / 4 : 0.25;
+    const intervalMagnitude = 10 ** Math.floor(Math.log10(rawInterval));
+    const normalizedInterval = rawInterval / intervalMagnitude;
+    const niceInterval = [1, 2, 2.5, 5, 10].find(
+      value => value >= normalizedInterval,
+    ) ?? 10;
+    const yAxisInterval = niceInterval * intervalMagnitude;
+    const yAxisMax = yAxisInterval * 4;
 
     const option: echarts.EChartsOption = {
       backgroundColor: 'transparent',
@@ -208,6 +238,14 @@ export class FinancialChartComponent {
         bottom: '3%',
         top: '12%',
         containLabel: true,
+      },
+      legend: {
+        show: false,
+        selected: {
+          Collected: this.showCollected(),
+          Unpaid: this.showUnpaid(),
+          Overdue: this.showOverdue(),
+        },
       },
       tooltip: {
         trigger: 'axis',
@@ -238,8 +276,11 @@ export class FinancialChartComponent {
             const marker = `<span style="display:inline-block;margin-right:6px;border-radius:9999px;width:8px;height:8px;background-color:${item.color};"></span>`;
             html += `<div style="display:flex;align-items:center;justify-content:space-between;gap:16px;margin-top:3px;font-size:12px;">
                 <span style="color:#94a3b8;display:flex;align-items:center;">${marker}${item.seriesName}</span>
-                <span style="font-weight:600;color:#f8fafc;">KES ${item.value}</span>
-              </div>`;
+              <span style="font-weight:600;color:#f8fafc;">KES ${new Intl.NumberFormat('en-KE', {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2,
+              }).format(Number(item.value) * 1_000_000)}</span>
+            </div>`;
           });
           return html;
         },
@@ -271,8 +312,16 @@ export class FinancialChartComponent {
       },
       yAxis: {
         type: 'value',
+        name: 'KES millions',
+        nameLocation: 'middle',
+        nameGap: 42,
+        nameTextStyle: {
+          color: textColor,
+          fontFamily: 'Plus Jakarta Sans, sans-serif',
+          fontSize: 11,
+        },
         max: yAxisMax,
-        interval: yAxisMax / 4,
+        interval: yAxisInterval,
         splitLine: {
           lineStyle: {
             type: 'dashed',
@@ -307,6 +356,21 @@ export class FinancialChartComponent {
             },
           },
           data: collectedValues,
+        },
+        {
+          name: 'Unpaid',
+          type: 'bar',
+          barWidth: 20,
+          itemStyle: {
+            color: isDarkTheme ? '#fbbf24' : '#f59e0b',
+            borderRadius: [6, 6, 0, 0],
+          },
+          emphasis: {
+            itemStyle: {
+              color: isDarkTheme ? '#f59e0b' : '#d97706',
+            },
+          },
+          data: unpaidValues,
         },
         {
           name: 'Overdue',

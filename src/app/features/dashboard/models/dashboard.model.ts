@@ -6,6 +6,8 @@ export interface TotalRentOwedResponse {
     currency: string;
   };
   monthlyTotals: MonthlyTotal[];
+  monthlyUnpaidTotals: MonthlyTotal[];
+  monthlyOverdueTotals: MonthlyTotal[];
   properties: unknown[];
   pagination: {
     page: number;
@@ -57,7 +59,7 @@ export interface SummaryCardData {
 export interface MonthlyFinancialData {
   month: string;
   collected: number; // in Millions e.g. 13.8 or exact amount
-  overdue: number; // in Millions e.g. 1.8
+  unpaid: number; // in Millions e.g. 1.8
 }
 
 export interface MonthlyTotal {
