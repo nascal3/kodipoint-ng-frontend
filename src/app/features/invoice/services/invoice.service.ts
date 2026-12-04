@@ -39,6 +39,12 @@ export class InvoiceService {
   readonly getPagination = this.pagination.asReadonly();
   readonly getInvoicesLoading = this.invoicesLoading.asReadonly();
 
+  clearInvoices(): void {
+    this.invoices.set([]);
+    this.pagination.set(null);
+    this.invoicesLoading.set(false);
+  }
+
   getInvoiceList(params: InvoiceQueryParams): Observable<InvoiceListResponse> {
     let httpParams = new HttpParams();
 
