@@ -176,7 +176,7 @@
             } @else {
               <mat-icon>delete_outline</mat-icon>
             }
-            <span>{{ isDeletingProperty() ? 'Deleting...' : 'Delete Property' }}</span>
+            <span>{{ isDeletingProperty() ? '' : 'Delete Property' }}</span>
           </button>
         }
 
@@ -193,7 +193,7 @@
             } @else {
               <mat-icon>save</mat-icon>
             }
-            <span>{{ isUpdatingProperty() ? 'Updating...' : 'Update Property' }}</span>
+            <span>{{ isUpdatingProperty() ? '' : 'Update Property' }}</span>
           </button>
         </div>
       </footer>
@@ -213,7 +213,7 @@
               @if (isDeletingProperty()) {
                 <mat-spinner diameter="18" aria-label="Deleting property"></mat-spinner>
               }
-              <span>{{ isDeletingProperty() ? 'Deleting...' : 'Delete Property' }}</span>
+              <span>{{ isDeletingProperty() ? '' : 'Delete Property' }}</span>
             </button>
           </div>
         </div>

@@ -238,7 +238,7 @@
           <!-- Top Image Area -->
           <div class="property-image-container">
             <img
-              ngSrc="properties/apartments/apartment_1.webp"
+              [ngSrc]="getPropertyImage(property)"
               [alt]="property.name"
               class="property-image"
               loading="lazy"
