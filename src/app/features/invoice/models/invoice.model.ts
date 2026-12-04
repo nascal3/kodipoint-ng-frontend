@@ -111,7 +111,6 @@ export interface InvoiceProperty {
   countryId?: string;
   description?: string;
   currency: string;
-  monthlyRent?: string;
   unitCount?: number;
   status?: string;
   createdAt?: string;

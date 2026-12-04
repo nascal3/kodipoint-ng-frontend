@@ -39,7 +39,6 @@ export class AddPropertyModalComponent {
     countryId: new FormControl('', { nonNullable: true, validators: Validators.required }),
     description: new FormControl<string | null>(null),
     currency: new FormControl('KES', { nonNullable: true, validators: Validators.required }),
-    monthlyRent: new FormControl(0, { nonNullable: true, validators: [Validators.required, Validators.min(0)] }),
     status: new FormControl('ACTIVE', { nonNullable: true, validators: Validators.required }),
   });
   readonly countries = input<Country[]>([]);
