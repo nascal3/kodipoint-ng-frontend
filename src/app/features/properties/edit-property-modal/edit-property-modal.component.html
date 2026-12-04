@@ -124,19 +124,6 @@
             }
           </mat-form-field>
         </div>
-        <div class="form-field">
-          <mat-form-field class="auth-input" appearance="outline" subscriptSizing="dynamic">
-            <mat-label>Monthly Rent</mat-label>
-            <mat-icon class="material-symbol" matPrefix>payments</mat-icon>
-            <input matInput id="property-monthly-rent" formControlName="monthlyRent" type="number" min="0" step="0.01" />
-            @if (propertyForm.controls.monthlyRent.hasError('required') && propertyForm.controls.monthlyRent.touched) {
-              <mat-error>Monthly rent is required.</mat-error>
-            }
-            @if (propertyForm.controls.monthlyRent.hasError('min') && propertyForm.controls.monthlyRent.touched) {
-              <mat-error>Monthly rent must be at minimum 0.</mat-error>
-            }
-          </mat-form-field>
-        </div>
         }
 
         <fieldset class="form-field full-width status-field">
@@ -176,7 +163,7 @@
             } @else {
               <mat-icon>delete_outline</mat-icon>
             }
-            <span>{{ isDeletingProperty() ? 'Deleting...' : 'Delete Property' }}</span>
+            <span>{{ isDeletingProperty() ? '' : 'Delete Property' }}</span>
           </button>
         }
 
@@ -193,7 +180,7 @@
             } @else {
               <mat-icon>save</mat-icon>
             }
-            <span>{{ isUpdatingProperty() ? 'Updating...' : 'Update Property' }}</span>
+            <span>{{ isUpdatingProperty() ? '' : 'Update Property' }}</span>
           </button>
         </div>
       </footer>
@@ -213,7 +200,7 @@
               @if (isDeletingProperty()) {
                 <mat-spinner diameter="18" aria-label="Deleting property"></mat-spinner>
               }
-              <span>{{ isDeletingProperty() ? 'Deleting...' : 'Delete Property' }}</span>
+              <span>{{ isDeletingProperty() ? '' : 'Delete Property' }}</span>
             </button>
           </div>
         </div>

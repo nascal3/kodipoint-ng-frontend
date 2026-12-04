@@ -106,14 +106,6 @@
           </label>
           <label class="field full-width">
             <mat-form-field class="settings-input" appearance="outline" subscriptSizing="dynamic">
-              <mat-label>Organization / Agency Name <small>(Optional)</small></mat-label>
-              <mat-icon class="material-symbol" matPrefix>domain</mat-icon>
-              <input matInput formControlName="organization" />
-            </mat-form-field>
-            <small class="field-help">Disclosed on statutory invoice/Receipt headers and agency branding</small>
-          </label>
-          <label class="field full-width">
-            <mat-form-field class="settings-input" appearance="outline" subscriptSizing="dynamic">
               <mat-label>Physical / Office Address </mat-label>
               <mat-icon class="material-symbol" matPrefix>location_on</mat-icon>
               <input matInput formControlName="address" autocomplete="street-address" [errorStateMatcher]="profileErrorStateMatcher" />
@@ -127,6 +119,14 @@
                 <mat-error>Physical or office address is required.</mat-error>
               }
             </mat-form-field>
+          </label>
+          <label class="field full-width">
+            <mat-form-field class="settings-input" appearance="outline" subscriptSizing="dynamic">
+              <mat-label>Organization / Agency Name <small>(Optional)</small></mat-label>
+              <mat-icon class="material-symbol" matPrefix>domain</mat-icon>
+              <input matInput formControlName="organization" />
+            </mat-form-field>
+            <small class="field-help">Disclosed on statutory invoice/Receipt headers and agency branding</small>
           </label>
           <label class="field">
             <mat-form-field class="settings-input" appearance="outline" subscriptSizing="dynamic">
@@ -148,6 +148,17 @@
                 <mat-error>Billing email is required.</mat-error>
               } @else if (showProfileError(profileForm.controls.billingEmail) && profileForm.controls.billingEmail.hasError('email')) {
                 <mat-error>Enter a valid billing email address.</mat-error>
+              }
+            </mat-form-field>
+            <small class="field-help">Disclosed on statutory invoice/Receipt headers and formal tenant contracts</small>
+          </label>
+          <label class="field">
+            <mat-form-field class="settings-input" appearance="outline" subscriptSizing="dynamic">
+              <mat-label>Billing Phone <small>(Optional)</small></mat-label>
+              <mat-icon class="material-symbol" matPrefix>call</mat-icon>
+              <input matInput formControlName="billingPhone" type="tel" autocomplete="billing tel" [errorStateMatcher]="profileErrorStateMatcher" />
+              @if (showProfileError(profileForm.controls.billingPhone)) {
+                <mat-error>Enter a valid billing phone number with country code (e.g. +254700000000).</mat-error>
               }
             </mat-form-field>
             <small class="field-help">Disclosed on statutory invoice/Receipt headers and formal tenant contracts</small>

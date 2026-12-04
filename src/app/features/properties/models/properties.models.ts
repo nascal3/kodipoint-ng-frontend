@@ -48,7 +48,6 @@ export interface PropertyItem {
   country?: string;
   description: string | null;
   currency: string;
-  monthlyRent: string;
   unitCount: number;
   status: string;
   createdAt: string;
@@ -86,7 +85,6 @@ export interface CreatePropertyRequest {
   countryId: string;
   description: string | null;
   currency: string;
-  monthlyRent: number;
   status: string;
 }
 

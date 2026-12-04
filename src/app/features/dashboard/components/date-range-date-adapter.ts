@@ -1,3 +1,4 @@
+import { Injectable } from '@angular/core';
 import { DateAdapter, MAT_DATE_FORMATS, NativeDateAdapter } from '@angular/material/core';
 import type { MatDateFormats } from '@angular/material/core';
 
@@ -13,6 +14,7 @@ export const DATE_RANGE_FORMATS: MatDateFormats = {
   },
 };
 
+@Injectable()
 export class DateRangeDateAdapter extends NativeDateAdapter {
   override format(date: Date, displayFormat: Object): string {
     if (displayFormat === 'day-month-year') {

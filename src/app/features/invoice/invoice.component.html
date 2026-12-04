@@ -3,57 +3,83 @@
   <div class="summary-section">
     <section class="summary-cards" aria-label="Invoice Key Performance Indicators">
       <!-- Card 1: Total Invoiced -->
-      <div class="kpi-card">
+      <div class="kpi-card" [attr.aria-busy]="summaryLoading()">
         <div class="kpi-card-header">
           <span class="kpi-title">Total Invoiced (This Month)</span>
           <div class="kpi-icon-bubble bubble-purple">
             <mat-icon class="kpi-icon">receipt_long</mat-icon>
           </div>
         </div>
-        <div class="kpi-main-val">
-          <span class="currency-prefix default">KES</span>
-          <span class="amount-val default">16,240,000</span>
-        </div>
+        @if (summaryLoading()) {
+          <div class="kpi-loading-content" role="status" aria-live="polite">
+            <span class="skeleton-placeholder kpi-skeleton kpi-amount-skeleton" aria-hidden="true"></span>
+            <span class="skeleton-placeholder kpi-skeleton kpi-detail-skeleton" aria-hidden="true"></span>
+            <span class="visually-hidden">Loading total invoiced</span>
+          </div>
+        } @else {
+          <div class="kpi-main-val">
+            <span class="currency-prefix default">{{ invoiceSummary()?.currency ?? '--' }}</span>
+            <span class="amount-val default">{{ formatAmount(invoiceSummary()?.totalInvoiced) }}</span>
+          </div>
+        }
       </div>
 
       <!-- Card 2: Collected -->
-      <div class="kpi-card">
+      <div class="kpi-card" [attr.aria-busy]="summaryLoading()">
         <div class="kpi-card-header">
           <span class="kpi-title">Collected (This Month)</span>
           <div class="kpi-icon-bubble bubble-green">
             <mat-icon class="kpi-icon">check_circle</mat-icon>
           </div>
         </div>
-        <div class="kpi-main-val">
-          <span class="currency-prefix">KES</span>
-          <span class="amount-val green">14,820,000</span>
-        </div>
-        <div class="kpi-progress-track">
-          <div class="kpi-progress-fill fill-green" [style.width.%]="89.2"></div>
-        </div>
-        <div class="kpi-detail">
-          <span class="green">89.2% Settled</span>  •  142 paid units
-        </div>
+        @if (summaryLoading()) {
+          <div class="kpi-loading-content" role="status" aria-live="polite">
+            <span class="skeleton-placeholder kpi-skeleton kpi-amount-skeleton" aria-hidden="true"></span>
+            <span class="skeleton-placeholder kpi-skeleton kpi-progress-skeleton" aria-hidden="true"></span>
+            <span class="skeleton-placeholder kpi-skeleton kpi-detail-skeleton" aria-hidden="true"></span>
+            <span class="visually-hidden">Loading collected amount</span>
+          </div>
+        } @else {
+          <div class="kpi-main-val">
+            <span class="currency-prefix">{{ invoiceSummary()?.currency ?? '--' }}</span>
+            <span class="amount-val green">{{ formatAmount(invoiceSummary()?.totalCollected) }}</span>
+          </div>
+          <div class="kpi-progress-track">
+            <div class="kpi-progress-fill fill-green" [style.width.%]="invoiceSummary()?.settledPercentage ?? 0"></div>
+          </div>
+          <div class="kpi-detail">
+            <span class="green">{{ invoiceSummary()?.settledPercentage ?? 0 }}% Settled</span>  •  {{ invoiceSummary()?.paidUnits ?? 0 }} paid units
+          </div>
+        }
       </div>
 
       <!-- Card 3: Unpaid -->
-      <div class="kpi-card">
+      <div class="kpi-card" [attr.aria-busy]="summaryLoading()">
         <div class="kpi-card-header">
           <span class="kpi-title">Unpaid (This Month)</span>
           <div class="kpi-icon-bubble bubble-red">
             <mat-icon class="kpi-icon">priority_high</mat-icon>
           </div>
         </div>
-        <div class="kpi-main-val">
-          <span class="currency-prefix">KES</span>
-          <span class="amount-val red">1,420,000</span>
-        </div>
-        <div class="kpi-progress-track">
-          <div class="kpi-progress-fill fill-red" [style.width.%]="10.8"></div>
-        </div>
-        <div class="kpi-detail">
-          <span>18 tenancies</span>
-        </div>
+        @if (summaryLoading()) {
+          <div class="kpi-loading-content" role="status" aria-live="polite">
+            <span class="skeleton-placeholder kpi-skeleton kpi-amount-skeleton" aria-hidden="true"></span>
+            <span class="skeleton-placeholder kpi-skeleton kpi-progress-skeleton" aria-hidden="true"></span>
+            <span class="skeleton-placeholder kpi-skeleton kpi-detail-skeleton" aria-hidden="true"></span>
+            <span class="visually-hidden">Loading unpaid amount</span>
+          </div>
+        } @else {
+          <div class="kpi-main-val">
+            <span class="currency-prefix">{{ invoiceSummary()?.currency ?? '--' }}</span>
+            <span class="amount-val red">{{ formatAmount(invoiceSummary()?.totalUnpaid) }}</span>
+          </div>
+          <div class="kpi-progress-track">
+            <div class="kpi-progress-fill fill-red" [style.width.%]="unpaidPercentage"></div>
+          </div>
+          <div class="kpi-detail">
+            <span>{{ invoiceSummary()?.unpaidTenancies ?? 0 }} tenancies</span>
+          </div>
+        }
       </div>
     </section>
 
@@ -87,15 +113,15 @@
         <div class="filter-section">
           <mat-form-field appearance="outline" class="filter-field">
             <mat-icon matPrefix>filter_list</mat-icon>
-            <mat-select [value]="selectedFilter()" (selectionChange)="selectedFilter.set($event.value)">
+            <mat-select [value]="selectedFilter()" (selectionChange)="onFilterChange($event.value)">
               @for (option of filterOptions; track option) {
-                <mat-option [value]="option">{{ option }}</mat-option>
+                <mat-option [value]="option.value">{{ option.label }}</mat-option>
               }
             </mat-select>
           </mat-form-field>
           <mat-form-field appearance="outline" class="search-field">
             <mat-icon matPrefix>search</mat-icon>
-            <input matInput placeholder="Search invoices..." [ngModel]="searchQuery()" (ngModelChange)="searchQuery.set($event)" />
+            <input matInput placeholder="Search invoices..." [ngModel]="searchQuery()" (ngModelChange)="onSearchChange($event)" />
           </mat-form-field>
 
           <button mat-icon-button class="refresh-button" aria-label="Refresh payments" matTooltip="Refresh Table" (click)="refreshTableData()">
@@ -106,10 +132,15 @@
 
       <!-- Invoice Table -->
       <div class="invoice-table-container">
+        @if (invoicesLoading()) {
+          <div class="table-loading-overlay">
+            <mat-spinner diameter="40"></mat-spinner>
+          </div>
+        }
         <table mat-table [dataSource]="filteredInvoices" class="invoice-table">
-          <!-- Invoice ID Column -->
+          <!-- Invoice Number Column -->
           <ng-container matColumnDef="invoiceNumber">
-            <th mat-header-cell *matHeaderCellDef class="header-invoice-id">INVOICE ID</th>
+            <th mat-header-cell *matHeaderCellDef class="header-invoice-id">INVOICE NO</th>
             <td mat-cell *matCellDef="let invoice" class="cell-invoice-id">
               <div class="invoice-number-cell">
                 <span class="invoice-id">{{ invoice.invoiceNumber }}</span>
@@ -150,12 +181,13 @@
 
           <!-- Amount Column -->
           <ng-container matColumnDef="amount">
-            <th mat-header-cell *matHeaderCellDef class="header-amount">AMOUNT (KES)</th>
+            <th mat-header-cell *matHeaderCellDef class="header-amount">AMOUNT</th>
             <td mat-cell *matCellDef="let invoice" class="cell-amount">
-              {{ formatCurrency(invoice.amount) }}
+              {{invoice.currency}} &nbsp; {{ formatAmount(invoice.amount) }}
             </td>
           </ng-container>
 
+          <!-- Status Column -->
           <ng-container matColumnDef="status">
             <th mat-header-cell *matHeaderCellDef class="header-status">STATUS</th>
             <td mat-cell *matCellDef="let invoice" class="cell-status">
@@ -171,12 +203,15 @@
             </td>
           </ng-container>
 
+          <!-- Delivery Column -->
           <ng-container matColumnDef="delivery">
             <th mat-header-cell *matHeaderCellDef class="header-delivery">DELIVERY</th>
             <td mat-cell *matCellDef="let invoice" class="cell-delivery">
               <button
                 mat-icon-button
                 class="delivery-action-btn"
+                [class.delivery-sent]="invoice.delivery.emailStatus === 'delivered'"
+                [class.delivery-pending]="invoice.delivery.emailStatus !== 'delivered'"
                 [matTooltip]="invoice.delivery.emailStatus || 'pending'"
                 [attr.aria-label]="'Email delivery ' + (invoice.delivery.emailStatus || 'pending')">
                 <mat-icon>mail_outline</mat-icon>
@@ -185,6 +220,8 @@
                 <button
                   mat-icon-button
                   class="delivery-action-btn"
+                  [class.delivery-sent]="invoice.delivery.smsStatus === 'ok'"
+                  [class.delivery-pending]="invoice.delivery.smsStatus !== 'ok'"
                   [matTooltip]="invoice.delivery.smsStatus || 'pending'"
                   [attr.aria-label]="'SMS delivery ' + (invoice.delivery.smsStatus || 'pending')">
                   <mat-icon>sms</mat-icon>
@@ -205,12 +242,25 @@
           <tr mat-row *matRowDef="let row; columns: displayedColumns;"
               (click)="selectInvoice(row)"
               [class.selected-row]="selectedInvoice()?.id === row.id"></tr>
+          <tr *matNoDataRow class="mat-row empty-row">
+            <td class="mat-cell empty-cell" [attr.colspan]="displayedColumns.length">
+              <mat-icon class="empty-icon">receipt_long</mat-icon>
+              <span class="empty-text">No invoices found</span>
+            </td>
+          </tr>
         </table>
       </div>
 
       <!-- Pagination -->
       <div class="pagination-section">
-        <mat-paginator [length]="160" [pageSize]="5" [pageSizeOptions]="[5, 10, 25, 50]" [showFirstLastButtons]="true"></mat-paginator>
+        <mat-paginator
+          [length]="pagination()?.total ?? 0"
+          [pageIndex]="page() - 1"
+          [pageSize]="pageSize()"
+          [pageSizeOptions]="[5, 10, 25, 50]"
+          [showFirstLastButtons]="true"
+          (page)="onPageChange($event)">
+        </mat-paginator>
       </div>
     </div>
 
@@ -252,21 +302,37 @@
           <mat-divider class="divider"></mat-divider>
 
           <div class="billing-breakdown">
-            <div class="breakdown-row">
-              <span class="label">Monthly Base Rent</span>
-              <span class="amount">{{ formatDetailedCurrency(selectedInvoice()!.monthlyBaseRent) }}</span>
-            </div>
-            <div class="breakdown-row">
-              <span class="label">Water & Common Amenities</span>
-              <span class="amount">{{ formatDetailedCurrency(selectedInvoice()!.waterAndCommon) }}</span>
-            </div>
-            <div class="breakdown-row">
-              <span class="label">Garbage & Night Security</span>
-              <span class="amount">{{ formatDetailedCurrency(selectedInvoice()!.garbageAndWater) }}</span>
-            </div>
+            @for (item of selectedInvoice()!.invoiceItems ?? []; track item.id) {
+              <div class="breakdown-row">
+                <span class="label">{{ item.description }}</span>
+                <span class="amount">
+                  {{ selectedInvoice()!.currency }} &nbsp; {{ formatAmount(item.totalAmount) }}
+                </span>
+              </div>
+            }
+
+            @if (selectedInvoice()!.balanceBroughtForward !== "0.00") {
+              <div class="breakdown-row">
+                <span class="label">Balance Brought Forward</span>
+                <span class="amount">
+                    {{ selectedInvoice()!.currency }} &nbsp; {{ selectedInvoice()!.balanceBroughtForward }}
+                  </span>
+              </div>
+            }
+            @if (selectedInvoice()!.prepaymentBroughtForward !== "0.00") {
+              <div class="breakdown-row">
+                <span class="label">Prepayment Brought Forward</span>
+                <span class="amount">
+                    {{ selectedInvoice()!.currency }} &nbsp; {{ selectedInvoice()!.prepaymentBroughtForward }}
+                  </span>
+              </div>
+            }
+
             <div class="breakdown-row total">
               <span class="label">Total Payable</span>
-              <span class="amount">{{ formatDetailedCurrency(selectedInvoice()!.totalPayable) }}</span>
+              <span class="amount">
+                {{ selectedInvoice()!.currency }} &nbsp; {{ formatAmount(selectedInvoice()!.totalPayable) }}
+              </span>
             </div>
           </div>
 
@@ -278,14 +344,22 @@
               <mat-icon class="channel-icon">email</mat-icon>
               <div class="delivery-info">
                 <span class="delivery-contact">{{ selectedInvoice()!.deliveryVerificationTrace.email }}</span>
-                <mat-chip class="delivery-status delivered">Delivered</mat-chip>
+                <mat-chip
+                  class="delivery-status"
+                  [ngClass]="selectedInvoice()!.delivery.emailStatus === 'delivered' ? 'delivered' : 'pending'">
+                  {{ selectedInvoice()!.delivery.emailStatus === 'delivered' ? 'Delivered' : 'Pending' }}
+                </mat-chip>
               </div>
             </div>
             <div class="delivery-item">
               <mat-icon class="channel-icon">phone</mat-icon>
               <div class="delivery-info">
                 <span class="delivery-contact">{{ selectedInvoice()!.deliveryVerificationTrace.phone }}</span>
-                <mat-chip class="delivery-status delivered">SMS OK</mat-chip>
+                <mat-chip
+                  class="delivery-status"
+                  [ngClass]="selectedInvoice()!.delivery.smsStatus === 'ok' ? 'delivered' : 'pending'">
+                  {{ selectedInvoice()!.delivery.smsStatus === 'ok' ? 'SMS Sent' : 'Pending' }}
+                </mat-chip>
               </div>
             </div>
           </div>
@@ -297,15 +371,27 @@
               <mat-icon>notifications</mat-icon>
               <span>Resend Alert</span>
             </button>
-            <button mat-stroked-button class="action-btn secondary" (click)="exportPDF(selectedInvoice()!.id)">
+            <button mat-stroked-button class="action-btn secondary" (click)="exportPDF(selectedInvoice()!)">
               <mat-icon>picture_as_pdf</mat-icon>
-              <span>PDF Export</span>
+              <span>PDF Download</span>
             </button>
-            <button mat-stroked-button class="action-btn primary" (click)="recordPayment(selectedInvoice()!.id)">
+            <button
+              mat-stroked-button
+              class="action-btn primary"
+              (click)="recordPayment(selectedInvoice()!.id)"
+              [class.disabled]="['draft', 'paid', 'cancelled'].includes(selectedInvoice()!.status)"
+              [disabled]="['draft', 'paid', 'cancelled'].includes(selectedInvoice()!.status)"
+            >
               <mat-icon>payments</mat-icon>
               <span>Record Payment / Receipt</span>
             </button>
-            <button mat-stroked-button class="action-btn danger" (click)="cancelOrAdjust(selectedInvoice()!.id)">
+            <button
+              mat-stroked-button
+              class="action-btn danger"
+              (click)="cancelOrAdjust(selectedInvoice()!.id)"
+              [class.disabled]="['partially_paid', 'paid', 'cancelled'].includes(selectedInvoice()!.status)"
+              [disabled]="['partially_paid', 'paid', 'cancelled'].includes(selectedInvoice()!.status)"
+            >
               <mat-icon>cancel</mat-icon>
               <span>Cancel or Adjust Invoice</span>
             </button>
@@ -319,4 +405,22 @@
       </div>
     }
   </div>
+
+  <!-- Create Invoice Modal -->
+  @if (isCreateInvoiceModalOpen()) {
+    <app-create-invoice-modal
+      (closed)="closeCreateInvoiceModal()"
+      (invoiceCreated)="onInvoiceCreated()"
+    />
+  }
+
+  @if (isCancelAdjustInvoiceModalOpen()) {
+    @if (selectedInvoice(); as invoice) {
+      <app-cancel-adjust-invoice-modal
+        [invoice]="invoice"
+        (closed)="closeCancelAdjustInvoiceModal()"
+        (invoiceChanged)="onInvoiceChanged()"
+      />
+    }
+  }
 </div>

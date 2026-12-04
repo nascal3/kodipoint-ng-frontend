@@ -465,8 +465,8 @@ export class TenantsComponent implements OnInit {
         endTenure: activeTenancy?.endDate ? this.calculateEndTenure(activeTenancy.endDate) : 'N/A',
         contractRent: activeTenancy?.unit?.marketRent || '0',
         rentPeriod: activeTenancy?.unit?.billingFrequency || 'N/A',
-        emergencyContact: tenant.emergencyContactName,
-        emergencyPhone: tenant.emergencyContactPhone,
+        emergencyContact: tenant.emergencyContactName || 'N/A',
+        emergencyPhone: tenant.emergencyContactPhone || 'N/A',
         tenancyStatus: this.mapTenancyStatus(activeTenancy?.status || tenant.status),
       };
     });
@@ -489,6 +489,10 @@ export class TenantsComponent implements OnInit {
     const calendarDate = new Date(parsedDate.getFullYear(), parsedDate.getMonth(), parsedDate.getDate());
     if (isoDate && this.formatIsoDate(calendarDate) !== `${isoDate[1]}-${isoDate[2]}-${isoDate[3]}`) return null;
     return calendarDate;
+  }
+
+  formatIdentificationType(value: string | null | undefined): string {
+    return value ? value.replace(/_/g, ' ') : 'N/A';
   }
 
   private formatDate(dateString: string): string {

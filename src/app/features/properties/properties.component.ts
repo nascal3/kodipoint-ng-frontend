@@ -1,10 +1,10 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, ViewChild, inject, OnInit, signal } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import {CommonModule, NgOptimizedImage} from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { MATERIAL_MODULES } from '@app/shared/material.imports';
 import { PropertyService } from '@app/features/properties/services/properties.service';
 import { DashboardService } from '@app/features/dashboard/services/dashboard.service';
-import { Country, PropertyItem } from '@app/features/properties/models/properties.models';
+import { Country, PropertyItem, propertyUseType } from '@app/features/properties/models/properties.models';
 import { EMPTY, Subject, catchError, debounceTime, map, merge, of, switchMap, forkJoin } from 'rxjs';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { AddPropertyModalComponent } from '@app/features/properties/add-property-modal/add-property-modal.component';
@@ -26,6 +26,7 @@ import { SnackbarService } from '@app/shared/components/snackbar/snackbar.servic
     EditPropertyModalComponent,
     AddPropertyUnitModalComponent,
     PropertyUnitsModalComponent,
+    NgOptimizedImage,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './properties.component.html',
@@ -74,6 +75,19 @@ export class PropertiesComponent implements OnInit {
     'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=100&auto=format&fit=crop&q=80',
   ]);
 
+  private readonly propertyImageCache = new Map<string, string>();
+  private readonly propertyImagesByUseType: Record<propertyUseType, string[]> = {
+    RESIDENTIAL: [
+      ...this.buildImagePaths('apartments', 'apartment', 10),
+      ...this.buildImagePaths('townhouse', 'townhouse', 9),
+    ],
+    COMMERCIAL: this.buildImagePaths('commercial', 'commercial', 6),
+    MIXED: [
+      ...this.buildImagePaths('commercial', 'commercial', 6),
+      ...this.buildImagePaths('mixed_use', 'mixed_use', 6),
+    ],
+  };
+
   readonly properties = signal<PropertyItem[]>([]);
   readonly isLoadingProperties = signal(true);
   readonly isLoadingMore = signal(false);
@@ -120,6 +134,26 @@ export class PropertiesComponent implements OnInit {
       return raw;
     }
     return `${negative ? '-' : ''}${digits.replace(/\B(?=(\d{3})+(?!\d))/g, ',')}${fraction}`;
+  }
+
+  getPropertyImage(property: PropertyItem): string {
+    const cached = this.propertyImageCache.get(property.id);
+    if (cached) {
+      return cached;
+    }
+
+    const images = this.propertyImagesByUseType[property.propertyUseType]
+      ?? this.propertyImagesByUseType.RESIDENTIAL;
+    const image = images[Math.floor(Math.random() * images.length)];
+    this.propertyImageCache.set(property.id, image);
+    return image;
+  }
+
+  private buildImagePaths(folder: string, prefix: string, count: number): string[] {
+    return Array.from(
+      { length: count },
+      (_, index) => `properties/${folder}/${prefix}_${index + 1}.webp`
+    );
   }
 
   setView(view: 'grid' | 'list'): void {

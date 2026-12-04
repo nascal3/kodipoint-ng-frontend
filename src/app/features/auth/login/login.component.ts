@@ -6,6 +6,7 @@ import { Router, RouterLink } from '@angular/router';
 import { AuthTokenService } from '@app/core/services/auth-token.service';
 import { AuthService } from '@app/core/services/auth.service';
 import { UserService } from '@app/core/services/user.service';
+import { InvoiceService } from '@app/features/invoice/services/invoice.service';
 
 @Component({
   selector: 'app-login',
@@ -24,6 +25,7 @@ export class LoginComponent {
   private readonly router = inject(Router);
   private readonly authService = inject(AuthService);
   private readonly userService = inject(UserService);
+  private readonly invoiceService = inject(InvoiceService);
 
   readonly passwordVisible = signal(false);
   readonly signInMessage = signal('');
@@ -64,6 +66,8 @@ export class LoginComponent {
             this.isSubmitting.set(false);
             return;
           }
+
+          this.invoiceService.clearInvoices();
 
           if (response.user) {
             this.userService.setUser(response.user);

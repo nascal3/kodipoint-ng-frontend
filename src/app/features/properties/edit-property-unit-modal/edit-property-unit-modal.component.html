@@ -54,7 +54,7 @@
             <mat-select formControlName="propertyUseType">
               <mat-option value="RESIDENTIAL">Residential</mat-option>
               <mat-option value="COMMERCIAL">Commercial</mat-option>
-              <mat-option value="MIXED">Mixed</mat-option>
+              <mat-option value="MIXED">Mixed Used</mat-option>
             </mat-select>
             @if (unitForm.controls.propertyUseType.invalid && unitForm.controls.propertyUseType.touched) {
               <mat-error>Property use type is required.</mat-error>
@@ -124,7 +124,7 @@
           } @else {
             <mat-icon>edit</mat-icon>
           }
-          <span>{{ isSaving() ? 'Updating...' : 'Update Unit' }}</span>
+          <span>{{ isSaving() ? '' : 'Update Unit' }}</span>
         </button>
       </footer>
     </form>

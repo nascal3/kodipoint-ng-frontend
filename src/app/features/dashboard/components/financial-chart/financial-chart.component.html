@@ -22,6 +22,18 @@
         <button
           type="button"
           class="legend-pill"
+          [class.active-unpaid]="showUnpaid()"
+          [class.inactive]="!showUnpaid()"
+          [attr.aria-pressed]="showUnpaid()"
+          (click)="toggleUnpaid()"
+        >
+          <span class="legend-dot dot-unpaid"></span>
+          <span class="legend-label" [class.struck]="!showUnpaid()">Unpaid</span>
+        </button>
+
+        <button
+          type="button"
+          class="legend-pill"
           [class.active-overdue]="showOverdue()"
           [class.inactive]="!showOverdue()"
           [attr.aria-pressed]="showOverdue()"

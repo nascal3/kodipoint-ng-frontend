@@ -1,10 +1,11 @@
 import { CommonModule } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, inject, signal, viewChild } from '@angular/core';
 import { DateRange } from '@angular/material/datepicker';
+import { debounceTime, distinctUntilChanged, Subject } from 'rxjs';
 import { MatPaginator } from '@angular/material/paginator';
 import { MatSort } from '@angular/material/sort';
 import { MatTableDataSource } from '@angular/material/table';
-import type { InvoiceData, InvoiceRecord } from '../../models/dashboard.model';
+import type { InvoiceData, InvoiceRecord, InvoiceRecordStatus } from '../../models/dashboard.model';
 import { DATE_RANGE_DATE_PROVIDERS } from '../date-range-date-adapter';
 import { MATERIAL_MODULES } from '@app/shared/material.imports';
 import { DashboardService } from '../../services/dashboard.service';
@@ -32,7 +33,7 @@ export class InvoiceTableComponent {
   readonly dateRangeStart = signal(new Date(this.maxDate.getFullYear(), this.maxDate.getMonth(), 1));
   readonly dateRangeEnd = signal(this.maxDate);
 
-  readonly displayedColumns: string[] = ['invoice', 'amounts', 'status', 'payment', 'date', 'action'];
+  readonly displayedColumns: string[] = ['invoice', 'amounts', 'invoiceStatus', 'status', 'payment', 'date', 'action'];
 
   protected readonly rawData = signal<InvoiceRecord[]>([]);
   readonly isLoading = signal(true);
@@ -40,9 +41,19 @@ export class InvoiceTableComponent {
   readonly totalRecords = computed(() => this.totalRecordsSignal());
   protected readonly currentPage = signal(1);
   protected readonly pageSize = signal(10);
+  private readonly searchInput$ = new Subject<string>();
+  private searchTerm = '';
 
   constructor() {
     this.loadInvoices();
+
+    this.searchInput$
+      .pipe(debounceTime(300), distinctUntilChanged())
+      .subscribe((term) => {
+        this.searchTerm = term.trim();
+        this.currentPage.set(1);
+        this.loadInvoices();
+      });
   }
 
   private loadInvoices(): void {
@@ -53,6 +64,7 @@ export class InvoiceTableComponent {
       'DESC',
       this.dateRangeStart(),
       this.dateRangeEnd(),
+      this.searchTerm,
     ).subscribe({
       next: (response) => {
         const transformedData = response.data.map((data) => this.transformInvoiceData(data));
@@ -101,6 +113,7 @@ export class InvoiceTableComponent {
       amountPaid: parseFloat(data.amountPaid),
       balance: parseFloat(data.balanceDue),
       status,
+      invoiceStatus: data.status.toLowerCase() as InvoiceRecordStatus,
       paymentMethod,
       methodVariant,
       reference: data.payment?.reference || 'N/A',
@@ -119,16 +132,75 @@ export class InvoiceTableComponent {
     return 'bank';
   }
 
-  private mapPaymentStatus(status: string): 'fully-paid' | 'partially-paid' | 'overdue' {
+  private mapPaymentStatus(status: string): 'fully-paid' | 'partially-paid' | 'unpaid' {
     switch (status) {
       case 'PAID':
         return 'fully-paid';
       case 'PARTIALLY_PAID':
         return 'partially-paid';
-      case 'UNPAID':
-        return 'overdue';
       default:
-        return 'overdue';
+        return 'unpaid';
+    }
+  }
+
+  getInvoiceStatusClass(status: string): string {
+    switch (status) {
+      case 'paid':
+        return 'status-paid';
+      case 'overdue':
+        return 'status-overdue';
+      case 'sent':
+      case 'issued':
+        return 'status-sent';
+      case 'draft':
+        return 'status-draft';
+      case 'partially_paid':
+        return 'status-partially-paid';
+      case 'cancelled':
+        return 'status-cancelled';
+      default:
+        return '';
+    }
+  }
+
+  getInvoiceStatusLabel(status: string): string {
+    switch (status) {
+      case 'paid':
+        return 'PAID';
+      case 'overdue':
+        return 'OVERDUE';
+      case 'sent':
+        return 'SENT';
+      case 'issued':
+        return 'ISSUED';
+      case 'draft':
+        return 'DRAFT';
+      case 'partially_paid':
+        return 'PARTIALLY PAID';
+      case 'cancelled':
+        return 'CANCELLED';
+      default:
+        return status.toUpperCase().replace(/_/g, ' ');
+    }
+  }
+
+  getInvoiceStatusIcon(status: string): string {
+    switch (status) {
+      case 'paid':
+        return 'check_circle';
+      case 'overdue':
+        return 'priority_high';
+      case 'sent':
+      case 'issued':
+        return 'send';
+      case 'draft':
+        return 'edit';
+      case 'partially_paid':
+        return 'payments';
+      case 'cancelled':
+        return 'cancel';
+      default:
+        return 'help_outline';
     }
   }
 
@@ -163,18 +235,12 @@ export class InvoiceTableComponent {
       dataSource.sort = sortRef;
     }
 
-    dataSource.filterPredicate = (data: InvoiceRecord, filter: string) => {
-      const searchString = `${data.tenant} ${data.invoiceNumber} ${data.propertyUnit} ${data.paymentMethod} ${data.reference} ${data.status}`.toLowerCase();
-      return searchString.includes(filter);
-    };
-
     return dataSource;
   });
 
   applyFilter(event: Event): void {
     const filterValue = (event.target as HTMLInputElement).value;
-    const dataSource = this.dataSource();
-    dataSource.filter = filterValue.trim().toLowerCase();
+    this.searchInput$.next(filterValue);
   }
 
   onDateRangeChange(range: DateRange<Date> | null): void {

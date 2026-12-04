@@ -4,6 +4,7 @@ import { HeaderComponent } from '../header/header.component';
 import { SidebarComponent } from '../sidebar/sidebar.component';
 import { AuthTokenService } from '@app/core/services/auth-token.service';
 import {UserService} from '@app/core/services/user.service';
+import { InvoiceService } from '@app/features/invoice/services/invoice.service';
 
 @Component({
   selector: 'app-shell',
@@ -17,6 +18,7 @@ export class ShellComponent {
   private readonly userService = inject(UserService);
   private readonly router = inject(Router);
   private readonly authTokenService = inject(AuthTokenService);
+  private readonly invoiceService = inject(InvoiceService);
 
   readonly pageTitle = signal('');
   sidebarCollapsed = signal(false);
@@ -50,6 +52,7 @@ export class ShellComponent {
   logout(): void {
     this.authTokenService.removeToken();
     this.userService.clearUser();
+    this.invoiceService.clearInvoices();
     this.router.navigate(['/login']);
   }
 

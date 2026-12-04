@@ -238,10 +238,11 @@
           <!-- Top Image Area -->
           <div class="property-image-container">
             <img
-              src="https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?w=600&auto=format&fit=crop&q=80"
+              [ngSrc]="getPropertyImage(property)"
               [alt]="property.name"
               class="property-image"
-              loading="lazy"
+              fill
+              sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
             />
 
             <!-- Floating Occupancy Badge -->
