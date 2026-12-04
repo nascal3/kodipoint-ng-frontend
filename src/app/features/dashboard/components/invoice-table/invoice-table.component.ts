@@ -4,7 +4,7 @@ import { DateRange } from '@angular/material/datepicker';
 import { MatPaginator } from '@angular/material/paginator';
 import { MatSort } from '@angular/material/sort';
 import { MatTableDataSource } from '@angular/material/table';
-import type { InvoiceData, InvoiceRecord } from '../../models/dashboard.model';
+import type { InvoiceData, InvoiceRecord, InvoiceRecordStatus } from '../../models/dashboard.model';
 import { DATE_RANGE_DATE_PROVIDERS } from '../date-range-date-adapter';
 import { MATERIAL_MODULES } from '@app/shared/material.imports';
 import { DashboardService } from '../../services/dashboard.service';
@@ -32,7 +32,7 @@ export class InvoiceTableComponent {
   readonly dateRangeStart = signal(new Date(this.maxDate.getFullYear(), this.maxDate.getMonth(), 1));
   readonly dateRangeEnd = signal(this.maxDate);
 
-  readonly displayedColumns: string[] = ['invoice', 'amounts', 'status', 'payment', 'date', 'action'];
+  readonly displayedColumns: string[] = ['invoice', 'amounts', 'invoiceStatus', 'status', 'payment', 'date', 'action'];
 
   protected readonly rawData = signal<InvoiceRecord[]>([]);
   readonly isLoading = signal(true);
@@ -101,6 +101,7 @@ export class InvoiceTableComponent {
       amountPaid: parseFloat(data.amountPaid),
       balance: parseFloat(data.balanceDue),
       status,
+      invoiceStatus: data.status.toLowerCase() as InvoiceRecordStatus,
       paymentMethod,
       methodVariant,
       reference: data.payment?.reference || 'N/A',
@@ -119,16 +120,75 @@ export class InvoiceTableComponent {
     return 'bank';
   }
 
-  private mapPaymentStatus(status: string): 'fully-paid' | 'partially-paid' | 'overdue' {
+  private mapPaymentStatus(status: string): 'fully-paid' | 'partially-paid' | 'unpaid' {
     switch (status) {
       case 'PAID':
         return 'fully-paid';
       case 'PARTIALLY_PAID':
         return 'partially-paid';
-      case 'UNPAID':
-        return 'overdue';
       default:
-        return 'overdue';
+        return 'unpaid';
+    }
+  }
+
+  getInvoiceStatusClass(status: string): string {
+    switch (status) {
+      case 'paid':
+        return 'status-paid';
+      case 'overdue':
+        return 'status-overdue';
+      case 'sent':
+      case 'issued':
+        return 'status-sent';
+      case 'draft':
+        return 'status-draft';
+      case 'partially_paid':
+        return 'status-partially-paid';
+      case 'cancelled':
+        return 'status-cancelled';
+      default:
+        return '';
+    }
+  }
+
+  getInvoiceStatusLabel(status: string): string {
+    switch (status) {
+      case 'paid':
+        return 'PAID';
+      case 'overdue':
+        return 'OVERDUE';
+      case 'sent':
+        return 'SENT';
+      case 'issued':
+        return 'ISSUED';
+      case 'draft':
+        return 'DRAFT';
+      case 'partially_paid':
+        return 'PARTIALLY PAID';
+      case 'cancelled':
+        return 'CANCELLED';
+      default:
+        return status.toUpperCase().replace(/_/g, ' ');
+    }
+  }
+
+  getInvoiceStatusIcon(status: string): string {
+    switch (status) {
+      case 'paid':
+        return 'check_circle';
+      case 'overdue':
+        return 'priority_high';
+      case 'sent':
+      case 'issued':
+        return 'send';
+      case 'draft':
+        return 'edit';
+      case 'partially_paid':
+        return 'payments';
+      case 'cancelled':
+        return 'cancel';
+      default:
+        return 'help_outline';
     }
   }
 

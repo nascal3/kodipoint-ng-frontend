@@ -288,9 +288,9 @@
   color: #92400e;
 }
 
-.chip-overdue {
-  background-color: #fee2e2;
-  color: #991b1b;
+.chip-unpaid {
+  background-color: #e2e8f0;
+  color: #475569;
 }
 
 .chip-dot {
@@ -307,8 +307,8 @@
   background-color: #d97706;
 }
 
-.dot-overdue {
-  background-color: #dc2626;
+.dot-unpaid {
+  background-color: #64748b;
 }
 
 .balance-text {
@@ -563,9 +563,9 @@
   color: #fbbf24;
 }
 
-:host-context(html.dark-theme) .chip-overdue {
-  background: rgba(244, 63, 94, 0.16);
-  color: #fb7185;
+:host-context(html.dark-theme) .chip-unpaid {
+  background: rgba(148, 163, 184, 0.16);
+  color: #94a3b8;
 }
 
 :host-context(html.dark-theme) .dot-fully-paid,
@@ -577,8 +577,8 @@
   background: #fbbf24;
 }
 
-:host-context(html.dark-theme) .dot-overdue {
-  background: #fb7185;
+:host-context(html.dark-theme) .dot-unpaid {
+  background: #94a3b8;
 }
 
 :host-context(html.dark-theme) .method-dot-rtgs {
@@ -607,4 +607,115 @@
   --mat-paginator-disabled-icon-color: #536274;
   border-color: #1d2b40;
   color: #8492a8;
+}
+
+.ledger-balance {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  max-width: 100%;
+  box-sizing: border-box;
+  overflow: hidden;
+  padding: 4px 6px;
+  border-radius: 12px;
+  font-size: 11px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ledger-balance-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ledger-balance-icon {
+  width: 15px;
+  height: 15px;
+  flex: 0 0 15px;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 15px;
+}
+
+.ledger-balance.status-overdue {
+  color: #b91c1c;
+  background: #fee2e2;
+}
+
+.ledger-balance.status-paid {
+  color: #047857;
+  background: #a7f3d0;
+}
+
+.ledger-balance.status-sent {
+  color: #4f46e5;
+  background: #e0e7ff;
+}
+
+.ledger-balance.status-draft {
+  color: #64748b;
+  background: #e0e7ff;
+}
+
+.ledger-balance.status-partially-paid {
+  color: #92400e;
+  background: #fef3c7;
+}
+
+.ledger-balance.status-cancelled {
+  color: #475569;
+  background: #e2e8f0;
+}
+
+:host-context(html.dark-theme) .ledger-balance.status-overdue {
+  color: #fb7185;
+  background: rgba(244, 63, 94, 0.16);
+}
+
+:host-context(html.dark-theme) .ledger-balance.status-paid {
+  color: #34d399;
+  background: rgba(16, 185, 129, 0.16);
+}
+
+:host-context(html.dark-theme) .ledger-balance.status-sent {
+  color: #60a5fa;
+  background: rgba(59, 130, 246, 0.16);
+}
+
+:host-context(html.dark-theme) .ledger-balance.status-draft {
+  color: #60a5fa;
+  background: rgba(59, 130, 246, 0.16);
+}
+
+:host-context(html.dark-theme) .ledger-balance.status-partially-paid {
+  color: #fbbf24;
+  background: rgba(245, 158, 11, 0.16);
+}
+
+:host-context(html.dark-theme) .invoices-table .ledger-balance.status-partially-paid {
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  color: #fbbf24;
+  background: rgba(245, 158, 11, 0.2);
+}
+
+:host-context(html.dark-theme) .invoices-table .ledger-balance.status-partially-paid::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  flex: 0 0 6px;
+  border-radius: 50%;
+  background: #f59e0b;
+}
+
+:host-context(html.dark-theme) .invoices-table .ledger-balance.status-partially-paid .ledger-balance-icon {
+  display: none;
+}
+
+:host-context(html.dark-theme) .ledger-balance.status-cancelled {
+  color: #94a3b8;
+  background: rgba(148, 163, 184, 0.16);
 }

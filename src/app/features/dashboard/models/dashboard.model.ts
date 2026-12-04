@@ -75,14 +75,31 @@ export interface InvoiceRecord {
   total: number;
   amountPaid: number;
   balance: number;
-  status: 'fully-paid' | 'partially-paid' | 'overdue';
+  status: 'fully-paid' | 'partially-paid' | 'unpaid';
+  invoiceStatus: InvoiceRecordStatus;
   paymentMethod: string;
   methodVariant: 'mpesa' | 'rtgs' | 'bank';
   reference: string;
   dateTime: string;
 }
 
-export type InvoiceStatus = 'PAID' | 'PARTIALLY_PAID' | 'UNPAID';
+export type InvoiceStatus =
+  | 'DRAFT'
+  | 'ISSUED'
+  | 'PARTIALLY_PAID'
+  | 'PAID'
+  | 'OVERDUE'
+  | 'CANCELLED';
+
+export type InvoiceRecordStatus =
+  | 'paid'
+  | 'overdue'
+  | 'sent'
+  | 'issued'
+  | 'draft'
+  | 'partially_paid'
+  | 'cancelled'
+  | 'pending';
 
 export interface InvoicePayment {
   method: string;

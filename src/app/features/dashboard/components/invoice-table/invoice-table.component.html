@@ -89,6 +89,18 @@
         </td>
       </ng-container>
 
+      <ng-container matColumnDef="invoiceStatus">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header>Status</th>
+        <td mat-cell *matCellDef="let record">
+          <div class="ledger-balance" [ngClass]="getInvoiceStatusClass(record.invoiceStatus)">
+            <mat-icon class="ledger-balance-icon">
+              {{ getInvoiceStatusIcon(record.invoiceStatus) }}
+            </mat-icon>
+            <span class="ledger-balance-label">{{ getInvoiceStatusLabel(record.invoiceStatus) }}</span>
+          </div>
+        </td>
+      </ng-container>
+
       <ng-container matColumnDef="status">
         <th mat-header-cell *matHeaderCellDef mat-sort-header>Payment Status</th>
         <td mat-cell *matCellDef="let record">
@@ -109,9 +121,9 @@
                 </span>
               }
             } @else {
-              <span class="status-chip chip-overdue">
-                <span class="chip-dot dot-overdue"></span>
-                <span>Overdue</span>
+              <span class="status-chip chip-unpaid">
+                <span class="chip-dot dot-unpaid"></span>
+                <span>Unpaid</span>
               </span>
             }
           </div>
