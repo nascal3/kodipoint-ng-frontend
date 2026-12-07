@@ -96,7 +96,7 @@ export class InvoiceService {
 
     return {
       id: item.id,
-      invoiceNumber: `#${item.invoiceNumber}`,
+      invoiceNumber: item.invoiceNumber,
       invoiceItems: item.invoiceItems?.map((lineItem) => ({
         id: lineItem.id,
         description: lineItem.description,

@@ -138,7 +138,7 @@ export class ReceiptService {
 
     return {
       id: item.id,
-      receiptNumber: `#${item.receiptNumber}`,
+      receiptNumber: item.receiptNumber,
       tenant: tenantName,
       initials: tenantName
         .split(' ')

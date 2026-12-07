@@ -40,7 +40,7 @@ export class SidebarComponent {
         { path: '/properties', label: 'Properties', icon: 'domain' },
         { path: '/tenants', label: 'Tenants', icon: 'people' },
         { path: '/invoice', label: 'Invoices', icon: 'receipt_long' },
-        { path: '/receipts', label: 'Payments & Receipts', icon: 'payments' },
+        { path: '/receipts', label: 'Receipts & Payments', icon: 'payments' },
       ],
     },
     {

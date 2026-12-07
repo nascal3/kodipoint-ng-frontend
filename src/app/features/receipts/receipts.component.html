@@ -55,7 +55,7 @@
       <div class="table-scroll">
         <table mat-table [dataSource]="filteredReceipts()" class="transactions-table">
           <ng-container matColumnDef="receipt">
-            <th mat-header-cell *matHeaderCellDef>Receipt</th>
+            <th mat-header-cell *matHeaderCellDef>Receipt No</th>
             <td mat-cell *matCellDef="let receipt">
               <span class="receipt-number">{{ receipt.receiptNumber }}</span>
             </td>

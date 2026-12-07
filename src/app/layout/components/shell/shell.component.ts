@@ -37,7 +37,7 @@ export class ShellComponent {
       '/dashboard': 'Dashboard',
       '/tenants': 'Tenants',
       '/invoice': 'Invoice',
-      '/receipts': 'Receipts',
+      '/receipts': 'Receipts & Payments',
       '/settings': 'Settings',
     };
 

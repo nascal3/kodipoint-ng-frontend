@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, effect, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { PageEvent } from '@angular/material/paginator';
@@ -62,12 +62,6 @@ export class ReceiptsComponent {
   });
 
   constructor() {
-    effect(() => {
-      const list = this.receipts();
-      if (list.length > 0 && !list.some((receipt) => receipt.id === this.selectedReceipt()?.id)) {
-        this.selectedReceipt.set(list[0]);
-      }
-    });
     this.loadReceipts();
   }
 
