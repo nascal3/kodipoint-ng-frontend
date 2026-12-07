@@ -715,8 +715,10 @@
   }
 }
 
-.delivery-card .delivery-status--pending,
-.delivery-card .delivery-status--pending mat-icon {
+.delivery-card > div > strong.delivery-status--pending,
+.delivery-card .delivery-row--pending > strong.delivery-status,
+.delivery-card .delivery-status--pending mat-icon,
+.delivery-card .delivery-row--pending mat-icon {
   color: #b45309;
 }
 
@@ -1165,8 +1167,10 @@
     color: #34d399;
   }
 
-  .delivery-card .delivery-status--pending,
-  .delivery-card .delivery-status--pending mat-icon {
+  .delivery-card > div > strong.delivery-status--pending,
+  .delivery-card .delivery-row--pending > strong.delivery-status,
+  .delivery-card .delivery-status--pending mat-icon,
+  .delivery-card .delivery-row--pending mat-icon {
     color: #fbbf24;
   }
 

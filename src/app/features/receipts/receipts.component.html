@@ -166,7 +166,7 @@
         <!-- Receipt details: tenant, unit, channel, transaction ref, timestamp -->
         <dl class="receipt-details">
           <div><dt>Tenant</dt><dd>{{ receipt.tenant }}</dd></div>
-          <div><dt>Unit / Property</dt><dd>{{ receipt.unit }}, {{ receipt.property }}</dd></div>
+          <div><dt>Unit / Property</dt><dd>{{ receipt.unit }} - {{ receipt.property }}</dd></div>
           <div><dt>Payment Channel</dt><dd>{{ receipt.channel }}</dd></div>
           <div><dt>Transaction Ref</dt><dd class="transaction-ref">{{ receipt.transactionReference }}</dd></div>
           <div><dt>Timestamp</dt><dd>{{ receipt.timestamp | date: "dd MMM yyyy, hh:mm a 'EAT'" }}</dd></div>
@@ -195,14 +195,14 @@
         <!-- Dispatch and delivery tracing section -->
         <section class="delivery-card">
           <h3>Message Delivery Tracing</h3>
-          <div>
+          <div [class.delivery-row--pending]="!receipt.emailSent">
             <span><mat-icon>mail</mat-icon>{{ receipt.email || '—' }}</span>
             <strong class="delivery-status" [class.delivery-status--pending]="!receipt.emailSent">
               <mat-icon>{{ receipt.emailSent ? 'done_all' : 'schedule' }}</mat-icon>
               {{ receipt.emailSent ? 'Email Sent' : 'Email Not Sent' }}
             </strong>
           </div>
-          <div>
+          <div [class.delivery-row--pending]="!receipt.smsSent">
             <span><mat-icon>sms</mat-icon>{{ receipt.phone || '—' }}</span>
             <strong class="delivery-status" [class.delivery-status--pending]="!receipt.smsSent">
               <mat-icon>{{ receipt.smsSent ? 'done_all' : 'schedule' }}</mat-icon>

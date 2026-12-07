@@ -149,6 +149,7 @@ export class ReceiptsComponent {
       next: () => {
         this.resendingReceipt.set(false);
         this.snackbar.success(`Receipt ${receipt.receiptNumber} resent to ${receipt.tenant}.`);
+        this.loadReceipts();
       },
       error: (error) => {
         this.resendingReceipt.set(false);

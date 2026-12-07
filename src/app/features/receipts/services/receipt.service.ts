@@ -159,8 +159,8 @@ export class ReceiptService {
       unallocatedBalance: outstandingBalance,
       email: item.tenant?.email || '',
       phone: item.tenant?.phone || '',
-      emailSent: Boolean(item.invoice?.emailSend),
-      smsSent: Boolean(item.invoice?.smsSent),
+      emailSent: Boolean(item.emailSend),
+      smsSent: Boolean(item.smsSent),
     };
   }
 

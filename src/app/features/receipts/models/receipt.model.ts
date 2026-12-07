@@ -172,6 +172,8 @@ export interface ReceiptApiItem {
   receiptNumber: string;
   issuedAt: string;
   notes: string | null;
+  smsSent: string | null;
+  emailSend: string | null;
   createdAt: string;
   payment: ReceiptPayment;
   paymentAllocation: ReceiptAllocationApiItem | null;
