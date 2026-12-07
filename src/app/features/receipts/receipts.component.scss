@@ -746,6 +746,11 @@
   }
 }
 
+.delivery-card .delivery-status--pending,
+.delivery-card .delivery-status--pending mat-icon {
+  color: #b45309;
+}
+
 .inspector-actions {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1192,6 +1197,11 @@
 
   .delivery-card mat-icon {
     color: #34d399;
+  }
+
+  .delivery-card .delivery-status--pending,
+  .delivery-card .delivery-status--pending mat-icon {
+    color: #fbbf24;
   }
 
   .action-btn.secondary {

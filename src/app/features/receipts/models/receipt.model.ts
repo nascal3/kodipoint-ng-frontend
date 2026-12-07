@@ -66,6 +66,8 @@ export interface ReceiptPayment {
   paymentMethod: ReceiptPaymentMethod;
   referenceNumber: string | null;
   notes: string | null;
+  smsSent: string | null;
+  emailSent: string | null;
   status: ReceiptPaymentStatus;
   createdAt: string;
   updatedAt: string;
@@ -216,4 +218,6 @@ export interface Receipt {
   unallocatedBalance: number;
   email: string;
   phone: string;
+  emailSent: boolean;
+  smsSent: boolean;
 }

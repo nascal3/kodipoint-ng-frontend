@@ -203,9 +203,21 @@
 
         <!-- Dispatch and delivery tracing section -->
         <section class="delivery-card">
-          <h3>Dispatch &amp; Delivery Tracing</h3>
-          <div><span><mat-icon>mail</mat-icon>{{ receipt.email }}</span><strong><mat-icon>done_all</mat-icon>Delivered</strong></div>
-          <div><span><mat-icon>sms</mat-icon>{{ receipt.phone }}</span><strong><mat-icon>done_all</mat-icon>SMS Ack'd</strong></div>
+          <h3>Message Delivery Tracing</h3>
+          <div>
+            <span><mat-icon>mail</mat-icon>{{ receipt.email || '—' }}</span>
+            <strong class="delivery-status" [class.delivery-status--pending]="!receipt.emailSent">
+              <mat-icon>{{ receipt.emailSent ? 'done_all' : 'schedule' }}</mat-icon>
+              {{ receipt.emailSent ? 'Email Sent' : 'Email Not Sent' }}
+            </strong>
+          </div>
+          <div>
+            <span><mat-icon>sms</mat-icon>{{ receipt.phone || '—' }}</span>
+            <strong class="delivery-status" [class.delivery-status--pending]="!receipt.smsSent">
+              <mat-icon>{{ receipt.smsSent ? 'done_all' : 'schedule' }}</mat-icon>
+              {{ receipt.smsSent ? 'SMS Sent' : 'SMS Not Sent' }}
+            </strong>
+          </div>
         </section>
 
         <!-- Action buttons: download PDF and resend receipt -->
