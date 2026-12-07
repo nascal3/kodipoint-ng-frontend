@@ -339,7 +339,7 @@ export class CreateInvoiceModalComponent implements OnInit {
   getTenancyLabel(tenancy: Tenancy): string {
     const propertyName = tenancy.property?.name || 'Unknown Property';
     const unitNumber = tenancy.unit?.unitNumber || 'Unknown Unit';
-    return `${propertyName} - Unit ${unitNumber}`;
+    return `${propertyName} - Unit ${unitNumber.toUpperCase()}`;
   }
 
   getTenancyDetails(tenancy: Tenancy): string {
