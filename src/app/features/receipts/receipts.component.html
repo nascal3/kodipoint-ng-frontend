@@ -15,23 +15,14 @@
     <section class="transactions-card" aria-labelledby="transactions-title">
       <!-- Header with filter controls: allocation filter, search, date range, refresh -->
       <header class="transactions-header">
-        <mat-form-field appearance="outline" class="payment-filter">
-          <mat-icon matPrefix>filter_list</mat-icon>
-          <mat-select [value]="selectedFilter()" (selectionChange)="selectedFilter.set($event.value)">
-            <mat-select-trigger>{{ allocationFilterLabel }}</mat-select-trigger>
-            @for (option of filterOptions; track option.value) {
-              <mat-option [value]="option.value">{{ option.label }}</mat-option>
-            }
-          </mat-select>
-        </mat-form-field>
         <mat-form-field appearance="outline" class="receipt-search">
           <mat-icon matPrefix>search</mat-icon>
           <input
             matInput
-            placeholder="Search tenant, ref (e.g. QHX4910LK7)"
+            placeholder="Search tenant or receipt"
             [ngModel]="searchQuery()"
             (ngModelChange)="searchQuery.set($event)"
-            aria-label="Search payments by tenant, receipt, or reference">
+            aria-label="Search payments by tenant or receipt">
         </mat-form-field>
         <mat-form-field class="date-filter-field" appearance="outline" subscriptSizing="dynamic">
           <mat-date-range-input [rangePicker]="datePicker" [max]="maxDate">

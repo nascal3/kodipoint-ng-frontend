@@ -34,18 +34,12 @@ export class ReceiptsComponent {
   readonly maxDate = new Date();
   readonly dateRangeStart = signal(new Date(this.maxDate.getFullYear(), this.maxDate.getMonth(), 1));
   readonly dateRangeEnd = signal(this.maxDate);
-  readonly selectedFilter = signal('all');
   readonly searchQuery = signal('');
   readonly selectedReceipt = signal<Receipt | null>(null);
   readonly page = signal(1);
   readonly pageSize = signal(10);
   readonly resendingReceipt = signal(false);
 
-  readonly filterOptions = [
-    { value: 'all', label: 'All Payments' },
-    { value: 'allocated', label: 'Allocated' },
-    { value: 'partial', label: 'Partial' },
-  ];
   readonly displayedColumns = [
     'receipt',
     'tenant',
@@ -57,14 +51,12 @@ export class ReceiptsComponent {
 
   readonly filteredReceipts = computed(() => {
     const receipts = this.receipts();
-    const filter = this.selectedFilter();
     const query = this.searchQuery().trim().toLowerCase();
     const start = this.parseFilterDate(this.formatDateForFilter(this.dateRangeStart()));
     const end = this.endOfDate(this.parseFilterDate(this.formatDateForFilter(this.dateRangeEnd())));
 
     return receipts.filter((receipt) => {
       const receiptDate = new Date(receipt.timestamp);
-      const matchesFilter = filter === 'all' || receipt.allocationStatus === filter;
       const matchesDate = receiptDate >= start && receiptDate <= end;
       const matchesSearch =
         !query ||
@@ -72,7 +64,7 @@ export class ReceiptsComponent {
           .toLowerCase()
           .includes(query);
 
-      return matchesFilter && matchesDate && matchesSearch;
+      return matchesDate && matchesSearch;
     });
   });
 
@@ -176,14 +168,5 @@ export class ReceiptsComponent {
   private parseFilterDate(date: string): Date {
     const [year, month, day] = date.split('-').map(Number);
     return new Date(year, month - 1, day);
-  }
-
-  get filteredCount(): number {
-    return this.filteredReceipts().length;
-  }
-
-  get allocationFilterLabel(): string {
-    const option = this.filterOptions.find(item => item.value === this.selectedFilter());
-    return `${option?.label ?? 'All Payments'} (${this.filteredCount})`;
   }
 }
