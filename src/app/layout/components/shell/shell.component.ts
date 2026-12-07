@@ -45,10 +45,6 @@ export class ShellComponent {
     this.pageTitle.set(title);
   }
 
-  toggleSidebar(): void {
-    this.sidebarCollapsed.update((value) => !value);
-  }
-
   logout(): void {
     this.authTokenService.removeToken();
     this.userService.clearUser();

@@ -19,8 +19,6 @@ export class HeaderComponent {
   readonly userName = this.userService.userName;
   readonly userEmail = this.userService.userEmail;
   readonly userInitials = this.userService.userInitials;
-  readonly sidebarCollapsed = input(false);
-  readonly toggleSidebar = output<void>();
   readonly profileSelected = output<void>();
   readonly settingsSelected = output<void>();
   readonly logout = output<void>();

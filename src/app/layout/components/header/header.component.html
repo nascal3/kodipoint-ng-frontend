@@ -1,17 +1,5 @@
 <header class="app-header">
   <div class="header-left">
-    @if (sidebarCollapsed()) {
-      <button
-        mat-icon-button
-        class="toggle-btn"
-        (click)="toggleSidebar.emit()"
-        aria-label="Expand sidebar"
-        type="button"
-      >
-        <mat-icon class="toggle-icon">menu_open</mat-icon>
-      </button>
-    }
-
     <nav class="breadcrumb-nav" aria-label="Breadcrumb">
       <span class="breadcrumb-root">KodiPoint</span>
       <mat-icon class="breadcrumb-separator">chevron_right</mat-icon>

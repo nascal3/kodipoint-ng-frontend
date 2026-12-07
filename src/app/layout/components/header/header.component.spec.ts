@@ -29,26 +29,9 @@ describe('HeaderComponent', () => {
     expect(breadcrumbCurrent?.textContent?.trim()).toBe('Dashboard');
   });
 
-  it('should not render toggle button when sidebar is expanded', () => {
+  it('should not render a sidebar toggle button', () => {
     const compiled = fixture.nativeElement as HTMLElement;
     expect(compiled.querySelector('.toggle-btn')).toBeNull();
-  });
-
-  it('should render toggle button when sidebar is collapsed and emit toggleSidebar on click', () => {
-    fixture.componentRef.setInput('sidebarCollapsed', true);
-    fixture.detectChanges();
-
-    const compiled = fixture.nativeElement as HTMLElement;
-    const toggleBtn = compiled.querySelector('.toggle-btn') as HTMLButtonElement;
-    expect(toggleBtn).toBeTruthy();
-
-    let emitted = false;
-    component.toggleSidebar.subscribe(() => {
-      emitted = true;
-    });
-
-    toggleBtn.click();
-    expect(emitted).toBe(true);
   });
 
   it('should render notification button with alert indicator dot', () => {

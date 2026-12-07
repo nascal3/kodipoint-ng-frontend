@@ -5,16 +5,6 @@
         <img src="/kodipoint.svg" alt="KodiPoint Logo">
         <span class="brand-name">kodipoint</span>
       </a>
-
-      <button
-        mat-icon-button
-        class="toggle-btn"
-        (click)="toggleCollapse()"
-        aria-label="Collapse sidebar"
-        type="button"
-      >
-        <mat-icon class="toggle-icon">menu_open</mat-icon>
-      </button>
     } @else {
       <a
         routerLink="/dashboard"
@@ -28,6 +18,17 @@
         </div>
       </a>
     }
+    <button
+      mat-icon-button
+      class="toggle-btn"
+      (click)="toggleCollapse()"
+      [attr.aria-label]="collapsed() ? 'Expand sidebar' : 'Collapse sidebar'"
+      [matTooltip]="collapsed() ? 'Open menu' : 'Close menu'"
+      matTooltipPosition="right"
+      type="button"
+    >
+      <mat-icon class="toggle-icon">{{ collapsed() ? 'menu' : 'menu_open' }}</mat-icon>
+    </button>
   </div>
 
   <nav class="sidebar-nav">

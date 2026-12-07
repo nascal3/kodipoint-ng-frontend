@@ -15,26 +15,6 @@
   box-sizing: border-box;
 }
 
-.header-left {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
-.toggle-btn {
-  color: #64748b;
-  width: 36px;
-  height: 36px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.toggle-icon {
-  width: 20px;
-  height: 20px;
-}
-
 .breadcrumb-nav {
   display: flex;
   align-items: center;
