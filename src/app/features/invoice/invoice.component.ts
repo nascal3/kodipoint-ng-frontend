@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { PageEvent } from '@angular/material/paginator';
@@ -9,6 +9,7 @@ import { SnackbarService } from '@app/shared/components/snackbar/snackbar.servic
 import type { Invoice, InvoiceDetails, InvoiceQueryParams, InvoiceSummaryResponse } from './models/invoice.model';
 import { CreateInvoiceModalComponent } from './create-invoice-modal/create-invoice-modal.component';
 import { CancelAdjustInvoiceModalComponent } from './cancel-adjust-invoice-modal/cancel-adjust-invoice-modal.component';
+import { RecordPaymentModalComponent } from './record-payment-modal/record-payment-modal.component';
 
 @Component({
   selector: 'app-invoice',
@@ -18,6 +19,7 @@ import { CancelAdjustInvoiceModalComponent } from './cancel-adjust-invoice-modal
     FormsModule,
     CreateInvoiceModalComponent,
     CancelAdjustInvoiceModalComponent,
+    RecordPaymentModalComponent,
     ...MATERIAL_MODULES,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -100,13 +102,15 @@ export class InvoiceComponent {
     this.loadInvoices();
   }
 
-  readonly selectedInvoice = signal<InvoiceDetails | null>(
-    this.invoiceService.getInvoiceById(this.invoices()[0]?.id ?? '') ?? null,
+  readonly selectedInvoiceId = signal(this.invoices()[0]?.id ?? '');
+  readonly selectedInvoice = computed<InvoiceDetails | null>(
+    () => this.invoiceService.getInvoiceById(this.selectedInvoiceId()) ?? null,
   );
   readonly selectedFilter = signal('all');
   readonly searchQuery = signal('');
   readonly isCreateInvoiceModalOpen = signal(false);
   readonly isCancelAdjustInvoiceModalOpen = signal(false);
+  readonly isRecordPaymentModalOpen = signal(false);
 
   readonly filterOptions = [
     { label: 'All', value: 'all' },
@@ -129,8 +133,7 @@ export class InvoiceComponent {
 
 
   selectInvoice(invoice: Invoice): void {
-    const details = this.invoiceService.getInvoiceById(invoice.id);
-    this.selectedInvoice.set(details || null);
+    this.selectedInvoiceId.set(invoice.id);
   }
 
   getStatusClass(status: string): string {
@@ -213,7 +216,24 @@ export class InvoiceComponent {
   }
 
   recordPayment(invoiceId: string): void {
-    this.invoiceService.recordPayment(invoiceId);
+    const invoice = this.invoiceService.getInvoiceById(invoiceId);
+    if (!invoice) {
+      this.snackbarService.error('Could not load the selected invoice. Please refresh and try again.');
+      return;
+    }
+
+    this.selectedInvoiceId.set(invoiceId);
+    this.isRecordPaymentModalOpen.set(true);
+  }
+
+  closeRecordPaymentModal(): void {
+    this.isRecordPaymentModalOpen.set(false);
+  }
+
+  onPaymentRecorded(): void {
+    this.closeRecordPaymentModal();
+    this.loadInvoices();
+    this.loadInvoiceSummary();
   }
 
   resendAlert(invoiceId: string): void {
@@ -234,7 +254,7 @@ export class InvoiceComponent {
       return;
     }
 
-    this.selectedInvoice.set(invoice);
+    this.selectedInvoiceId.set(invoice.id);
     this.isCancelAdjustInvoiceModalOpen.set(true);
   }
 
@@ -243,10 +263,6 @@ export class InvoiceComponent {
   }
 
   onInvoiceChanged(): void {
-    const invoice = this.selectedInvoice();
-    if (invoice) {
-      this.selectedInvoice.set(this.invoiceService.getInvoiceById(invoice.id) ?? invoice);
-    }
     this.loadInvoices();
     this.loadInvoiceSummary();
   }

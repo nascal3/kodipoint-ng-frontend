@@ -242,7 +242,7 @@
                         >
                           <header class="agreement-header">
                             <div class="agreement-title">
-                              <strong>{{ tenancy.property?.name || 'N/A' }} — {{ tenancy.unit?.unitNumber || 'N/A' }}</strong>
+                              <strong>{{ tenancy.property?.name || 'N/A' }} — {{ tenancy.unit?.unitNumber?.toUpperCase() || 'N/A' }}</strong>
                               <span class="property-use">
                                 {{ (tenancy.unit?.propertyUseType || 'N/A') | lowercase | titlecase }}
                               </span>

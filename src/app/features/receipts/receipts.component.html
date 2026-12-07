@@ -15,23 +15,14 @@
     <section class="transactions-card" aria-labelledby="transactions-title">
       <!-- Header with filter controls: allocation filter, search, date range, refresh -->
       <header class="transactions-header">
-        <mat-form-field appearance="outline" class="payment-filter">
-          <mat-icon matPrefix>filter_list</mat-icon>
-          <mat-select [value]="selectedFilter()" (selectionChange)="selectedFilter.set($event.value); applyFilters()">
-            <mat-select-trigger>{{ allocationFilterLabel }}</mat-select-trigger>
-            @for (option of filterOptions; track option.value) {
-              <mat-option [value]="option.value">{{ option.label }}</mat-option>
-            }
-          </mat-select>
-        </mat-form-field>
         <mat-form-field appearance="outline" class="receipt-search">
           <mat-icon matPrefix>search</mat-icon>
           <input
             matInput
-            placeholder="Search tenant, ref (e.g. QHX4910LK7)"
+            placeholder="Search tenant or receipt"
             [ngModel]="searchQuery()"
-            (ngModelChange)="searchQuery.set($event); applyFilters()"
-            aria-label="Search payments by tenant, receipt, or reference">
+            (ngModelChange)="onSearchChange($event)"
+            aria-label="Search payments by tenant or receipt">
         </mat-form-field>
         <mat-form-field class="date-filter-field" appearance="outline" subscriptSizing="dynamic">
           <mat-date-range-input [rangePicker]="datePicker" [max]="maxDate">
@@ -55,14 +46,14 @@
           </mat-datepicker-toggle>
           <mat-date-range-picker #datePicker />
         </mat-form-field>
-        <button mat-icon-button class="refresh-button" aria-label="Refresh payments" matTooltip="Refresh Table" (click)="applyFilters()">
+        <button mat-icon-button class="refresh-button" aria-label="Refresh payments" matTooltip="Refresh Table" (click)="refreshTableData()">
           <mat-icon>refresh</mat-icon>
         </button>
       </header>
 
       <!-- Scrollable table container with payment receipts data -->
       <div class="table-scroll">
-        <table mat-table [dataSource]="dataSource" class="transactions-table">
+        <table mat-table [dataSource]="filteredReceipts()" class="transactions-table">
           <ng-container matColumnDef="receipt">
             <th mat-header-cell *matHeaderCellDef>Receipt</th>
             <td mat-cell *matCellDef="let receipt">
@@ -97,7 +88,7 @@
           </ng-container>
 
           <ng-container matColumnDef="amount">
-            <th mat-header-cell *matHeaderCellDef>Amount (KES)</th>
+            <th mat-header-cell *matHeaderCellDef>Amount</th>
             <td mat-cell *matCellDef="let receipt" class="amount-cell">{{ formatCurrency(receipt.amount) }}</td>
           </ng-container>
 
@@ -136,10 +127,12 @@
       <!-- Pagination controls for table -->
       <div class="table-pagination">
         <mat-paginator
-          [length]="filteredCount"
-          [pageSize]="5"
+          [length]="pagination()?.total ?? 0"
+          [pageIndex]="page() - 1"
+          [pageSize]="pageSize()"
           [pageSizeOptions]="[5, 10, 25]"
           [showFirstLastButtons]="true"
+          (page)="onPageChange($event)"
           aria-label="Payment receipts pagination">
         </mat-paginator>
       </div>
@@ -173,7 +166,7 @@
         <!-- Receipt details: tenant, unit, channel, transaction ref, timestamp -->
         <dl class="receipt-details">
           <div><dt>Tenant</dt><dd>{{ receipt.tenant }}</dd></div>
-          <div><dt>Unit / Property</dt><dd>{{ receipt.unit }}, {{ receipt.property }}</dd></div>
+          <div><dt>Unit / Property</dt><dd>{{ receipt.unit }} - {{ receipt.property }}</dd></div>
           <div><dt>Payment Channel</dt><dd>{{ receipt.channel }}</dd></div>
           <div><dt>Transaction Ref</dt><dd class="transaction-ref">{{ receipt.transactionReference }}</dd></div>
           <div><dt>Timestamp</dt><dd>{{ receipt.timestamp | date: "dd MMM yyyy, hh:mm a 'EAT'" }}</dd></div>
@@ -201,18 +194,36 @@
 
         <!-- Dispatch and delivery tracing section -->
         <section class="delivery-card">
-          <h3>Dispatch &amp; Delivery Tracing</h3>
-          <div><span><mat-icon>mail</mat-icon>{{ receipt.email }}</span><strong><mat-icon>done_all</mat-icon>Delivered</strong></div>
-          <div><span><mat-icon>sms</mat-icon>{{ receipt.phone }}</span><strong><mat-icon>done_all</mat-icon>SMS Ack'd</strong></div>
+          <h3>Message Delivery Tracing</h3>
+          <div [class.delivery-row--pending]="!receipt.emailSent">
+            <span><mat-icon>mail</mat-icon>{{ receipt.email || '—' }}</span>
+            <strong class="delivery-status" [class.delivery-status--pending]="!receipt.emailSent">
+              <mat-icon>{{ receipt.emailSent ? 'done_all' : 'schedule' }}</mat-icon>
+              {{ receipt.emailSent ? 'Email Sent' : 'Email Not Sent' }}
+            </strong>
+          </div>
+          <div [class.delivery-row--pending]="!receipt.smsSent">
+            <span><mat-icon>sms</mat-icon>{{ receipt.phone || '—' }}</span>
+            <strong class="delivery-status" [class.delivery-status--pending]="!receipt.smsSent">
+              <mat-icon>{{ receipt.smsSent ? 'done_all' : 'schedule' }}</mat-icon>
+              {{ receipt.smsSent ? 'SMS Sent' : 'SMS Not Sent' }}
+            </strong>
+          </div>
         </section>
 
         <!-- Action buttons: download PDF and resend receipt -->
         <footer class="action-buttons inspector-actions">
-          <button mat-flat-button class="action-btn primary" type="button" (click)="printReceipt()">
+          <button mat-flat-button class="action-btn primary" type="button" (click)="downloadReceiptPdf()">
             <mat-icon>picture_as_pdf</mat-icon> Download PDF
           </button>
-          <button mat-stroked-button class="action-btn secondary" type="button" [matTooltip]="'Resend receipt to ' + receipt.tenant">
-            <mat-icon>send</mat-icon> Resend Receipt
+          <button
+            mat-stroked-button
+            class="action-btn secondary"
+            type="button"
+            [matTooltip]="'Resend receipt to ' + receipt.tenant"
+            [disabled]="resendingReceipt()"
+            (click)="resendReceiptPdf()">
+            <mat-icon>send</mat-icon> {{ resendingReceipt() ? 'Resending…' : 'Resend Receipt' }}
           </button>
         </footer>
       </aside>
