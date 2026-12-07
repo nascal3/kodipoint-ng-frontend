@@ -39,6 +39,7 @@ export class ReceiptsComponent {
   readonly page = signal(1);
   readonly pageSize = signal(10);
   readonly resendingReceipt = signal(false);
+  private searchDebounce: ReturnType<typeof setTimeout> | null = null;
 
   readonly displayedColumns = [
     'receipt',
@@ -51,20 +52,12 @@ export class ReceiptsComponent {
 
   readonly filteredReceipts = computed(() => {
     const receipts = this.receipts();
-    const query = this.searchQuery().trim().toLowerCase();
     const start = this.parseFilterDate(this.formatDateForFilter(this.dateRangeStart()));
     const end = this.endOfDate(this.parseFilterDate(this.formatDateForFilter(this.dateRangeEnd())));
 
     return receipts.filter((receipt) => {
       const receiptDate = new Date(receipt.timestamp);
-      const matchesDate = receiptDate >= start && receiptDate <= end;
-      const matchesSearch =
-        !query ||
-        `${receipt.tenant} ${receipt.receiptNumber} ${receipt.transactionReference} ${receipt.unit} ${receipt.property}`
-          .toLowerCase()
-          .includes(query);
-
-      return matchesDate && matchesSearch;
+      return receiptDate >= start && receiptDate <= end;
     });
   });
 
@@ -82,9 +75,21 @@ export class ReceiptsComponent {
     this.receiptService.loadReceipts({
       fromDate: this.formatDateForFilter(this.dateRangeStart()),
       toDate: this.formatDateForFilter(this.dateRangeEnd()),
+      search: this.searchQuery().trim() || undefined,
       page: this.page(),
       limit: this.pageSize(),
     });
+  }
+
+  onSearchChange(value: string): void {
+    this.searchQuery.set(value);
+    if (this.searchDebounce) {
+      clearTimeout(this.searchDebounce);
+    }
+    this.searchDebounce = setTimeout(() => {
+      this.page.set(1);
+      this.loadReceipts();
+    }, 400);
   }
 
   onPageChange(event: PageEvent): void {

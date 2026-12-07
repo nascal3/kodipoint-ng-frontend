@@ -45,6 +45,7 @@ export class ReceiptService {
 
     if (params.fromDate) httpParams = httpParams.set('fromDate', params.fromDate);
     if (params.toDate) httpParams = httpParams.set('toDate', params.toDate);
+    if (params.search) httpParams = httpParams.set('search', params.search);
     if (params.page != null) httpParams = httpParams.set('page', params.page);
     if (params.limit != null) httpParams = httpParams.set('limit', params.limit);
 

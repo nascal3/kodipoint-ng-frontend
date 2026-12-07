@@ -21,7 +21,7 @@
             matInput
             placeholder="Search tenant or receipt"
             [ngModel]="searchQuery()"
-            (ngModelChange)="searchQuery.set($event)"
+            (ngModelChange)="onSearchChange($event)"
             aria-label="Search payments by tenant or receipt">
         </mat-form-field>
         <mat-form-field class="date-filter-field" appearance="outline" subscriptSizing="dynamic">

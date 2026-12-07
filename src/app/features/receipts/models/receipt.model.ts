@@ -191,6 +191,7 @@ export interface ReceiptListResponse {
 export interface ReceiptQueryParams {
   fromDate?: string;
   toDate?: string;
+  search?: string;
   page?: number;
   limit?: number;
 }
