@@ -1,6 +1,6 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject, signal } from '@angular/core';
-import { Observable, shareReplay } from 'rxjs';
+import { Observable, forkJoin, of, shareReplay } from 'rxjs';
 import { environment } from '../../../../environments/environment';
 import type {
   Receipt,
@@ -54,6 +54,37 @@ export class ReceiptService {
     ).pipe(
       shareReplay(1),
     );
+  }
+
+  resendReceiptPdf({ id, email, phone }: Pick<Receipt, 'id' | 'email' | 'phone'>): Observable<unknown> {
+    const subject = 'Your monthly invoice/receipt';
+    const message = 'Please find your invoice/receipt attached.';
+
+    const requests: Observable<unknown>[] = [];
+    if (email) {
+      requests.push(
+        this.http.post(`${environment.apiUrl}/documents/receipts/${id}/pdf/email`, {
+          to: email,
+          subject,
+          message,
+        }),
+      );
+    }
+    if (phone) {
+      requests.push(
+        this.http.post(`${environment.apiUrl}/documents/receipts/${id}/pdf/sms`, {
+          to: phone,
+          subject,
+          message,
+        }),
+      );
+    }
+
+    if (requests.length === 0) {
+      return of(undefined);
+    }
+
+    return forkJoin(requests);
   }
 
   downloadReceiptPdf({ id, receiptNumber }: Pick<Receipt, 'id' | 'receiptNumber'>): void {

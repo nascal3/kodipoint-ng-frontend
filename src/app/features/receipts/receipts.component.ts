@@ -6,6 +6,7 @@ import { RouterLink } from '@angular/router';
 import { MATERIAL_MODULES } from '@app/shared/material.imports';
 import { DATE_RANGE_DATE_PROVIDERS } from '../dashboard/components/date-range-date-adapter';
 import { ReceiptService } from './services/receipt.service';
+import { SnackbarService } from '@app/shared/components/snackbar/snackbar.service';
 import type { Receipt } from './models/receipt.model';
 
 @Component({
@@ -24,6 +25,7 @@ import type { Receipt } from './models/receipt.model';
 })
 export class ReceiptsComponent {
   private readonly receiptService = inject(ReceiptService);
+  private readonly snackbar = inject(SnackbarService);
 
   readonly receipts = this.receiptService.getReceipts;
   readonly pagination = this.receiptService.getPagination;
@@ -37,6 +39,7 @@ export class ReceiptsComponent {
   readonly selectedReceipt = signal<Receipt | null>(null);
   readonly page = signal(1);
   readonly pageSize = signal(10);
+  readonly resendingReceipt = signal(false);
 
   readonly filterOptions = [
     { value: 'all', label: 'All Payments' },
@@ -136,6 +139,26 @@ export class ReceiptsComponent {
     if (receipt) {
       this.receiptService.downloadReceiptPdf(receipt);
     }
+  }
+
+  resendReceiptPdf(): void {
+    const receipt = this.selectedReceipt();
+    if (!receipt || this.resendingReceipt()) {
+      return;
+    }
+
+    this.resendingReceipt.set(true);
+    this.receiptService.resendReceiptPdf(receipt).subscribe({
+      next: () => {
+        this.resendingReceipt.set(false);
+        this.snackbar.success(`Receipt ${receipt.receiptNumber} resent to ${receipt.tenant}.`);
+      },
+      error: (error) => {
+        this.resendingReceipt.set(false);
+        console.error('Failed to resend receipt', error);
+        this.snackbar.error('Failed to resend the receipt. Please try again.');
+      },
+    });
   }
 
   private endOfDate(date: Date): Date {

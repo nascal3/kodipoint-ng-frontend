@@ -213,8 +213,14 @@
           <button mat-flat-button class="action-btn primary" type="button" (click)="downloadReceiptPdf()">
             <mat-icon>picture_as_pdf</mat-icon> Download PDF
           </button>
-          <button mat-stroked-button class="action-btn secondary" type="button" [matTooltip]="'Resend receipt to ' + receipt.tenant">
-            <mat-icon>send</mat-icon> Resend Receipt
+          <button
+            mat-stroked-button
+            class="action-btn secondary"
+            type="button"
+            [matTooltip]="'Resend receipt to ' + receipt.tenant"
+            [disabled]="resendingReceipt()"
+            (click)="resendReceiptPdf()">
+            <mat-icon>send</mat-icon> {{ resendingReceipt() ? 'Resending…' : 'Resend Receipt' }}
           </button>
         </footer>
       </aside>
