@@ -1,36 +1,12 @@
-import { AfterViewInit, ChangeDetectionStrategy, Component, ViewChild, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, effect, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { MatPaginator } from '@angular/material/paginator';
-import { MatTableDataSource } from '@angular/material/table';
+import { PageEvent } from '@angular/material/paginator';
 import { RouterLink } from '@angular/router';
 import { MATERIAL_MODULES } from '@app/shared/material.imports';
 import { DATE_RANGE_DATE_PROVIDERS } from '../dashboard/components/date-range-date-adapter';
-
-interface ReceiptAllocation {
-  description: string;
-  amount: number;
-}
-
-interface Receipt {
-  id: string;
-  receiptNumber: string;
-  tenant: string;
-  initials: string;
-  unit: string;
-  property: string;
-  channel: string;
-  transactionReference: string;
-  timestamp: string;
-  amount: number;
-  allocationStatus: 'allocated' | 'partial';
-  outstandingBalance: number;
-  invoiceNumber: string;
-  allocations: ReceiptAllocation[];
-  unallocatedBalance: number;
-  email: string;
-  phone: string;
-}
+import { ReceiptService } from './services/receipt.service';
+import type { Receipt } from './models/receipt.model';
 
 @Component({
   selector: 'app-receipts',
@@ -46,8 +22,12 @@ interface Receipt {
   templateUrl: './receipts.component.html',
   styleUrl: './receipts.component.scss',
 })
-export class ReceiptsComponent implements AfterViewInit {
-  @ViewChild(MatPaginator) paginator!: MatPaginator;
+export class ReceiptsComponent {
+  private readonly receiptService = inject(ReceiptService);
+
+  readonly receipts = this.receiptService.getReceipts;
+  readonly pagination = this.receiptService.getPagination;
+  readonly receiptsLoading = this.receiptService.getReceiptsLoading;
 
   readonly maxDate = new Date();
   readonly dateRangeStart = signal(new Date(this.maxDate.getFullYear(), this.maxDate.getMonth(), 1));
@@ -55,6 +35,9 @@ export class ReceiptsComponent implements AfterViewInit {
   readonly selectedFilter = signal('all');
   readonly searchQuery = signal('');
   readonly selectedReceipt = signal<Receipt | null>(null);
+  readonly page = signal(1);
+  readonly pageSize = signal(10);
+
   readonly filterOptions = [
     { value: 'all', label: 'All Payments' },
     { value: 'allocated', label: 'Allocated' },
@@ -68,135 +51,51 @@ export class ReceiptsComponent implements AfterViewInit {
     'amount',
     'allocation',
   ];
-  readonly receipts: Receipt[] = [
-    {
-      id: 'RCT-2026-0412',
-      receiptNumber: '#RCT-2026-0412',
-      tenant: 'John Doe',
-      initials: 'JD',
-      unit: 'Apt 4B',
-      property: 'Sapphire Heights',
-      channel: 'M-Pesa',
-      transactionReference: 'QHX4910LK7',
-      timestamp: '2026-10-05T11:42:00+03:00',
-      amount: 78500,
-      allocationStatus: 'allocated',
-      outstandingBalance: 0,
-      invoiceNumber: '#INV-2026-0891',
-      allocations: [
-        { description: 'October Rent', amount: 75000 },
-        { description: 'Service & Amenities Charge', amount: 3500 },
-      ],
-      unallocatedBalance: 0,
-      email: 'john.doe@enterprise.ke',
-      phone: '+254 712 *** 890',
-    },
-    {
-      id: 'RCT-2026-0411',
-      receiptNumber: '#RCT-2026-0411',
-      tenant: 'Sarah Wanjiku',
-      initials: 'SW',
-      unit: 'Suite 12A',
-      property: 'Coral Executive',
-      channel: 'Stanbic Wire',
-      transactionReference: 'TX-902348',
-      timestamp: '2026-10-05T10:15:00+03:00',
-      amount: 120000,
-      allocationStatus: 'allocated',
-      outstandingBalance: 0,
-      invoiceNumber: '#INV-2026-0887',
-      allocations: [{ description: 'October Rent', amount: 120000 }],
-      unallocatedBalance: 0,
-      email: 'sarah.wanjiku@email.com',
-      phone: '+254 733 *** 221',
-    },
-    {
-      id: 'RCT-2026-0410',
-      receiptNumber: '#RCT-2026-0410',
-      tenant: 'Michael Otieno',
-      initials: 'MO',
-      unit: 'Villa 08',
-      property: 'Acacia Greens',
-      channel: 'M-Pesa',
-      transactionReference: 'QKJ881920Z',
-      timestamp: '2026-10-04T16:30:00+03:00',
-      amount: 95000,
-      allocationStatus: 'allocated',
-      outstandingBalance: 0,
-      invoiceNumber: '#INV-2026-0872',
-      allocations: [{ description: 'October Rent', amount: 95000 }],
-      unallocatedBalance: 0,
-      email: 'michael.otieno@email.com',
-      phone: '+254 722 *** 604',
-    },
-    {
-      id: 'RCT-2026-0409',
-      receiptNumber: '#RCT-2026-0409',
-      tenant: 'Amina Hassan',
-      initials: 'AH',
-      unit: 'Studio 03',
-      property: 'Kilimani Lofts',
-      channel: 'M-Pesa',
-      transactionReference: 'QM771239XA',
-      timestamp: '2026-10-04T14:11:00+03:00',
-      amount: 45000,
-      allocationStatus: 'partial',
-      outstandingBalance: 10000,
-      invoiceNumber: '#INV-2026-0869',
-      allocations: [{ description: 'October Rent (partial)', amount: 45000 }],
-      unallocatedBalance: 0,
-      email: 'amina.hassan@email.com',
-      phone: '+254 701 *** 553',
-    },
-    {
-      id: 'RCT-2026-0408',
-      receiptNumber: '#RCT-2026-0408',
-      tenant: 'David Njoroge',
-      initials: 'DN',
-      unit: 'Shop G4',
-      property: 'Westlands Plaza',
-      channel: 'Desk Cash',
-      transactionReference: 'CSH-0092',
-      timestamp: '2026-10-03T09:20:00+03:00',
-      amount: 65000,
-      allocationStatus: 'allocated',
-      outstandingBalance: 0,
-      invoiceNumber: '#INV-2026-0861',
-      allocations: [{ description: 'October Rent', amount: 65000 }],
-      unallocatedBalance: 0,
-      email: 'david.njoroge@email.com',
-      phone: '+254 710 *** 032',
-    },
-  ];
-  readonly dataSource = new MatTableDataSource(this.receipts);
 
-  constructor() {
-    this.selectedReceipt.set(this.receipts[0]);
-    this.dataSource.filterPredicate = (receipt, filter) => {
-      const criteria = JSON.parse(filter) as {
-        allocation: string;
-        query: string;
-        start: string;
-        end: string;
-      };
-      const query = criteria.query.toLowerCase();
+  readonly filteredReceipts = computed(() => {
+    const receipts = this.receipts();
+    const filter = this.selectedFilter();
+    const query = this.searchQuery().trim().toLowerCase();
+    const start = this.parseFilterDate(this.formatDateForFilter(this.dateRangeStart()));
+    const end = this.endOfDate(this.parseFilterDate(this.formatDateForFilter(this.dateRangeEnd())));
+
+    return receipts.filter((receipt) => {
       const receiptDate = new Date(receipt.timestamp);
-      const startDate = this.parseFilterDate(criteria.start);
-      const endDate = this.endOfDate(this.parseFilterDate(criteria.end));
-      return (
-        (criteria.allocation === 'all' || receipt.allocationStatus === criteria.allocation) &&
-        receiptDate >= startDate &&
-        receiptDate <= endDate &&
+      const matchesFilter = filter === 'all' || receipt.allocationStatus === filter;
+      const matchesDate = receiptDate >= start && receiptDate <= end;
+      const matchesSearch =
+        !query ||
         `${receipt.tenant} ${receipt.receiptNumber} ${receipt.transactionReference} ${receipt.unit} ${receipt.property}`
           .toLowerCase()
-          .includes(query)
-      );
-    };
-    this.applyFilters();
+          .includes(query);
+
+      return matchesFilter && matchesDate && matchesSearch;
+    });
+  });
+
+  constructor() {
+    effect(() => {
+      const list = this.receipts();
+      if (list.length > 0 && !list.some((receipt) => receipt.id === this.selectedReceipt()?.id)) {
+        this.selectedReceipt.set(list[0]);
+      }
+    });
+    this.loadReceipts();
   }
 
-  ngAfterViewInit(): void {
-    this.dataSource.paginator = this.paginator;
+  loadReceipts(): void {
+    this.receiptService.loadReceipts({
+      fromDate: this.formatDateForFilter(this.dateRangeStart()),
+      toDate: this.formatDateForFilter(this.dateRangeEnd()),
+      page: this.page(),
+      limit: this.pageSize(),
+    });
+  }
+
+  onPageChange(event: PageEvent): void {
+    this.page.set(event.pageIndex + 1);
+    this.pageSize.set(event.pageSize);
+    this.loadReceipts();
   }
 
   selectReceipt(receipt: Receipt): void {
@@ -206,25 +105,21 @@ export class ReceiptsComponent implements AfterViewInit {
   updateDateRangeStart(date: Date | null): void {
     if (date) {
       this.dateRangeStart.set(date);
-      this.applyFilters();
+      this.page.set(1);
+      this.loadReceipts();
     }
   }
 
   updateDateRangeEnd(date: Date | null): void {
     if (date) {
       this.dateRangeEnd.set(date);
-      this.applyFilters();
+      this.page.set(1);
+      this.loadReceipts();
     }
   }
 
-  applyFilters(): void {
-    this.dataSource.filter = JSON.stringify({
-      allocation: this.selectedFilter(),
-      query: this.searchQuery().trim(),
-      start: this.formatDateForFilter(this.dateRangeStart()),
-      end: this.formatDateForFilter(this.dateRangeEnd()),
-    });
-    this.paginator?.firstPage();
+  refreshTableData(): void {
+    this.loadReceipts();
   }
 
   formatCurrency(amount: number): string {
@@ -258,7 +153,7 @@ export class ReceiptsComponent implements AfterViewInit {
   }
 
   get filteredCount(): number {
-    return this.dataSource.filteredData.length;
+    return this.filteredReceipts().length;
   }
 
   get allocationFilterLabel(): string {

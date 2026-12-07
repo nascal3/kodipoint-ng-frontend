@@ -17,7 +17,7 @@
       <header class="transactions-header">
         <mat-form-field appearance="outline" class="payment-filter">
           <mat-icon matPrefix>filter_list</mat-icon>
-          <mat-select [value]="selectedFilter()" (selectionChange)="selectedFilter.set($event.value); applyFilters()">
+          <mat-select [value]="selectedFilter()" (selectionChange)="selectedFilter.set($event.value)">
             <mat-select-trigger>{{ allocationFilterLabel }}</mat-select-trigger>
             @for (option of filterOptions; track option.value) {
               <mat-option [value]="option.value">{{ option.label }}</mat-option>
@@ -30,7 +30,7 @@
             matInput
             placeholder="Search tenant, ref (e.g. QHX4910LK7)"
             [ngModel]="searchQuery()"
-            (ngModelChange)="searchQuery.set($event); applyFilters()"
+            (ngModelChange)="searchQuery.set($event)"
             aria-label="Search payments by tenant, receipt, or reference">
         </mat-form-field>
         <mat-form-field class="date-filter-field" appearance="outline" subscriptSizing="dynamic">
@@ -55,14 +55,14 @@
           </mat-datepicker-toggle>
           <mat-date-range-picker #datePicker />
         </mat-form-field>
-        <button mat-icon-button class="refresh-button" aria-label="Refresh payments" matTooltip="Refresh Table" (click)="applyFilters()">
+        <button mat-icon-button class="refresh-button" aria-label="Refresh payments" matTooltip="Refresh Table" (click)="refreshTableData()">
           <mat-icon>refresh</mat-icon>
         </button>
       </header>
 
       <!-- Scrollable table container with payment receipts data -->
       <div class="table-scroll">
-        <table mat-table [dataSource]="dataSource" class="transactions-table">
+        <table mat-table [dataSource]="filteredReceipts()" class="transactions-table">
           <ng-container matColumnDef="receipt">
             <th mat-header-cell *matHeaderCellDef>Receipt</th>
             <td mat-cell *matCellDef="let receipt">
@@ -97,7 +97,7 @@
           </ng-container>
 
           <ng-container matColumnDef="amount">
-            <th mat-header-cell *matHeaderCellDef>Amount (KES)</th>
+            <th mat-header-cell *matHeaderCellDef>Amount</th>
             <td mat-cell *matCellDef="let receipt" class="amount-cell">{{ formatCurrency(receipt.amount) }}</td>
           </ng-container>
 
@@ -136,10 +136,12 @@
       <!-- Pagination controls for table -->
       <div class="table-pagination">
         <mat-paginator
-          [length]="filteredCount"
-          [pageSize]="5"
+          [length]="pagination()?.total ?? 0"
+          [pageIndex]="page() - 1"
+          [pageSize]="pageSize()"
           [pageSizeOptions]="[5, 10, 25]"
           [showFirstLastButtons]="true"
+          (page)="onPageChange($event)"
           aria-label="Payment receipts pagination">
         </mat-paginator>
       </div>
