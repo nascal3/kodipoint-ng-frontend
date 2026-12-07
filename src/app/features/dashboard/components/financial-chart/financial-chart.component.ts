@@ -235,12 +235,23 @@ export class FinancialChartComponent {
       grid: {
         left: '2%',
         right: '2%',
-        bottom: '3%',
+        bottom: '12%',
         top: '12%',
         containLabel: true,
       },
       legend: {
-        show: false,
+        show: true,
+        left: 'left',
+        bottom: 4,
+        itemWidth: 12,
+        itemHeight: 12,
+        itemGap: 20,
+        textStyle: {
+          color: textColor,
+          fontFamily: 'Plus Jakarta Sans, sans-serif',
+          fontSize: 12,
+          fontWeight: 500,
+        },
         selected: {
           Collected: this.showCollected(),
           Unpaid: this.showUnpaid(),
@@ -288,7 +299,6 @@ export class FinancialChartComponent {
       toolbox: {
         feature: {
           magicType: { show: true, type: ['line', 'bar'] },
-          restore: { show: true },
           saveAsImage: { show: true }
         }
       },
