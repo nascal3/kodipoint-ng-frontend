@@ -56,6 +56,26 @@ export class ReceiptService {
     );
   }
 
+  downloadReceiptPdf({ id, receiptNumber }: Pick<Receipt, 'id' | 'receiptNumber'>): void {
+    this.http
+      .get(`${environment.apiUrl}/documents/receipts/${id}/pdf`, {
+        responseType: 'blob',
+      })
+      .subscribe({
+        next: (blob) => {
+          const url = URL.createObjectURL(blob);
+          const link = document.createElement('a');
+          link.href = url;
+          link.download = `${receiptNumber.replace(/^#/, '')}.pdf`;
+          link.click();
+          setTimeout(() => URL.revokeObjectURL(url), 0);
+        },
+        error: (error) => {
+          console.error('Failed to download receipt PDF', error);
+        },
+      });
+  }
+
   loadReceipts(params: ReceiptQueryParams): void {
     this.receiptsLoading.set(true);
     this.getReceiptList(params).subscribe({

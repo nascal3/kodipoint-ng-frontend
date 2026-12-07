@@ -210,7 +210,7 @@
 
         <!-- Action buttons: download PDF and resend receipt -->
         <footer class="action-buttons inspector-actions">
-          <button mat-flat-button class="action-btn primary" type="button" (click)="printReceipt()">
+          <button mat-flat-button class="action-btn primary" type="button" (click)="downloadReceiptPdf()">
             <mat-icon>picture_as_pdf</mat-icon> Download PDF
           </button>
           <button mat-stroked-button class="action-btn secondary" type="button" [matTooltip]="'Resend receipt to ' + receipt.tenant">

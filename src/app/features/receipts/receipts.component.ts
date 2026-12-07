@@ -131,8 +131,11 @@ export class ReceiptsComponent {
     }).format(amount);
   }
 
-  printReceipt(): void {
-    window.print();
+  downloadReceiptPdf(): void {
+    const receipt = this.selectedReceipt();
+    if (receipt) {
+      this.receiptService.downloadReceiptPdf(receipt);
+    }
   }
 
   private endOfDate(date: Date): Date {
