@@ -168,6 +168,20 @@ export interface CreatePaymentRequest {
   notes: string;
 }
 
+export interface CreatePaymentReceipt {
+  id: string;
+  receiptNumber: string;
+  amount: string;
+}
+
+export interface CreatePaymentResponse {
+  payment: Record<string, unknown>;
+  allocations: unknown[];
+  receipts: CreatePaymentReceipt[];
+  invoices: unknown[];
+  unallocatedAmount: string;
+}
+
 export interface InvoicePreview {
   tenancyId: string;
   propertyId: string;

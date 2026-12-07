@@ -6,6 +6,7 @@ import type {
   CreateInvoiceRequest,
   CreateInvoiceResponse,
   CreatePaymentRequest,
+  CreatePaymentResponse,
   Invoice,
   InvoiceApiItem,
   InvoiceDeliveryChannel,
@@ -246,8 +247,8 @@ export class InvoiceService {
     return this.http.post<CreateInvoiceResponse>(`${environment.apiUrl}/invoices`, request);
   }
 
-  createPayment(request: CreatePaymentRequest): Observable<unknown> {
-    return this.http.post(`${environment.apiUrl}/payments`, request);
+  createPayment(request: CreatePaymentRequest): Observable<CreatePaymentResponse> {
+    return this.http.post<CreatePaymentResponse>(`${environment.apiUrl}/payments`, request);
   }
 
   sendInvoice(invoiceId: string, channels: InvoiceDeliveryChannel[]): Observable<unknown> {
