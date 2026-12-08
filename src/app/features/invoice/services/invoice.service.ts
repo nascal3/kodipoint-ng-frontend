@@ -138,6 +138,7 @@ export class InvoiceService {
       },
       billingCycle: this.formatBillingCycle(item.issueDate),
       issueDate: this.formatDate(item.issueDate),
+      type: item.type,
     };
   }
 

@@ -301,6 +301,10 @@
 
           <mat-divider class="divider"></mat-divider>
 
+          <div class="invoice-type">
+            <span class="label">Invoice Type:</span>
+            <span class="amount">{{ selectedInvoice()!.type | titlecase }}</span>
+          </div>
           <div class="billing-breakdown">
             @for (item of selectedInvoice()!.invoiceItems ?? []; track item.id) {
               <div class="breakdown-row">

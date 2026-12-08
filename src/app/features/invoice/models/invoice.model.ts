@@ -65,6 +65,7 @@ export interface Invoice {
   };
   billingCycle?: string;
   issueDate?: string;
+  type?: 'RENTAL' | 'DEPOSIT';
   amenities?: number;
   balanceBroughtForward: string;
   prepaymentBroughtForward: string;
@@ -238,6 +239,7 @@ export interface InvoiceApiItem {
   dueDate: string;
   subtotal: string;
   totalAmount: string;
+  type: 'RENTAL' | 'DEPOSIT';
   amountPaid: string;
   balanceDue: string;
   status: string;
