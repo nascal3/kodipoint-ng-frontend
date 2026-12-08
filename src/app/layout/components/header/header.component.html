@@ -21,7 +21,7 @@
     >
       <div
         class="user-avatar-bubble"
-        matBadge="{{showNotificationCount()}}"
+        [matBadge]="showNotificationCount()"
         matBadgeSize="small"
         matBadgeColor="warn"
         [matBadgeHidden]="!showNotificationCount()"

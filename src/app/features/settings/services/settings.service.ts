@@ -1,7 +1,7 @@
 import {inject, Injectable, signal, computed} from '@angular/core';
 import {HttpClient} from '@angular/common/http';
 import {environment} from '../../../../environments/environment';
-import {Observable} from 'rxjs';
+import {Observable, tap} from 'rxjs';
 import {UserProfileResponse, UpdateProfileRequest, ChangePasswordRequest} from '../models/settings.interface';
 
 @Injectable({
@@ -17,6 +17,10 @@ export class SettingsService {
   readonly userProfile = signal<UserProfileResponse | null>(null);
   readonly showNotificationCount = computed(() => {
     const user = this.userProfile();
+    if (!user) {
+      return 0;
+    }
+
     const invalidPhoneNumber = !user?.phone || user.phone.trim() === '';
     const invalidAddress = !user?.address || user.address.trim() === '';
 
@@ -30,7 +34,9 @@ export class SettingsService {
   });
 
   loadUserProfile(): Observable<UserProfileResponse> {
-    return this.http.get<UserProfileResponse>(`${this.apiUrl}/users/me`);
+    return this.http.get<UserProfileResponse>(`${this.apiUrl}/users/me`).pipe(
+      tap((user) => this.userProfile.set(user)),
+    );
   }
 
   updateProfile(data: UpdateProfileRequest): Observable<UserProfileResponse> {
