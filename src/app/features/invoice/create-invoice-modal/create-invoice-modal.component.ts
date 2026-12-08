@@ -2,7 +2,7 @@ import { CdkTrapFocus } from '@angular/cdk/a11y';
 import { DatePipe, DecimalPipe, formatDate } from '@angular/common';
 import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, Injector, OnInit, afterNextRender, computed, inject, output, signal, viewChild } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
-import { AbstractControl, FormControl, ReactiveFormsModule, ValidationErrors, Validators } from '@angular/forms';
+import { AbstractControl, FormArray, FormControl, FormGroup, ReactiveFormsModule, ValidationErrors, Validators } from '@angular/forms';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { EMPTY, Subject, catchError, debounceTime, distinctUntilChanged, filter, finalize, map, merge, of, startWith, switchMap, tap, timer } from 'rxjs';
 import { NgxMatSelectSearchModule } from 'ngx-mat-select-search';
@@ -10,8 +10,14 @@ import { MATERIAL_MODULES } from '@app/shared/material.imports';
 import { TenantsService } from '@app/features/tenants/services/tenants.service';
 import { SnackbarService } from '@app/shared/components/snackbar/snackbar.service';
 import type { Tenant, TenantSearchResult, Tenancy } from '@app/features/tenants/models/tenants.interface';
-import type { CreateInvoiceRequest, CreateInvoiceResponse, InvoiceDeliveryChannel, InvoicePreview } from '../models/invoice.model';
+import type { CreateInvoiceLineItem, CreateInvoiceRequest, CreateInvoiceResponse, InvoiceDeliveryChannel, InvoicePreview } from '../models/invoice.model';
 import { InvoiceService } from '../services/invoice.service';
+
+type DepositLineItemForm = FormGroup<{
+  description: FormControl<string>;
+  quantity: FormControl<number | null>;
+  unitAmount: FormControl<number | null>;
+}>;
 
 @Component({
   selector: 'app-create-invoice-modal',
@@ -68,6 +74,9 @@ export class CreateInvoiceModalComponent implements OnInit {
   readonly issueDateControl = new FormControl<Date | null>(null, [Validators.required, this.minDateValidator]);
   readonly dueDateControl = new FormControl<Date | null>(null, [Validators.required, this.minDueDateValidator.bind(this)]);
   readonly notesControl = new FormControl('', { nonNullable: true });
+  readonly invoiceType = signal<'RENTAL' | 'DEPOSIT'>('RENTAL');
+  readonly depositItems = new FormArray<DepositLineItemForm>([this.createDepositItem()]);
+  readonly depositTotal = signal(0);
   readonly today = new Date();
 
   readonly isReviewing = signal(false);
@@ -94,6 +103,10 @@ export class CreateInvoiceModalComponent implements OnInit {
     ).subscribe(() => {
       this.dueDateControl.updateValueAndValidity({ emitEvent: false });
     });
+
+    this.depositItems.valueChanges.pipe(
+      takeUntilDestroyed(this.destroyRef),
+    ).subscribe(() => this.updateDepositTotal());
 
     this.tenantSearchControl.valueChanges.pipe(
       startWith(this.tenantSearchControl.value),
@@ -241,6 +254,23 @@ export class CreateInvoiceModalComponent implements OnInit {
     this.selectedTenancy.set(tenancy);
   }
 
+  setInvoiceType(type: 'RENTAL' | 'DEPOSIT'): void {
+    this.invoiceType.set(type);
+  }
+
+  addDepositItem(): void {
+    this.depositItems.push(this.createDepositItem());
+  }
+
+  removeDepositItem(index: number): void {
+    this.depositItems.removeAt(index);
+    this.updateDepositTotal();
+  }
+
+  areDepositItemsValid(): boolean {
+    return this.depositItems.length > 0 && this.depositItems.controls.every((item) => item.valid);
+  }
+
   reviewInvoice(): void {
     const tenant = this.selectedTenant();
     if (!tenant || !this.buildInvoiceRequest() || this.isReviewing()) return;
@@ -320,12 +350,40 @@ export class CreateInvoiceModalComponent implements OnInit {
       return null;
     }
 
-    return {
+    if (this.invoiceType() === 'DEPOSIT' && !this.areDepositItemsValid()) return null;
+
+    const request: CreateInvoiceRequest = {
       tenancyId: tenancy.id,
       issueDate: formatDate(issueDate, 'yyyy-MM-dd', 'en-US'),
       dueDate: formatDate(dueDate, 'yyyy-MM-dd', 'en-US'),
       notes: this.notesControl.value,
+      type: this.invoiceType(),
     };
+
+    if (this.invoiceType() === 'DEPOSIT') {
+      request.items = this.depositItems.getRawValue().map((item): CreateInvoiceLineItem => ({
+        description: item.description.trim(),
+        quantity: Number(item.quantity),
+        unitAmount: Number(item.unitAmount),
+      }));
+    }
+
+    return request;
+  }
+
+  private createDepositItem(): DepositLineItemForm {
+    return new FormGroup({
+      description: new FormControl('', { nonNullable: true, validators: [Validators.required, Validators.pattern(/\S/)] }),
+      quantity: new FormControl<number | null>(1, [Validators.required, Validators.min(1)]),
+      unitAmount: new FormControl<number | null>(0, [Validators.required, Validators.min(0)]),
+    });
+  }
+
+  private updateDepositTotal(): void {
+    const total = this.depositItems.getRawValue().reduce((sum, item) => {
+      return sum + (Number(item.quantity) || 0) * (Number(item.unitAmount) || 0);
+    }, 0);
+    this.depositTotal.set(total);
   }
 
   getTenantInitials(tenant: Tenant | TenantSearchResult): string {

@@ -138,7 +138,7 @@
                   </table>
                 </div>
                 <div class="review-subtotal">
-                  <span>Gross Subtotal</span>
+                  <span>{{ invoiceType() === 'DEPOSIT' ? 'Deposit Invoice Total' : 'Gross Subtotal' }}</span>
                   <strong>{{ currency() }} {{ draft.calculation.subtotal | number:'1.2-2' }}</strong>
                 </div>
               }
@@ -175,9 +175,15 @@
               [attr.aria-busy]="isPreviewLoading()">
               <div class="review-card-heading">
                 <mat-icon>account_balance_wallet</mat-icon>
-                <h3 id="invoice-settlement-title">Settlement Reconciliation</h3>
+                <h3 id="invoice-settlement-title">{{ invoiceType() === 'DEPOSIT' ? 'Deposit Invoice Total' : 'Settlement Reconciliation' }}</h3>
               </div>
 
+              @if (invoiceType() === 'DEPOSIT') {
+                <div class="deposit-review-total">
+                  <span>Total Due</span>
+                  <strong>{{ currency() }} {{ calculation.totalAmount | number:'1.2-2' }}</strong>
+                </div>
+              } @else {
               @if (draft.balanceCarryForward.length) {
                 <div class="review-adjustment review-adjustment--rollover">
                   <div>
@@ -257,6 +263,7 @@
                   </div>
                 }
               </dl>
+              }
             </section>
           }
         </div>
@@ -310,6 +317,25 @@
       </footer>
     } @else {
       <div class="modal-content">
+        <section class="invoice-type-section" aria-labelledby="invoice-type-title">
+          <h3 id="invoice-type-title" class="section-title">
+            <mat-icon>category</mat-icon>
+            INVOICE TYPE
+          </h3>
+          <div class="invoice-type-toggle" role="radiogroup" aria-label="Invoice type">
+            <button type="button" role="radio" [attr.aria-checked]="invoiceType() === 'RENTAL'"
+              [class.active]="invoiceType() === 'RENTAL'" (click)="setInvoiceType('RENTAL')">
+              <mat-icon>apartment</mat-icon>
+              RENTAL
+            </button>
+            <button type="button" role="radio" [attr.aria-checked]="invoiceType() === 'DEPOSIT'"
+              [class.active]="invoiceType() === 'DEPOSIT'" (click)="setInvoiceType('DEPOSIT')">
+              <mat-icon>savings</mat-icon>
+              DEPOSIT
+            </button>
+          </div>
+        </section>
+
         <!-- Tenant Selection Section -->
         <div class="tenant-selection-section">
           <h3 class="section-title">Select Tenant</h3>
@@ -483,6 +509,60 @@
               </mat-form-field>
             </div>
           </div>
+
+          @if (invoiceType() === 'DEPOSIT') {
+            <section class="deposit-items-section" aria-labelledby="deposit-items-title">
+              <div class="deposit-items-heading">
+                <h3 id="deposit-items-title" class="section-title">
+                  <mat-icon>receipt</mat-icon>
+                  DEPOSIT & ONBOARDING LINE ITEMS <span class="required-marker">*</span>
+                </h3>
+                <button matButton="outlined" type="button" class="add-deposit-item-button" (click)="addDepositItem()">
+                  <mat-icon>add</mat-icon>
+                  Add Item
+                </button>
+              </div>
+
+              <div class="deposit-items-list">
+                @for (item of depositItems.controls; track item; let index = $index) {
+                  <div class="deposit-line-item" [formGroup]="item">
+                    <mat-form-field appearance="outline" class="deposit-description-field" subscriptSizing="fixed">
+                      <mat-label>Description</mat-label>
+                      <input matInput formControlName="description" placeholder="e.g. Agency fees" [attr.aria-label]="'Item ' + (index + 1) + ' description'">
+                      @if (item.controls.description.invalid && item.controls.description.touched) {
+                        <mat-error>Description is required</mat-error>
+                      }
+                    </mat-form-field>
+                    <mat-form-field appearance="outline" class="deposit-quantity-field" subscriptSizing="fixed">
+                      <mat-label>Qty</mat-label>
+                      <input matInput type="number" min="1" step="1" formControlName="quantity" [attr.aria-label]="'Item ' + (index + 1) + ' quantity'">
+                      @if (item.controls.quantity.invalid && item.controls.quantity.touched) {
+                        <mat-error>Enter a quantity of at least 1</mat-error>
+                      }
+                    </mat-form-field>
+                    <mat-form-field appearance="outline" class="deposit-amount-field" subscriptSizing="fixed">
+                      <mat-label>Unit ({{ currency() }})</mat-label>
+                      <input matInput type="number" min="0" step="0.01" formControlName="unitAmount" [attr.aria-label]="'Item ' + (index + 1) + ' unit amount'">
+                      @if (item.controls.unitAmount.invalid && item.controls.unitAmount.touched) {
+                        <mat-error>Amount cannot be negative</mat-error>
+                      }
+                    </mat-form-field>
+                    @if (depositItems.length > 1) {
+                      <button mat-icon-button type="button" class="remove-deposit-item-button"
+                        [attr.aria-label]="'Remove item ' + (index + 1)" (click)="removeDepositItem(index)">
+                        <mat-icon>delete_outline</mat-icon>
+                      </button>
+                    }
+                  </div>
+                }
+              </div>
+
+              <div class="deposit-total">
+                <span>Deposit Invoice Total</span>
+                <strong>{{ currency() }} {{ depositTotal() | number:'1.2-2' }}</strong>
+              </div>
+            </section>
+          }
         }
       </div>
 
@@ -500,7 +580,7 @@
           type="button"
           class="modal-submit-button"
           (click)="reviewInvoice()"
-          [disabled]="!selectedTenant() || !selectedTenancy() || issueDateControl.invalid || dueDateControl.invalid"
+          [disabled]="!selectedTenant() || !selectedTenancy() || issueDateControl.invalid || dueDateControl.invalid || (invoiceType() === 'DEPOSIT' && !areDepositItemsValid())"
         >
           <mat-icon>visibility</mat-icon>
           Preview Invoice

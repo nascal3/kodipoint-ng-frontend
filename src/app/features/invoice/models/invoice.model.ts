@@ -151,6 +151,14 @@ export interface CreateInvoiceRequest {
   issueDate: string;
   dueDate: string;
   notes: string;
+  type: 'RENTAL' | 'DEPOSIT';
+  items?: CreateInvoiceLineItem[];
+}
+
+export interface CreateInvoiceLineItem {
+  description: string;
+  quantity: number;
+  unitAmount: number;
 }
 
 export interface UpdateInvoiceRequest {
