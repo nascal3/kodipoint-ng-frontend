@@ -78,6 +78,8 @@ export class InvoiceComponent {
       invoiceNumber: this.searchQuery().trim() || undefined,
       page: this.page(),
       limit: this.pageSize(),
+      sortBy: 'createdAt',
+      sortOrder: 'DESC',
     };
   }
 

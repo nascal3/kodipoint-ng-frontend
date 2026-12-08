@@ -58,6 +58,8 @@ export class InvoiceService {
     if (params.toDate) httpParams = httpParams.set('toDate', params.toDate);
     if (params.page != null) httpParams = httpParams.set('page', params.page);
     if (params.limit != null) httpParams = httpParams.set('limit', params.limit);
+    if (params.sortBy) httpParams = httpParams.set('sortBy', params.sortBy);
+    if (params.sortOrder) httpParams = httpParams.set('sortOrder', params.sortOrder);
 
     return this.http.get<InvoiceListResponse>(
       `${environment.apiUrl}/invoices`,

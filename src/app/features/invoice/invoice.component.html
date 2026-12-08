@@ -159,7 +159,7 @@
                   </div>
                   <div class="tenant-details">
                     <div class="tenant-name">{{ invoice.tenant }}</div>
-                    <div class="property-unit">{{ invoice.propertyUnit }}</div>
+                    <div class="property-unit">{{ invoice.propertyUnit.toUpperCase() }}</div>
                   </div>
                 </div>
               </div>
@@ -295,7 +295,7 @@
             </div>
             <div class="tenant-info">
               <div class="tenant-name">{{ selectedInvoice()!.tenant }}</div>
-              <div class="property-unit">{{ selectedInvoice()!.propertyUnit }}</div>
+              <div class="property-unit">{{ selectedInvoice()!.propertyUnit.toUpperCase() }}</div>
             </div>
           </div>
 

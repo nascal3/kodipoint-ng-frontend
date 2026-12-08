@@ -278,4 +278,6 @@ export interface InvoiceQueryParams {
   toDate?: string;
   page?: number;
   limit?: number;
+  sortBy?: string;
+  sortOrder?: string;
 }
