@@ -1510,27 +1510,53 @@
 }
 
 .breakdown-row .label {
+  flex: 1 1 auto;
+  min-width: 0;
   font-size: 12px;
   color: #64748b;
   text-transform: capitalize;
 }
 
-.breakdown-row .amount {
+.breakdown-row .amount,
+.breakdown-row .currency {
   font-family: monospace;
   font-size: 12px;
   color: #0f172a;
   font-weight: 600;
+}
+
+.breakdown-row .currency {
   white-space: nowrap;
+}
+
+.breakdown-row .amount {
+  white-space: nowrap;
+  text-align: right;
 }
 
 .breakdown-row.total .label {
   color: #0f172a;
 }
 
-.breakdown-row.total .amount {
+.breakdown-row.total .amount,
+.breakdown-row.total .currency {
   font-size: 16px;
   font-weight: 700;
   color: #352CD7;
+}
+
+@supports (grid-template-columns: subgrid) {
+  .billing-breakdown {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    column-gap: 8px;
+  }
+
+  .breakdown-row {
+    display: grid;
+    grid-template-columns: subgrid;
+    grid-column: 1 / -1;
+  }
 }
 
 .delivery-section {
@@ -1734,11 +1760,13 @@
     color: #60a5fa;
   }
 
-  .breakdown-row .amount {
+  .breakdown-row .amount,
+  .breakdown-row .currency {
     color: #e2e8f0;
   }
 
   .breakdown-row:nth-child(3) .amount,
+  .breakdown-row:nth-child(3) .currency,
   .channel-icon,
   .delivery-status.delivered {
     color: #34d399;
@@ -1776,7 +1804,8 @@
     color: #cbd5e1 !important;
   }
 
-  .breakdown-row.total .amount {
+  .breakdown-row.total .amount,
+  .breakdown-row.total .currency {
     color: #60a5fa !important;
   }
 

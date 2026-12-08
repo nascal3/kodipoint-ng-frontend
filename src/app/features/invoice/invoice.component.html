@@ -309,34 +309,30 @@
             @for (item of selectedInvoice()!.invoiceItems ?? []; track item.id) {
               <div class="breakdown-row">
                 <span class="label">{{ item.description }}</span>
-                <span class="amount">
-                  {{ selectedInvoice()!.currency }} &nbsp; {{ formatAmount(item.totalAmount) }}
-                </span>
+                <span class="currency">{{ selectedInvoice()!.currency }}</span>
+                <span class="amount">{{ formatAmount(item.totalAmount) }}</span>
               </div>
             }
 
             @if (selectedInvoice()!.balanceBroughtForward !== "0.00") {
               <div class="breakdown-row">
                 <span class="label">Balance Brought Forward</span>
-                <span class="amount">
-                    {{ selectedInvoice()!.currency }} &nbsp; {{ selectedInvoice()!.balanceBroughtForward }}
-                  </span>
+                <span class="currency">{{ selectedInvoice()!.currency }}</span>
+                <span class="amount">{{ selectedInvoice()!.balanceBroughtForward }}</span>
               </div>
             }
             @if (selectedInvoice()!.prepaymentBroughtForward !== "0.00") {
               <div class="breakdown-row">
                 <span class="label">Prepayment Brought Forward</span>
-                <span class="amount">
-                    {{ selectedInvoice()!.currency }} &nbsp; {{ selectedInvoice()!.prepaymentBroughtForward }}
-                  </span>
+                <span class="currency">{{ selectedInvoice()!.currency }}</span>
+                <span class="amount">{{ selectedInvoice()!.prepaymentBroughtForward }}</span>
               </div>
             }
 
             <div class="breakdown-row total">
               <span class="label">Total Payable</span>
-              <span class="amount">
-                {{ selectedInvoice()!.currency }} &nbsp; {{ formatAmount(selectedInvoice()!.totalPayable) }}
-              </span>
+              <span class="currency">{{ selectedInvoice()!.currency }}</span>
+              <span class="amount">{{ formatAmount(selectedInvoice()!.totalPayable) }}</span>
             </div>
           </div>
 
