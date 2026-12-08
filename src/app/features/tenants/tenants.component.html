@@ -283,7 +283,15 @@
                           </div>
 
                           <div class="agreement-footer">
-                            <span>Deposit: {{ tenancy.property?.currency || '' }} Not provided</span>
+                            <span>
+                              Deposit:
+                              @if (tenancy.unit?.depositAmount) {
+                                {{ tenancy.property?.currency || '' }}
+                                {{ +tenancy.unit.depositAmount | number: '1.0-0' }}
+                              } @else {
+                                Info not provided
+                              }
+                            </span>
                             @if (mapTenancyStatus(tenancy.status) !== 'ended') {
                               <button
                                 type="button"

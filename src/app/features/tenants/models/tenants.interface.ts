@@ -64,6 +64,7 @@ export interface Tenancy {
     marketRent: string;
     billingFrequency: string;
     bedroomCount: string;
+    depositAmount: string | null;
   };
 }
 
