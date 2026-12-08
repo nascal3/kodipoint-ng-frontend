@@ -29,7 +29,7 @@
             <span class="status-badge" [ngClass]="getStatusClass(invoice().status)">
               {{ getStatusLabel(invoice().status) }}
             </span>
-            <span class="tenant-property">{{ invoice().tenant }} • {{ invoice().propertyUnit }}</span>
+            <span class="tenant-property">{{ invoice().tenant }} • {{ invoice().propertyUnit.toUpperCase() }}</span>
           </div>
           <div class="invoice-total">
             <span>Total Payable</span>
