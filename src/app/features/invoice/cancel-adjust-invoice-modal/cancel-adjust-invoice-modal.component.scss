@@ -16,6 +16,7 @@
 }
 
 .invoice-modal {
+  position: relative;
   width: min(520px, 100%);
   overflow: hidden;
   color: #24283a;
@@ -109,7 +110,7 @@
 
 .invoice-identity strong {
   color: #262a3d;
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 700;
 }
 
@@ -158,7 +159,7 @@
   flex-basis: 100%;
   overflow: hidden;
   color: #626779;
-  font-size: 10px;
+  font-size: 11px;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -173,12 +174,12 @@
 
 .invoice-total span {
   color: #555b6d;
-  font-size: 9px;
+  font-size: 10px;
 }
 
 .invoice-total strong {
   color: #3427d5;
-  font-size: 11px;
+  font-size: 14px;
   white-space: nowrap;
 }
 
@@ -289,7 +290,7 @@
   gap: 6px;
   margin: 0 0 4px;
   color: #b91c1c;
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 700;
 }
 
@@ -302,7 +303,7 @@
 .cancel-copy p {
   margin: 0;
   color: #6b5960;
-  font-size: 9px;
+  font-size: 11px;
   line-height: 1.4;
 }
 
@@ -315,7 +316,7 @@
   border: 1px solid #f87171;
   border-radius: 8px;
   cursor: pointer;
-  font-size: 9px;
+  font-size: 10px;
   font-weight: 600;
 }
 
@@ -385,6 +386,114 @@
 .save-button:disabled {
   cursor: not-allowed;
   opacity: 0.6;
+}
+
+.cancel-confirm-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  box-sizing: border-box;
+  background: rgba(15, 23, 42, 0.45);
+  backdrop-filter: blur(2px);
+}
+
+.cancel-confirm-dialog {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: min(320px, 100%);
+  padding: 18px 16px 14px;
+  color: #24283a;
+  text-align: center;
+  background: #ffffff;
+  border: 1px solid #e6e5f4;
+  border-radius: 12px;
+  box-shadow: 0 18px 40px rgba(15, 23, 42, 0.25);
+}
+
+.cancel-confirm-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  margin-bottom: 10px;
+  color: #b91c1c;
+  background: #fee2e2;
+  border-radius: 12px;
+}
+
+.cancel-confirm-icon mat-icon {
+  width: 24px;
+  height: 24px;
+  font-size: 24px;
+}
+
+.cancel-confirm-dialog h3 {
+  margin: 0 0 6px;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.cancel-confirm-dialog p {
+  margin: 0 0 14px;
+  color: #6b7080;
+  font-size: 10px;
+  line-height: 1.5;
+}
+
+.cancel-confirm-actions {
+  display: flex;
+  gap: 8px;
+  width: 100%;
+}
+
+.confirm-keep-button,
+.confirm-cancel-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 30px;
+  flex: 1;
+  padding: 0 10px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.confirm-keep-button {
+  color: #414558;
+  background: #ffffff;
+  border: 1px solid #d9dbe6;
+}
+
+.confirm-keep-button:hover {
+  background: #f5f5f9;
+}
+
+.confirm-cancel-button {
+  color: #ffffff;
+  background: #b91c1c;
+  border: 1px solid #b91c1c;
+}
+
+.confirm-cancel-button:hover:not(:disabled) {
+  background: #991b1b;
+}
+
+.confirm-cancel-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.confirm-cancel-button mat-spinner {
+  --mdc-circular-progress-active-indicator-color: #ffffff;
 }
 
 :host-context(html.dark-theme) .invoice-modal {
@@ -519,6 +628,45 @@
 
 :host-context(html.dark-theme) .cancel-invoice-button:hover:not(:disabled) {
   background: #42202b;
+}
+
+:host-context(html.dark-theme) .cancel-confirm-backdrop {
+  background: rgba(2, 6, 23, 0.7);
+}
+
+:host-context(html.dark-theme) .cancel-confirm-dialog {
+  color: #e2e8f0;
+  background: #0f2030;
+  border-color: #294056;
+}
+
+:host-context(html.dark-theme) .cancel-confirm-icon {
+  color: #fecdd3;
+  background: rgba(127, 29, 29, 0.52);
+}
+
+:host-context(html.dark-theme) .cancel-confirm-dialog p {
+  color: #9aabbd;
+}
+
+:host-context(html.dark-theme) .confirm-keep-button {
+  color: #e2e8f0;
+  background: #172638;
+  border-color: #47627b;
+}
+
+:host-context(html.dark-theme) .confirm-keep-button:hover {
+  background: #1e3247;
+}
+
+:host-context(html.dark-theme) .confirm-cancel-button {
+  color: #ffffff;
+  background: #dc2626;
+  border-color: #dc2626;
+}
+
+:host-context(html.dark-theme) .confirm-cancel-button:hover:not(:disabled) {
+  background: #b91c1c;
 }
 
 :host-context(html.dark-theme) .discard-button {
