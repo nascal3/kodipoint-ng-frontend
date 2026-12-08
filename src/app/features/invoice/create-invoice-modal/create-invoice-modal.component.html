@@ -322,6 +322,8 @@
             INVOICE TYPE
           </h3>
           <div class="invoice-type-toggle" role="radiogroup" aria-label="Invoice type">
+            <span class="invoice-type-indicator" [class.is-deposit]="invoiceType() === 'DEPOSIT'"
+              aria-hidden="true"></span>
             <button type="button" role="radio" [attr.aria-checked]="invoiceType() === 'RENTAL'"
               [class.active]="invoiceType() === 'RENTAL'" (click)="setInvoiceType('RENTAL')">
               <mat-icon>apartment</mat-icon>

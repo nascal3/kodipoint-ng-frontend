@@ -106,6 +106,7 @@
 }
 
 .invoice-type-toggle {
+  position: relative;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 6px;
@@ -115,7 +116,31 @@
   border-radius: 12px;
 }
 
+.invoice-type-indicator {
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  left: 4px;
+  width: calc(50% - 7px);
+  background: #3425d6;
+  border-radius: 8px;
+  transform: translateX(0);
+  transition: transform 0.25s ease;
+}
+
+.invoice-type-indicator.is-deposit {
+  transform: translateX(calc(100% + 6px));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .invoice-type-indicator {
+    transition: none;
+  }
+}
+
 .invoice-type-toggle button {
+  position: relative;
+  z-index: 1;
   display: inline-flex;
   min-height: 42px;
   align-items: center;
@@ -139,7 +164,6 @@
 
 .invoice-type-toggle button.active {
   color: #fff;
-  background: #3425d6;
 }
 
 .invoice-type-toggle button:focus-visible,
@@ -940,8 +964,7 @@
   color: #cbd5e1;
 }
 
-:host-context(html.dark-theme) .invoice-type-toggle button.active {
-  color: #fff;
+:host-context(html.dark-theme) .invoice-type-indicator {
   background: #3b82f6;
 }
 
