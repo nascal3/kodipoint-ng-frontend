@@ -204,7 +204,7 @@
 }
 
 .date-filter-field {
-  width: 270px;
+  width: 225px;
   max-width: 100%;
   margin: 0;
 
@@ -239,6 +239,11 @@
     color: #e2e8f0;
     font-size: 12px;
   }
+
+  ::ng-deep .mat-date-range-input-separator {
+    color: #e2e8f0;
+    opacity: 1;
+  }
 }
 
 .calendar-icon {
@@ -256,7 +261,7 @@
 
 .search-input-wrap {
   display: flex;
-  width: max-content;
+  width: 225px;
   height: 40px;
   align-items: center;
   gap: 8px;
@@ -639,6 +644,11 @@
 
   ::ng-deep .mat-date-range-input-container {
     color: #1e293b;
+  }
+
+  ::ng-deep .mat-date-range-input-separator {
+    color: #606579;
+    opacity: 1;
   }
 }
 
