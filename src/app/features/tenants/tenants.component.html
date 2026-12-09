@@ -132,10 +132,23 @@
           <mat-icon>download</mat-icon>
         </button>
 
-        <button mat-raised-button class="register-btn" color="primary" (click)="openTenantRegistration()">
-          <mat-icon class="btn-icon">person_add</mat-icon>
-          Register New Tenant
-        </button>
+        <div class="tenant-actions">
+          <button mat-raised-button class="register-btn" color="primary" (click)="openTenantRegistration()">
+            <mat-icon class="btn-icon">person_add</mat-icon>
+            Register New Tenant
+          </button>
+          <button
+            mat-stroked-button
+            type="button"
+            class="bulk-send-btn"
+            matTooltip="Send SMS or emails to multiple tenants"
+            aria-label="Send SMS or emails to multiple tenants"
+            (click)="isBulkSendOpen.set(true)"
+          >
+            <mat-icon class="btn-icon">send</mat-icon>
+            Bulk Send
+          </button>
+        </div>
       </div>
 
       <div class="table-scroll">
@@ -379,6 +392,14 @@
       [sending]="sendingTenantMessage()"
       (closed)="closeTenantMessage()"
       (sendRequested)="onTenantMessageRequested($event)"
+    />
+  }
+
+  @if (isBulkSendOpen()) {
+    <app-bulk-send-tenant-modal
+      [tenants]="tenants()"
+      (closed)="isBulkSendOpen.set(false)"
+      (sent)="isBulkSendOpen.set(false)"
     />
   }
 
