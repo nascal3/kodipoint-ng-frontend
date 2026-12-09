@@ -133,7 +133,7 @@ export class InvoiceService {
       delivery: {
         email: item.tenant?.email,
         emailStatus: item.emailSend ? 'delivered' : 'pending',
-        sms: item.smsSent ? item.tenant?.phone : undefined,
+        sms: item.tenant?.phone,
         smsStatus: item.smsSent ? 'ok' : 'pending',
       },
       billingCycle: this.formatBillingCycle(item.issueDate),
@@ -278,11 +278,6 @@ export class InvoiceService {
     this.invoices.update((invoices) =>
       invoices.map((invoice) => invoice.id === invoiceId ? { ...invoice, ...updates } : invoice),
     );
-  }
-
-  batchSend(): void {
-    // Placeholder for batch send functionality
-    console.log('Batch send clicked');
   }
 
   resendAlert(invoiceId: string): Observable<unknown> {

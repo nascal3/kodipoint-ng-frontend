@@ -10,6 +10,7 @@ import type { Invoice, InvoiceDetails, InvoiceQueryParams, InvoiceSummaryRespons
 import { CreateInvoiceModalComponent } from './create-invoice-modal/create-invoice-modal.component';
 import { CancelAdjustInvoiceModalComponent } from './cancel-adjust-invoice-modal/cancel-adjust-invoice-modal.component';
 import { RecordPaymentModalComponent } from './record-payment-modal/record-payment-modal.component';
+import { BatchSendInvoiceModalComponent } from './batch-send-invoice-modal/batch-send-invoice-modal.component';
 
 @Component({
   selector: 'app-invoice',
@@ -20,6 +21,7 @@ import { RecordPaymentModalComponent } from './record-payment-modal/record-payme
     CreateInvoiceModalComponent,
     CancelAdjustInvoiceModalComponent,
     RecordPaymentModalComponent,
+    BatchSendInvoiceModalComponent,
     ...MATERIAL_MODULES,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -113,6 +115,7 @@ export class InvoiceComponent {
   readonly isCreateInvoiceModalOpen = signal(false);
   readonly isCancelAdjustInvoiceModalOpen = signal(false);
   readonly isRecordPaymentModalOpen = signal(false);
+  readonly isBatchSendModalOpen = signal(false);
 
   readonly filterOptions = [
     { label: 'All', value: 'all' },
@@ -214,7 +217,15 @@ export class InvoiceComponent {
   }
 
   batchSend(): void {
-    this.invoiceService.batchSend();
+    this.isBatchSendModalOpen.set(true);
+  }
+
+  closeBatchSendModal(): void {
+    this.isBatchSendModalOpen.set(false);
+  }
+
+  onBatchInvoicesSent(): void {
+    this.loadInvoices();
   }
 
   recordPayment(invoiceId: string): void {

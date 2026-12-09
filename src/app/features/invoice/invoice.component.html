@@ -433,4 +433,12 @@
       />
     }
   }
+
+  @if (isBatchSendModalOpen()) {
+    <app-batch-send-invoice-modal
+      [invoices]="invoices()"
+      (closed)="closeBatchSendModal()"
+      (invoicesSent)="onBatchInvoicesSent()"
+    />
+  }
 </div>
