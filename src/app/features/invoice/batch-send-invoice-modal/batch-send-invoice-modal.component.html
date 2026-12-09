@@ -22,7 +22,12 @@
       </button>
     </header>
 
-    <div class="modal-content">
+    <div class="modal-content"
+         infiniteScroll
+         [scrollWindow]="false"
+         [infiniteScrollDistance]="2"
+         [infiniteScrollDisabled]="isLoadingInvoices() || !hasMoreInvoices()"
+         (scrolled)="onScrolled()">
       <section class="delivery-section" aria-labelledby="delivery-heading">
         <div class="section-heading">
           <h3 id="delivery-heading">Delivery channels <span class="required-mark">*</span></h3>
@@ -62,7 +67,7 @@
             <span>Search invoice</span>
             <span class="search-input-wrap">
               <mat-icon>search</mat-icon>
-              <input type="search" placeholder="Invoice number, tenant or property..." [value]="searchQuery()"
+              <input type="search" placeholder="Invoice number or tenant..." [value]="searchQuery()"
                      (input)="onSearchInput($event)"/>
             </span>
           </label>
@@ -97,6 +102,12 @@
         }
 
         <div class="invoice-list" aria-label="Matching invoices">
+          @if (isLoadingInvoices() && !invoices().length) {
+            <div class="empty-state">
+              <mat-spinner diameter="20"></mat-spinner>
+              <span>Loading invoices…</span>
+            </div>
+          } @else {
           @for (invoice of matchingInvoices(); track invoice.id) {
             <article class="invoice-row" [class.selected-row]="isSelected(invoice.id)">
               <div class="invoice-summary">
@@ -104,6 +115,7 @@
                   <strong>{{ invoice.invoiceNumber }}</strong>
                   <span class="status-badge"
                         [class]="'status-badge status-' + invoice.status">{{ getStatusLabel(invoice.status) }}</span>
+                  <span class="type-badge" [class.type-deposit]="invoice.type === 'DEPOSIT'">{{ invoice.type === 'DEPOSIT' ? 'Deposit' : 'Rental' }}</span>
                   @if (invoice.issueDate) {
                     <span class="invoice-date">{{ invoice.issueDate }}</span>
                   }
@@ -113,16 +125,23 @@
               </div>
               <strong class="invoice-amount">{{ invoice.currency }} {{ formatAmount(invoice.amount) }}</strong>
               <button type="button" class="select-button" [class.selected]="isSelected(invoice.id)"
-                      (click)="toggleInvoice(invoice.id)">
+                      (click)="toggleInvoice(invoice)">
                 <mat-icon>{{ isSelected(invoice.id) ? 'check' : 'add' }}</mat-icon>
                 {{ isSelected(invoice.id) ? 'Selected' : 'Select' }}
               </button>
             </article>
           } @empty {
+              <div class="empty-state">
+                <mat-icon>search_off</mat-icon>
+                <span>{{ invoices().length ? 'No invoices match the selected filters.' : 'No invoices are available to send.' }}</span>
+              </div>
+            }
+          @if (isLoadingInvoices()) {
             <div class="empty-state">
-              <mat-icon>search_off</mat-icon>
-              <span>{{ invoices().length ? 'No invoices match the selected filters.' : 'No invoices are available to send.' }}</span>
+              <mat-spinner diameter="20"></mat-spinner>
+              <span>Loading more invoices…</span>
             </div>
+          }
           }
         </div>
       </section>
@@ -145,6 +164,7 @@
                     <strong>{{ invoice.invoiceNumber }}</strong>
                     <span class="status-badge"
                           [class]="'status-badge status-' + invoice.status">{{ getStatusLabel(invoice.status) }}</span>
+                    <span class="type-badge" [class.type-deposit]="invoice.type === 'DEPOSIT'">{{ invoice.type === 'DEPOSIT' ? 'Deposit' : 'Rental' }}</span>
                     @if (invoice.issueDate) {
                       <span class="invoice-date">{{ invoice.issueDate }}</span>
                     }
@@ -154,7 +174,7 @@
                 </div>
                 <strong class="invoice-amount">{{ invoice.currency }} {{ formatAmount(invoice.amount) }}</strong>
                 <button type="button" class="remove-button" [attr.aria-label]="'Remove ' + invoice.invoiceNumber"
-                        (click)="toggleInvoice(invoice.id)">
+                        (click)="toggleInvoice(invoice)">
                   <mat-icon>close</mat-icon>
                 </button>
               </article>

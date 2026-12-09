@@ -416,6 +416,21 @@
   background: rgba(148, 163, 184, 0.16);
 }
 
+.type-badge {
+  padding: 3px 7px;
+  color: #a5b4fc;
+  background: rgba(99, 102, 241, 0.16);
+  border-radius: 999px;
+  font-size: 9px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.type-badge.type-deposit {
+  color: #fde68a;
+  background: rgba(245, 158, 11, 0.16);
+}
+
 .invoice-amount {
   flex: 0 0 auto;
   color: #e2e8f0;
@@ -763,6 +778,16 @@
 :host-context(html:not(.dark-theme)) .status-draft {
   color: #52566a;
   background: #e9eaf2;
+}
+
+:host-context(html:not(.dark-theme)) .type-badge {
+  color: #4338ca;
+  background: #e0e7ff;
+}
+
+:host-context(html:not(.dark-theme)) .type-badge.type-deposit {
+  color: #92400e;
+  background: #fef3c7;
 }
 
 :host-context(html:not(.dark-theme)) .select-button,

@@ -1,6 +1,6 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject, signal } from '@angular/core';
-import { Observable, shareReplay, tap } from 'rxjs';
+import { Observable, map, shareReplay, tap } from 'rxjs';
 import { environment } from '../../../../environments/environment';
 import type {
   CreateInvoiceRequest,
@@ -51,7 +51,7 @@ export class InvoiceService {
     let httpParams = new HttpParams();
 
     if (params.status) httpParams = httpParams.set('status', params.status);
-    if (params.invoiceNumber) httpParams = httpParams.set('invoiceNumber', params.invoiceNumber);
+    if (params.search) httpParams = httpParams.set('search', params.search);
     if (params.propertyId) httpParams = httpParams.set('propertyId', params.propertyId);
     if (params.tenantId) httpParams = httpParams.set('tenantId', params.tenantId);
     if (params.fromDate) httpParams = httpParams.set('fromDate', params.fromDate);
@@ -66,6 +66,15 @@ export class InvoiceService {
       { params: httpParams },
     ).pipe(
       shareReplay(1),
+    );
+  }
+
+  fetchInvoices(params: InvoiceQueryParams): Observable<{ invoices: Invoice[]; pagination: InvoicePagination }> {
+    return this.getInvoiceList(params).pipe(
+      map((response) => ({
+        invoices: response.data.map((item, index) => this.mapApiInvoice(item, index)),
+        pagination: response.pagination,
+      })),
     );
   }
 

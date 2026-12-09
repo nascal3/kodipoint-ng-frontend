@@ -77,7 +77,7 @@ export class InvoiceComponent {
 
     return {
       status: filter === 'all' ? undefined : filter,
-      invoiceNumber: this.searchQuery().trim() || undefined,
+      search: this.searchQuery().trim() || undefined,
       page: this.page(),
       limit: this.pageSize(),
       sortBy: 'createdAt',

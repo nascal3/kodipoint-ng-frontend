@@ -980,6 +980,26 @@
   color: #0f172a;
 }
 
+.amount-content {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.invoice-type-sub {
+  overflow: hidden;
+  color: #64748b;
+  font-size: 11px;
+  font-weight: 400;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+:host-context(html.dark-theme) .invoice-type-sub {
+  color: #8492a8;
+}
+
 .ledger-balance {
   display: inline-flex;
   align-items: center;
