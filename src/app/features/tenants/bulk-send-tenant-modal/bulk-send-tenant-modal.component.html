@@ -68,7 +68,7 @@
               <span class="tenant-avatar">{{ getInitials(tenant) }}</span>
               <span class="tenant-copy">
                 <strong>{{ tenant.name }}</strong>
-                <span>{{ tenant.premises }} - {{ tenant.unit }} · {{ tenant.phone || 'No phone' }}</span>
+                <span>{{ tenant.premises }} - {{ tenant.unit.toUpperCase() }} · {{ tenant.phone || 'No phone' }}</span>
               </span>
               <span class="tenant-email">{{ tenant.email || 'No email' }}</span>
             </button>
