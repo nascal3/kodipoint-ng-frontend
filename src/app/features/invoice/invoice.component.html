@@ -121,7 +121,7 @@
           </mat-form-field>
           <mat-form-field appearance="outline" class="search-field">
             <mat-icon matPrefix>search</mat-icon>
-            <input matInput placeholder="Search invoices..." [ngModel]="searchQuery()" (ngModelChange)="onSearchChange($event)" />
+            <input matInput placeholder="Search Tenant or Invoice Nos" [ngModel]="searchQuery()" (ngModelChange)="onSearchChange($event)" />
           </mat-form-field>
 
           <button mat-icon-button class="refresh-button" aria-label="Refresh payments" matTooltip="Refresh Table" (click)="refreshTableData()">
@@ -337,6 +337,22 @@
               <span class="currency">{{ selectedInvoice()!.currency }}</span>
               <span class="amount">{{ formatAmount(selectedInvoice()!.totalPayable) }}</span>
             </div>
+
+            @if (invoiceReceipts().length) {
+              <div class="breakdown-row receipt-row">
+                <span class="label">Receipt{{ invoiceReceipts().length > 1 ? 's' : '' }}</span>
+                <span class="receipt-links">
+                  @for (receipt of invoiceReceipts(); track receipt.id) {
+                    <a
+                      class="invoice-number-link"
+                      [routerLink]="['/receipts']"
+                      [queryParams]="{ search: receipt.receiptNumber }">
+                      #{{ receipt.receiptNumber }}
+                    </a>
+                  }
+                </span>
+              </div>
+            }
           </div>
 
           <mat-divider class="divider"></mat-divider>

@@ -56,6 +56,7 @@ export interface Invoice {
     additionalCharges: number;
   };
   amount: number;
+  amountPaid: number;
   status: InvoiceStatus;
   delivery: {
     email?: string;

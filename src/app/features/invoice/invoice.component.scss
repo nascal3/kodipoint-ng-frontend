@@ -1565,6 +1565,29 @@
   color: #352CD7;
 }
 
+.receipt-row {
+  margin-top: 10px;
+
+  & .receipt-links {
+    grid-column: 2 / -1;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 4px 10px;
+  }
+}
+.invoice-number-link {
+  color: #352CD7;
+  font-size: 12px;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
 @supports (grid-template-columns: subgrid) {
   .billing-breakdown {
     display: grid;
@@ -1827,6 +1850,10 @@
   .breakdown-row.total .amount,
   .breakdown-row.total .currency {
     color: #60a5fa !important;
+  }
+
+  .invoice-number-link {
+    color: #a78bfa;
   }
 
   .delivery-section {

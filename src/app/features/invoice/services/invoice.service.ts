@@ -137,6 +137,7 @@ export class InvoiceService {
         additionalCharges: totalAmount - subtotal,
       },
       amount: totalAmount,
+      amountPaid: Number(item.amountPaid) || 0,
       balanceBroughtForward: item.balanceBroughtForward,
       prepaymentBroughtForward: item.prepaymentBroughtForward,
       status: this.mapStatus(item.status),

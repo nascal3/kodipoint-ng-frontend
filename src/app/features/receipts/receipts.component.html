@@ -23,10 +23,10 @@
           <mat-icon matPrefix>search</mat-icon>
           <input
             matInput
-            placeholder="Search tenant or receipt"
+            placeholder="Search Tenant or Receipt Nos"
             [ngModel]="searchQuery()"
             (ngModelChange)="onSearchChange($event)"
-            aria-label="Search payments by tenant or receipt">
+            aria-label="Search payments by tenant or receipt number">
         </mat-form-field>
         <mat-form-field class="date-filter-field" appearance="outline" subscriptSizing="dynamic">
           <mat-date-range-input [rangePicker]="datePicker" [max]="maxDate">
@@ -180,7 +180,12 @@
         <section class="allocation-card">
           <header>
             <h3>Invoice Allocation</h3>
-            <span>{{ receipt.invoiceNumber }}</span>
+            <a
+              class="invoice-number-link"
+              [routerLink]="['/invoice']"
+              [queryParams]="{ search: invoiceFilterValue(receipt) }">
+              {{ receipt.invoiceNumber }}
+            </a>
           </header>
           <!-- Allocation line items with descriptions and amounts -->
           @for (allocation of receipt.allocations; track allocation.description) {

@@ -636,6 +636,17 @@
     font-size: 11px;
     font-weight: 600;
   }
+
+  .invoice-number-link {
+    color: #352cd7;
+    font-size: 11px;
+    font-weight: 600;
+    text-decoration: none;
+
+    &:hover {
+      text-decoration: underline;
+    }
+  }
 }
 
 .allocation-line,
@@ -1165,6 +1176,10 @@
 
   .allocation-card > header > span {
     color: #94a3b8;
+  }
+
+  .allocation-card > header .invoice-number-link {
+    color: #a78bfa;
   }
 
   .allocation-line {

@@ -194,6 +194,7 @@ export interface ReceiptQueryParams {
   fromDate?: string;
   toDate?: string;
   search?: string;
+  invoiceId?: string;
   page?: number;
   limit?: number;
 }
