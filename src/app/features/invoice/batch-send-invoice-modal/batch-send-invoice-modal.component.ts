@@ -1,8 +1,8 @@
 import { CdkTrapFocus } from '@angular/cdk/a11y';
 import { ChangeDetectionStrategy, Component, DestroyRef, computed, inject, output, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { Subject, debounceTime, distinctUntilChanged, forkJoin, of } from 'rxjs';
-import { catchError, finalize, map } from 'rxjs/operators';
+import { Subject, debounceTime, distinctUntilChanged } from 'rxjs';
+import { finalize } from 'rxjs/operators';
 import { MATERIAL_MODULES } from '@app/shared/material.imports';
 import { SnackbarService } from '@app/shared/components/snackbar/snackbar.service';
 import { InfiniteScrollDirective } from 'ngx-infinite-scroll';
@@ -124,39 +124,38 @@ export class BatchSendInvoiceModalComponent {
     const selected = this.selectedInvoices();
     if (!selected.length || this.isSending() || this.hasInvalidRecipients()) return;
 
-    const channels = this.getSelectedChannels();
     this.isSending.set(true);
-
-    forkJoin(selected.map((invoice) =>
-      this.invoiceService.sendInvoice(invoice.id, channels).pipe(
-        map(() => ({ invoiceId: invoice.id, sent: true })),
-        catchError((error: unknown) => {
-          console.error(`Failed to send invoice ${invoice.invoiceNumber}`, error);
-          return of({ invoiceId: invoice.id, sent: false });
-        }),
-      ),
-    )).pipe(
+    this.invoiceService.bulkSendInvoices(
+      selected.map((invoice) => invoice.id),
+      this.getSelectedChannels(),
+    ).pipe(
       takeUntilDestroyed(this.destroyRef),
       finalize(() => this.isSending.set(false)),
-    ).subscribe((results) => {
-      const sentIds = results.filter((result) => result.sent).map((result) => result.invoiceId);
-      const failedCount = results.length - sentIds.length;
+    ).subscribe({
+      next: (response) => {
+        const sentIds = response.results.map((result) => result.invoiceId);
+        const failedCount = response.failed;
 
-      if (sentIds.length) {
-        this.invoicesSent.emit();
-        this.selectedInvoices.update((selected) =>
-          selected.filter((invoice) => !sentIds.includes(invoice.id)),
-        );
-      }
+        if (sentIds.length) {
+          this.invoicesSent.emit();
+          this.selectedInvoices.update((invoices) =>
+            invoices.filter((invoice) => !sentIds.includes(invoice.id)),
+          );
+        }
 
-      if (failedCount) {
-        this.snackbarService.error(
-          `${sentIds.length} invoice${sentIds.length === 1 ? '' : 's'} sent; ${failedCount} could not be sent.`,
-        );
-      } else {
-        this.snackbarService.success(`${sentIds.length} invoice${sentIds.length === 1 ? '' : 's'} sent successfully.`);
-        this.closed.emit();
-      }
+        if (failedCount) {
+          this.snackbarService.error(
+            `${sentIds.length} invoice${sentIds.length === 1 ? '' : 's'} queued; ${failedCount} could not be sent.`,
+          );
+        } else {
+          this.snackbarService.success(`${sentIds.length} invoice${sentIds.length === 1 ? '' : 's'} queued for delivery.`);
+          this.closed.emit();
+        }
+      },
+      error: (error) => {
+        console.error('Failed to queue invoice deliveries', error);
+        this.snackbarService.error('Could not queue the selected invoices. Please try again.');
+      },
     });
   }
 

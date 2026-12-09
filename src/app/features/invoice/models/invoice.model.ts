@@ -228,6 +228,23 @@ export interface CreateInvoiceResponse {
 
 export type InvoiceDeliveryChannel = 'EMAIL' | 'SMS';
 
+export interface BulkSendInvoicesResponse {
+  message: string;
+  total: number;
+  successful: number;
+  failed: number;
+  results: Array<{
+    message: string;
+    invoiceId: string;
+    channels: InvoiceDeliveryChannel[];
+  }>;
+  errors: Array<{
+    index: number;
+    invoiceId: string;
+    error: string;
+  }>;
+}
+
 export interface InvoiceApiItem {
   id: string;
   managerId?: string;

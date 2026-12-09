@@ -17,6 +17,7 @@ import type {
   InvoiceQueryParams,
   InvoiceStatus,
   InvoiceSummaryResponse,
+  BulkSendInvoicesResponse,
   UpdateInvoiceRequest,
 } from '../models/invoice.model';
 
@@ -265,6 +266,13 @@ export class InvoiceService {
 
   sendInvoice(invoiceId: string, channels: InvoiceDeliveryChannel[]): Observable<unknown> {
     return this.http.post(`${environment.apiUrl}/invoices/${invoiceId}/send`, { channels });
+  }
+
+  bulkSendInvoices(documentIds: string[], channels: InvoiceDeliveryChannel[]): Observable<BulkSendInvoicesResponse> {
+    return this.http.post<BulkSendInvoicesResponse>(
+      `${environment.apiUrl}/documents/invoices/bulk-send`,
+      { documentIds, channels },
+    );
   }
 
   updateInvoice(invoiceId: string, request: UpdateInvoiceRequest): Observable<unknown> {
