@@ -334,6 +334,12 @@
   gap: 7px;
 }
 
+.invoice-list {
+  max-height: 420px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
 .invoice-row {
   display: flex;
   min-width: 0;

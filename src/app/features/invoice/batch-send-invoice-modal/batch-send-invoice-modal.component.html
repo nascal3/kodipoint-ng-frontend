@@ -22,12 +22,7 @@
       </button>
     </header>
 
-    <div class="modal-content"
-         infiniteScroll
-         [scrollWindow]="false"
-         [infiniteScrollDistance]="2"
-         [infiniteScrollDisabled]="isLoadingInvoices() || !hasMoreInvoices()"
-         (scrolled)="onScrolled()">
+    <div class="modal-content">
       <section class="delivery-section" aria-labelledby="delivery-heading">
         <div class="section-heading">
           <h3 id="delivery-heading">Delivery channels <span class="required-mark">*</span></h3>
@@ -101,7 +96,12 @@
           <p class="date-range-error" role="alert">End date must be on or after the start date.</p>
         }
 
-        <div class="invoice-list" aria-label="Matching invoices">
+        <div class="invoice-list" aria-label="Matching invoices"
+             infiniteScroll
+             [scrollWindow]="false"
+             [infiniteScrollDistance]="2"
+             [infiniteScrollDisabled]="isLoadingInvoices() || !hasMoreInvoices()"
+             (scrolled)="onScrolled()">
           @if (isLoadingInvoices() && !invoices().length) {
             <div class="empty-state">
               <mat-spinner diameter="20"></mat-spinner>
