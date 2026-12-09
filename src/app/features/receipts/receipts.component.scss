@@ -201,6 +201,30 @@
   background: #3121bd !important;
 }
 
+.batch-send-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 42px;
+  min-width: 0;
+  padding: 0 12px;
+  border: 1px solid #d8d8f2;
+  border-radius: 8px;
+  background: #f4f3ff;
+  color: #312e81;
+  font-size: 13.5px;
+  font-weight: 600;
+  text-transform: none;
+  transition: all 0.2s ease;
+
+  mat-icon {
+    width: 16px;
+    height: 16px;
+    font-size: 16px;
+  }
+}
+
 .table-scroll {
   overflow-x: auto;
   overscroll-behavior-x: contain;
@@ -644,7 +668,7 @@
   strong {
     color: #1e293b;
     font-family: monospace;
-    font-size: 11px;
+    font-size: 14px;
     white-space: nowrap;
   }
 }
@@ -659,7 +683,7 @@
   strong {
     color: #047857;
     font-family: monospace;
-    font-size: 11px;
+    font-size: 14px;
     white-space: nowrap;
   }
 }
@@ -838,7 +862,8 @@
     }
   }
 
-  .record-payment-button {
+  .record-payment-button,
+  .batch-send-button {
     padding: 0 10px;
     font-size: 12px;
   }
@@ -858,6 +883,18 @@
   border-color: #1d2b40;
   background: #0f1d30;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.16);
+}
+
+:host-context(html.dark-theme) .batch-send-button {
+  border-color: #294056;
+  background: rgba(99, 102, 241, 0.12);
+  color: #a5b4fc;
+
+  &:hover {
+    background: rgba(99, 102, 241, 0.2);
+    border-color: #47627b;
+    color: #818cf8;
+  }
 }
 
 :host-context(html.dark-theme) .receipt-search {

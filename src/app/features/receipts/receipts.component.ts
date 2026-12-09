@@ -6,6 +6,7 @@ import { RouterLink } from '@angular/router';
 import { MATERIAL_MODULES } from '@app/shared/material.imports';
 import { DATE_RANGE_DATE_PROVIDERS } from '../dashboard/components/date-range-date-adapter';
 import { ReceiptService } from './services/receipt.service';
+import { BatchSendInvoiceModalComponent } from '../invoice/batch-send-invoice-modal/batch-send-invoice-modal.component';
 import { SnackbarService } from '@app/shared/components/snackbar/snackbar.service';
 import type { Receipt } from './models/receipt.model';
 
@@ -17,6 +18,7 @@ import type { Receipt } from './models/receipt.model';
     FormsModule,
     ...MATERIAL_MODULES,
     RouterLink,
+    BatchSendInvoiceModalComponent,
   ],
   providers: DATE_RANGE_DATE_PROVIDERS,
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -39,6 +41,7 @@ export class ReceiptsComponent {
   readonly page = signal(1);
   readonly pageSize = signal(10);
   readonly resendingReceipt = signal(false);
+  readonly isBatchSendModalOpen = signal(false);
   private searchDebounce: ReturnType<typeof setTimeout> | null = null;
 
   readonly displayedColumns = [
@@ -113,6 +116,19 @@ export class ReceiptsComponent {
   }
 
   refreshTableData(): void {
+    this.loadReceipts();
+  }
+
+  batchSend(): void {
+    this.isBatchSendModalOpen.set(true);
+  }
+
+  closeBatchSendModal(): void {
+    this.isBatchSendModalOpen.set(false);
+  }
+
+  onBatchInvoicesSent(): void {
+    this.closeBatchSendModal();
     this.loadReceipts();
   }
 

@@ -7,6 +7,10 @@
       <mat-icon>add</mat-icon>
       <span>Record Payment</span>
     </button>
+    <button mat-button class="batch-send-button" type="button" (click)="batchSend()">
+      <mat-icon>send</mat-icon>
+      <span>Batch Send</span>
+    </button>
   </section>
 
   <!-- Main content area containing transactions table and receipt inspector -->
@@ -235,4 +239,11 @@
       </aside>
     }
   </main>
+
+  @if (isBatchSendModalOpen()) {
+    <app-batch-send-invoice-modal
+      (closed)="closeBatchSendModal()"
+      (invoicesSent)="onBatchInvoicesSent()"
+    />
+  }
 </div>
