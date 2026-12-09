@@ -1,11 +1,13 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject, signal } from '@angular/core';
-import { Observable, forkJoin, of, shareReplay } from 'rxjs';
+import { Observable, forkJoin, map, of, shareReplay } from 'rxjs';
 import { environment } from '../../../../environments/environment';
 import type {
+  BulkSendReceiptsResponse,
   Receipt,
   ReceiptAllocationApiItem,
   ReceiptApiItem,
+  ReceiptDeliveryChannel,
   ReceiptListResponse,
   ReceiptPaymentMethod,
   ReceiptQueryParams,
@@ -54,6 +56,22 @@ export class ReceiptService {
       { params: httpParams },
     ).pipe(
       shareReplay(1),
+    );
+  }
+
+  getReceiptPage(params: ReceiptQueryParams): Observable<{ receipts: Receipt[]; pagination: ReceiptListResponse['pagination'] }> {
+    return this.getReceiptList(params).pipe(
+      map((response) => ({
+        receipts: response.data.map((item) => this.mapApiReceipt(item)),
+        pagination: response.pagination,
+      })),
+    );
+  }
+
+  bulkSendReceipts(documentIds: string[], channels: ReceiptDeliveryChannel[]): Observable<BulkSendReceiptsResponse> {
+    return this.http.post<BulkSendReceiptsResponse>(
+      `${environment.apiUrl}/documents/receipts/bulk-send`,
+      { documentIds, channels },
     );
   }
 

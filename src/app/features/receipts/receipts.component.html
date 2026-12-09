@@ -241,9 +241,9 @@
   </main>
 
   @if (isBatchSendModalOpen()) {
-    <app-batch-send-invoice-modal
+    <app-batch-send-receipt-modal
       (closed)="closeBatchSendModal()"
-      (invoicesSent)="onBatchInvoicesSent()"
+      (receiptsSent)="onBatchReceiptsSent()"
     />
   }
 </div>
