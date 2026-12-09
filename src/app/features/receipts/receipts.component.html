@@ -61,7 +61,7 @@
           <ng-container matColumnDef="receipt">
             <th mat-header-cell *matHeaderCellDef>Receipt No</th>
             <td mat-cell *matCellDef="let receipt">
-              <span class="receipt-number">{{ receipt.receiptNumber }}</span>
+              <span class="receipt-number">{{ receipt.receiptNumber.replace(/^#/, '') }}</span>
             </td>
           </ng-container>
 
