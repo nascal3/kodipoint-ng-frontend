@@ -116,7 +116,7 @@
             matInput
             type="text"
             class="search-input"
-            placeholder="tenant name, phone"
+            placeholder="Tenant name or Phone"
             aria-label="Search tenants"
             [ngModel]="searchQuery()"
             (ngModelChange)="onSearchChange($event)"
@@ -397,7 +397,7 @@
 
   @if (isBulkSendOpen()) {
     <app-bulk-send-tenant-modal
-      [tenants]="tenants()"
+      [status]="selectedStatus()"
       (closed)="isBulkSendOpen.set(false)"
       (sent)="isBulkSendOpen.set(false)"
     />

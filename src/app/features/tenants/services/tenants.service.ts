@@ -3,6 +3,8 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from '../../../../environments/environment';
 import {
+  BulkSendTenantMessageRequest,
+  BulkSendTenantMessageResponse,
   CreateTenantRequest,
   CreateTenancyRequest,
   SendTenantMessageRequest,
@@ -69,6 +71,10 @@ export class TenantsService {
 
   sendTenantMessage(payload: SendTenantMessageRequest): Observable<unknown> {
     return this.http.post(`${environment.apiUrl}/documents/send-tenant-message`, payload);
+  }
+
+  sendTenantBulkMessage(payload: BulkSendTenantMessageRequest): Observable<BulkSendTenantMessageResponse> {
+    return this.http.post<BulkSendTenantMessageResponse>(`${environment.apiUrl}/documents/send-tenant-message/bulk`, payload);
   }
 
   getProjectedRent(

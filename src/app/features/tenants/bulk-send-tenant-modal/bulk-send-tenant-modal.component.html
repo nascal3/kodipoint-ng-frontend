@@ -51,8 +51,16 @@
           <input type="search" placeholder="Filter tenants by name or phone" [value]="searchQuery()" (input)="onSearchInput($event)" />
         </label>
 
-        <div class="tenant-list">
-          @for (tenant of filteredTenants(); track tenant.id) {
+        <div class="tenant-list"
+             infiniteScroll
+             [scrollWindow]="false"
+             [infiniteScrollDistance]="2"
+             [infiniteScrollDisabled]="isLoadingTenants() || !hasMoreTenants()"
+             (scrolled)="onScrolled()">
+          @if (isLoadingTenants() && !tenantItems().length) {
+            <div class="empty-state"><mat-spinner diameter="20"></mat-spinner><span>Loading tenants…</span></div>
+          } @else {
+          @for (tenant of tenantItems(); track tenant.id) {
             <button type="button" class="tenant-row" [class.selected]="isSelected(tenant.id)" (click)="toggleTenant(tenant)">
               <span class="tenant-checkbox" [class.checked]="isSelected(tenant.id)">
                 @if (isSelected(tenant.id)) { <mat-icon>check</mat-icon> }
@@ -66,6 +74,10 @@
             </button>
           } @empty {
             <div class="empty-state"><mat-icon>search_off</mat-icon><span>No tenants match your search.</span></div>
+          }
+            @if (isLoadingTenants() && tenantItems().length) {
+              <div class="empty-state"><mat-spinner diameter="20"></mat-spinner><span>Loading more tenants…</span></div>
+            }
           }
         </div>
       </section>
@@ -100,7 +112,7 @@
       <button type="button" class="cancel-button" (click)="close()" [disabled]="isSending()">Cancel</button>
       <button type="button" class="submit-button" (click)="sendBroadcast()" [disabled]="!canSend()">
         @if (isSending()) { <mat-spinner diameter="18"></mat-spinner> } @else { <mat-icon>send</mat-icon> }
-        <span>{{ isSending() ? 'Sending...' : 'Send Broadcast' }}</span>
+        <span>{{ isSending() ? '' : 'Send Broadcast' }}</span>
       </button>
     </footer>
   </section>
