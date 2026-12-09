@@ -128,6 +128,7 @@
 }
 
 .channel-options {
+  position: relative;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 6px;
@@ -137,7 +138,36 @@
   border-radius: 12px;
 }
 
+.channel-indicator {
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  left: 4px;
+  width: calc((100% - 20px) / 3);
+  background: #4f46e5;
+  border-radius: 9px;
+  box-shadow: 0 4px 12px rgba(79, 70, 229, 0.28);
+  transform: translateX(0);
+  transition: transform 0.25s ease;
+}
+
+.channel-indicator.is-sms {
+  transform: translateX(calc(100% + 6px));
+}
+
+.channel-indicator.is-both {
+  transform: translateX(calc(200% + 12px));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .channel-indicator {
+    transition: none;
+  }
+}
+
 .channel-option {
+  position: relative;
+  z-index: 1;
   display: flex;
   min-height: 40px;
   align-items: center;
@@ -160,15 +190,13 @@
   font-size: 16px;
 }
 
-.channel-option:hover {
+.channel-option:hover:not(.active) {
   color: #f1f5f9;
   background: #162a3d;
 }
 
 .channel-option.active {
   color: #fff;
-  background: #4f46e5;
-  box-shadow: 0 4px 12px rgba(79, 70, 229, 0.28);
 }
 
 .list-section-heading {
@@ -612,14 +640,18 @@
   color: #484b62;
 }
 
-:host-context(html:not(.dark-theme)) .channel-option:hover {
+:host-context(html:not(.dark-theme)) .channel-indicator {
+  background: #392bc9;
+  box-shadow: 0 4px 12px rgba(57, 43, 201, 0.28);
+}
+
+:host-context(html:not(.dark-theme)) .channel-option:hover:not(.active) {
   color: #312e81;
   background: #e7e8fb;
 }
 
 :host-context(html:not(.dark-theme)) .channel-option.active {
   color: #fff;
-  background: #392bc9;
 }
 
 :host-context(html:not(.dark-theme)) .search-field {

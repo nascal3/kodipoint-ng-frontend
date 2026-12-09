@@ -45,9 +45,11 @@ export class BatchSendInvoiceModalComponent {
     const query = this.searchQuery().trim().toLowerCase();
     const fromDate = this.formatDateForFilter(this.dateRangeStart());
     const toDate = this.formatDateForFilter(this.dateRangeEnd());
+    const selectedIds = new Set(this.selectedInvoiceIds());
     if (this.hasInvalidDateRange()) return [];
 
     return this.invoices().filter((invoice) =>
+      !selectedIds.has(invoice.id) &&
       (!query || [invoice.invoiceNumber, invoice.tenant, invoice.propertyUnit]
         .some((value) => value.toLowerCase().includes(query))) &&
       invoice.issueDateISO >= fromDate && invoice.issueDateISO <= toDate,

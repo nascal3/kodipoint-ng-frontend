@@ -29,6 +29,8 @@
           <span>Select notification method</span>
         </div>
         <div class="channel-options" role="group" aria-label="Delivery channel">
+          <span class="channel-indicator" [class.is-sms]="deliveryMethod() === 'SMS'"
+                [class.is-both]="deliveryMethod() === 'BOTH'" aria-hidden="true"></span>
           <button type="button" class="channel-option" [class.active]="deliveryMethod() === 'EMAIL'"
                   [attr.aria-pressed]="deliveryMethod() === 'EMAIL'" (click)="setDeliveryMethod('EMAIL')">
             <mat-icon>mail_outline</mat-icon>
@@ -107,7 +109,7 @@
                   }
                 </div>
                 <span class="tenant-property">{{ invoice.tenant }} <span
-                  aria-hidden="true">•</span> {{ invoice.propertyUnit }}</span>
+                  aria-hidden="true">•</span> {{ invoice.propertyUnit.toUpperCase() }}</span>
               </div>
               <strong class="invoice-amount">{{ invoice.currency }} {{ formatAmount(invoice.amount) }}</strong>
               <button type="button" class="select-button" [class.selected]="isSelected(invoice.id)"
@@ -148,7 +150,7 @@
                     }
                   </div>
                   <span class="tenant-property">{{ invoice.tenant }} <span
-                    aria-hidden="true">•</span> {{ invoice.propertyUnit }}</span>
+                    aria-hidden="true">•</span> {{ invoice.propertyUnit.toUpperCase() }}</span>
                 </div>
                 <strong class="invoice-amount">{{ invoice.currency }} {{ formatAmount(invoice.amount) }}</strong>
                 <button type="button" class="remove-button" [attr.aria-label]="'Remove ' + invoice.invoiceNumber"
