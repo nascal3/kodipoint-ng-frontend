@@ -133,22 +133,24 @@ export class BatchSendInvoiceModalComponent {
       finalize(() => this.isSending.set(false)),
     ).subscribe({
       next: (response) => {
-        const sentIds = response.results.map((result) => result.invoiceId);
-        const failedCount = response.failed;
+        const sentIds = new Set(response.results.map((result) => result.invoiceId));
 
-        if (sentIds.length) {
+        if (sentIds.size) {
           this.invoicesSent.emit();
           this.selectedInvoices.update((invoices) =>
-            invoices.filter((invoice) => !sentIds.includes(invoice.id)),
+            invoices.filter((invoice) => !sentIds.has(invoice.id)),
           );
         }
 
-        if (failedCount) {
+        if (response.failed) {
+          response.errors.forEach((error) =>
+            console.warn(`Invoice ${error.invoiceId} failed to send: ${error.error}`),
+          );
           this.snackbarService.error(
-            `${sentIds.length} invoice${sentIds.length === 1 ? '' : 's'} queued; ${failedCount} could not be sent.`,
+            `${response.successful} invoice${response.successful === 1 ? '' : 's'} queued; ${response.failed} could not be sent.`,
           );
         } else {
-          this.snackbarService.success(`${sentIds.length} invoice${sentIds.length === 1 ? '' : 's'} queued for delivery.`);
+          this.snackbarService.success(`${response.successful} invoice${response.successful === 1 ? '' : 's'} queued for delivery.`);
           this.closed.emit();
         }
       },

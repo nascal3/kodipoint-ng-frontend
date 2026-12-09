@@ -181,6 +181,20 @@ export class BulkSendTenantModalComponent implements OnInit {
       .pipe(takeUntilDestroyed(this.destroyRef), finalize(() => this.isSending.set(false)))
       .subscribe({
         next: (response) => {
+          response.results.forEach((result) => {
+            if (sendEmail && !result.emailQueued) {
+              console.warn(`Tenant message to ${result.emailTo ?? result.recipient.email ?? result.index}: EMAIL was not queued`);
+            }
+            if (sendSms && !result.smsQueued) {
+              console.warn(`Tenant message to ${result.smsTo ?? result.recipient.phone ?? result.index}: SMS was not queued`);
+            }
+          });
+          response.errors.forEach((error) =>
+            console.warn(
+              `Tenant message to ${error.recipient.email ?? error.recipient.phone ?? `recipient ${error.index}`} failed: ${error.error}`,
+            ),
+          );
+
           if (response.failed > 0) {
             this.snackbarService.warning(
               `${response.successful} of ${response.total} messages sent; ${response.failed} failed.`,

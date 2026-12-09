@@ -207,9 +207,8 @@ export interface BulkSendReceiptsResponse {
   successful: number;
   failed: number;
   results: Array<{
-    message: string;
     receiptId: string;
-    channels: ReceiptDeliveryChannel[];
+    channels: Partial<Record<ReceiptDeliveryChannel, string>>;
   }>;
   errors: Array<{
     index: number;

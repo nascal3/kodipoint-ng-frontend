@@ -138,22 +138,36 @@ export class BatchSendReceiptModalComponent {
       finalize(() => this.isSending.set(false)),
     ).subscribe({
       next: (response) => {
-        const sentIds = response.results.map((result) => result.receiptId);
-        const failedCount = response.failed;
+        response.results.forEach((result) => {
+          Object.entries(result.channels).forEach(([channel, status]) => {
+            if (status !== 'QUEUED') {
+              console.warn(`Receipt ${result.receiptId}: ${channel} delivery failed: ${status}`);
+            }
+          });
+        });
 
-        if (sentIds.length) {
+        const sentIds = new Set(
+          response.results
+            .filter((result) => Object.values(result.channels).includes('QUEUED'))
+            .map((result) => result.receiptId),
+        );
+
+        if (sentIds.size) {
           this.receiptsSent.emit();
           this.selectedReceipts.update((receipts) =>
-            receipts.filter((receipt) => !sentIds.includes(receipt.id)),
+            receipts.filter((receipt) => !sentIds.has(receipt.id)),
           );
         }
 
-        if (failedCount) {
+        if (response.failed) {
+          response.errors.forEach((error) =>
+            console.warn(`Receipt ${error.receiptId} failed to send: ${error.error}`),
+          );
           this.snackbarService.error(
-            `${sentIds.length} receipt${sentIds.length === 1 ? '' : 's'} queued; ${failedCount} could not be sent.`,
+            `${response.successful} receipt${response.successful === 1 ? '' : 's'} queued; ${response.failed} could not be sent.`,
           );
         } else {
-          this.snackbarService.success(`${sentIds.length} receipt${sentIds.length === 1 ? '' : 's'} queued for delivery.`);
+          this.snackbarService.success(`${response.successful} receipt${response.successful === 1 ? '' : 's'} queued for delivery.`);
           this.closed.emit();
         }
       },
