@@ -1,3 +1,7 @@
+<!-- ===================== Modal backdrop & dialog shell =====================
+     Backdrop closes the modal on click / Escape; inner section stops
+     propagation and traps focus while open.
+========================================================================== -->
 <div class="batch-modal-backdrop" (click)="close()" (keydown.escape)="close()">
   <section
     class="batch-modal"
@@ -22,7 +26,12 @@
       </button>
     </header>
 
+    <!-- ===================== Modal body ===================== -->
     <div class="modal-content">
+      <!-- ===================== Section 1: Delivery channel picker =====================
+           Lets the user choose EMAIL / SMS / BOTH; channel-indicator
+           bar highlights the active channel (SMS vs EMAIL/BOTH styling).
+      ========================================================================== -->
       <section class="delivery-section" aria-labelledby="delivery-heading">
         <div class="section-heading">
           <h3 id="delivery-heading">Delivery channels <span class="required-mark">*</span></h3>
@@ -49,6 +58,10 @@
         </div>
       </section>
 
+      <!-- ===================== Section 2: Filter invoices =====================
+           Search + date-range filters bound to component signals,
+           followed by an infinite-scroll list of matching invoices.
+      ========================================================================== -->
       <section class="invoice-selection" aria-labelledby="matching-heading">
         <div class="section-heading list-section-heading">
           <h3 id="matching-heading">
@@ -57,6 +70,7 @@
           </h3>
           <span>{{ matchingInvoices().length }} available</span>
         </div>
+        <!-- ===================== Filter controls: search input ===================== -->
         <div class="filter-controls">
           <label class="search-field">
             <span>Search invoice</span>
@@ -66,6 +80,7 @@
                      (input)="onSearchInput($event)"/>
             </span>
           </label>
+          <!-- ===================== Filter controls: date range picker ===================== -->
           <div class="date-filter-control">
             <label class="date-filter-label">Date Range</label>
             <mat-form-field class="date-filter-field" appearance="outline" subscriptSizing="dynamic">
@@ -96,6 +111,10 @@
           <p class="date-range-error" role="alert">End date must be on or after the start date.</p>
         }
 
+        <!-- ===================== Scrollable invoice list =====================
+             Infinite-scroll list; each row shows invoice number, status/
+             type badges, date, tenant/unit, amount, and a Select button.
+        ========================================================================== -->
         <div class="invoice-list" aria-label="Matching invoices"
              infiniteScroll
              [scrollWindow]="false"
@@ -146,6 +165,10 @@
         </div>
       </section>
 
+      <!-- ===================== Section 3: Invoices queued for delivery =====================
+           Lists the currently selected invoices, allows removing each
+           or clearing all, and warns about missing contact details.
+      ========================================================================== -->
       <section class="queued-section" aria-labelledby="queued-heading">
         <div class="section-heading list-section-heading">
           <h3 id="queued-heading">
@@ -192,6 +215,10 @@
       </section>
     </div>
 
+    <!-- ===================== Modal footer: actions =====================
+         Cancel closes the dialog; "Queue bulk delivery" submits the
+         selected invoices and shows a spinner while sending.
+    ========================================================================== -->
     <footer class="modal-footer">
       <button type="button" class="cancel-button" (click)="close()" [disabled]="isSending()">Cancel</button>
       <button type="button" class="submit-button" (click)="sendSelectedInvoices()"
