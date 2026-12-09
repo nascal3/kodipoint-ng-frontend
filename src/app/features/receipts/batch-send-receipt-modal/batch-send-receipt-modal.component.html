@@ -1,0 +1,206 @@
+<div class="batch-modal-backdrop" (click)="close()" (keydown.escape)="close()">
+  <section
+    class="batch-modal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="batch-modal-title"
+    cdkTrapFocus
+    [cdkTrapFocusAutoCapture]="true"
+    (click)="$event.stopPropagation()"
+  >
+    <header class="modal-header">
+      <div class="heading-icon">
+        <mat-icon>send</mat-icon>
+      </div>
+      <div class="heading-copy">
+        <h2 id="batch-modal-title" tabindex="-1">Batch Send Receipts</h2>
+        <p>Queue receipt PDF delivery by email, SMS, or both</p>
+      </div>
+      <button mat-icon-button type="button" class="close-button" aria-label="Close dialog" (click)="close()"
+              [disabled]="isSending()">
+        <mat-icon>close</mat-icon>
+      </button>
+    </header>
+
+    <div class="modal-content"
+         infiniteScroll
+         [scrollWindow]="false"
+         [infiniteScrollDistance]="2"
+         [infiniteScrollDisabled]="isLoadingReceipts() || !hasMoreReceipts()"
+         (scrolled)="onScrolled()">
+      <section class="delivery-section" aria-labelledby="delivery-heading">
+        <div class="section-heading">
+          <h3 id="delivery-heading">Delivery channels <span class="required-mark">*</span></h3>
+          <span>Select notification method</span>
+        </div>
+        <div class="channel-options" role="group" aria-label="Delivery channel">
+          <span class="channel-indicator" [class.is-sms]="deliveryMethod() === 'SMS'"
+                [class.is-both]="deliveryMethod() === 'BOTH'" aria-hidden="true"></span>
+          <button type="button" class="channel-option" [class.active]="deliveryMethod() === 'EMAIL'"
+                  [attr.aria-pressed]="deliveryMethod() === 'EMAIL'" (click)="setDeliveryMethod('EMAIL')">
+            <mat-icon>mail_outline</mat-icon>
+            <span>Email only</span>
+          </button>
+          <button type="button" class="channel-option" [class.active]="deliveryMethod() === 'SMS'"
+                  [attr.aria-pressed]="deliveryMethod() === 'SMS'" (click)="setDeliveryMethod('SMS')">
+            <mat-icon>sms</mat-icon>
+            <span>SMS only</span>
+          </button>
+          <button type="button" class="channel-option" [class.active]="deliveryMethod() === 'BOTH'"
+                  [attr.aria-pressed]="deliveryMethod() === 'BOTH'" (click)="setDeliveryMethod('BOTH')">
+            <mat-icon>mark_email_read</mat-icon>
+            <span>Email &amp; SMS</span>
+          </button>
+        </div>
+      </section>
+
+      <section class="invoice-selection" aria-labelledby="matching-heading">
+        <div class="section-heading list-section-heading">
+          <h3 id="matching-heading">
+            <mat-icon>filter_list</mat-icon>
+            Filter receipts
+          </h3>
+          <span>{{ matchingReceipts().length }} available</span>
+        </div>
+        <div class="filter-controls">
+          <label class="search-field">
+            <span>Search receipt</span>
+            <span class="search-input-wrap">
+              <mat-icon>search</mat-icon>
+              <input type="search" placeholder="Receipt number or tenant..." [value]="searchQuery()"
+                     (input)="onSearchInput($event)"/>
+            </span>
+          </label>
+          <div class="date-filter-control">
+            <label class="date-filter-label">Date Range</label>
+            <mat-form-field class="date-filter-field" appearance="outline" subscriptSizing="dynamic">
+              <mat-date-range-input [rangePicker]="datePicker" [max]="maxDate">
+                <input
+                  matStartDate
+                  [value]="dateRangeStart()"
+                  (dateChange)="updateDateRangeStart($event.value)"
+                  placeholder="Start date"
+                  aria-label="Start date"
+                  readonly>
+                <input
+                  matEndDate
+                  [value]="dateRangeEnd()"
+                  (dateChange)="updateDateRangeEnd($event.value)"
+                  placeholder="End date"
+                  aria-label="End date"
+                  readonly>
+              </mat-date-range-input>
+              <mat-datepicker-toggle matIconPrefix [for]="datePicker">
+                <mat-icon matDatepickerToggleIcon class="calendar-icon">calendar_today</mat-icon>
+              </mat-datepicker-toggle>
+              <mat-date-range-picker #datePicker />
+            </mat-form-field>
+          </div>
+        </div>
+        @if (hasInvalidDateRange()) {
+          <p class="date-range-error" role="alert">End date must be on or after the start date.</p>
+        }
+
+        <div class="invoice-list" aria-label="Matching receipts">
+          @if (isLoadingReceipts() && !receipts().length) {
+            <div class="empty-state">
+              <mat-spinner diameter="20"></mat-spinner>
+              <span>Loading receipts…</span>
+            </div>
+          } @else {
+          @for (receipt of matchingReceipts(); track receipt.id) {
+            <article class="invoice-row" [class.selected-row]="isSelected(receipt.id)">
+              <div class="invoice-summary">
+                <div class="invoice-primary-line">
+                  <strong>{{ receipt.receiptNumber }}</strong>
+                  <span class="status-badge" [class]="'status-badge ' + getAllocationBadgeClass(receipt)">{{ getAllocationLabel(receipt) }}</span>
+                  <span class="type-badge">{{ receipt.channel }}</span>
+                  @if (receipt.timestamp) {
+                    <span class="invoice-date">{{ receipt.timestamp | date: 'MMM d, yyyy' }}</span>
+                  }
+                </div>
+                <span class="tenant-property">{{ receipt.tenant }} <span
+                  aria-hidden="true">•</span> {{ receipt.unit.toUpperCase() }}</span>
+              </div>
+              <strong class="invoice-amount">KES {{ formatAmount(receipt.amount) }}</strong>
+              <button type="button" class="select-button" [class.selected]="isSelected(receipt.id)"
+                      (click)="toggleReceipt(receipt)">
+                <mat-icon>{{ isSelected(receipt.id) ? 'check' : 'add' }}</mat-icon>
+                {{ isSelected(receipt.id) ? 'Selected' : 'Select' }}
+              </button>
+            </article>
+          } @empty {
+              <div class="empty-state">
+                <mat-icon>search_off</mat-icon>
+                <span>{{ receipts().length ? 'No receipts match the selected filters.' : 'No receipts are available to send.' }}</span>
+              </div>
+            }
+          @if (isLoadingReceipts()) {
+            <div class="empty-state">
+              <mat-spinner diameter="20"></mat-spinner>
+              <span>Loading more receipts…</span>
+            </div>
+          }
+          }
+        </div>
+      </section>
+
+      <section class="queued-section" aria-labelledby="queued-heading">
+        <div class="section-heading list-section-heading">
+          <h3 id="queued-heading">
+            <mat-icon>playlist_add_check</mat-icon>
+            Receipts to be sent <span class="count-badge">{{ selectedReceipts().length }} queued</span></h3>
+          @if (selectedReceipts().length) {
+            <button type="button" class="clear-button" (click)="clearSelection()">Clear all</button>
+          }
+        </div>
+        @if (selectedReceipts().length) {
+          <div class="queued-list">
+            @for (receipt of selectedReceipts(); track receipt.id) {
+              <article class="invoice-row queued-row">
+                <div class="invoice-summary">
+                  <div class="invoice-primary-line">
+                    <strong>{{ receipt.receiptNumber }}</strong>
+                    <span class="status-badge" [class]="'status-badge ' + getAllocationBadgeClass(receipt)">{{ getAllocationLabel(receipt) }}</span>
+                    <span class="type-badge">{{ receipt.channel }}</span>
+                    @if (receipt.timestamp) {
+                      <span class="invoice-date">{{ receipt.timestamp | date: 'MMM d, yyyy' }}</span>
+                    }
+                  </div>
+                  <span class="tenant-property">{{ receipt.tenant }} <span
+                    aria-hidden="true">•</span> {{ receipt.unit.toUpperCase() }}</span>
+                </div>
+                <strong class="invoice-amount">KES {{ formatAmount(receipt.amount) }}</strong>
+                <button type="button" class="remove-button" [attr.aria-label]="'Remove ' + receipt.receiptNumber"
+                        (click)="toggleReceipt(receipt)">
+                  <mat-icon>close</mat-icon>
+                </button>
+              </article>
+            }
+          </div>
+        } @else {
+          <p class="selection-hint">Select one or more matching receipts to queue them for delivery.</p>
+        }
+        @if (hasInvalidRecipients()) {
+          <div class="recipient-warning" role="alert">
+            <mat-icon>info</mat-icon>
+            <span>One or more selected receipts are missing the contact details required for this delivery method.</span>
+          </div>
+        }
+      </section>
+    </div>
+
+    <footer class="modal-footer">
+      <button type="button" class="cancel-button" (click)="close()" [disabled]="isSending()">Cancel</button>
+      <button type="button" class="submit-button" (click)="sendSelectedReceipts()"
+              [disabled]="!selectedReceipts().length || isSending() || hasInvalidRecipients()">
+        @if (isSending()) {
+          <mat-spinner diameter="18"></mat-spinner>
+        } @else {
+          <mat-icon>send</mat-icon>
+        }
+        {{ isSending() ? '' : 'Queue bulk delivery' }}
+      </button>
+    </footer>
+  </section>
+</div>
