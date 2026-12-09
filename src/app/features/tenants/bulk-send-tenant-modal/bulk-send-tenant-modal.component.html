@@ -22,17 +22,19 @@
     <div class="modal-content">
       <section class="delivery-section" aria-labelledby="delivery-heading">
         <div class="section-heading">
-          <h3 id="delivery-heading">Delivery Channel <span class="required-mark">*</span></h3>
+          <h3 id="delivery-heading">Delivery Channels <span class="required-mark">*</span></h3>
           <span>Choose how tenants receive the message</span>
         </div>
         <div class="channel-options" role="group" aria-label="Delivery channel">
-          <button type="button" [class.active]="deliveryChannel() === 'EMAIL'" [attr.aria-pressed]="deliveryChannel() === 'EMAIL'" (click)="setDeliveryChannel('EMAIL')">
+          <span class="channel-indicator" [class.is-sms]="deliveryChannel() === 'SMS'"
+                [class.is-both]="deliveryChannel() === 'BOTH'" aria-hidden="true"></span>
+          <button type="button" class="channel-option" [class.active]="deliveryChannel() === 'EMAIL'" [attr.aria-pressed]="deliveryChannel() === 'EMAIL'" (click)="setDeliveryChannel('EMAIL')">
             <mat-icon>mail_outline</mat-icon><span>Email Only</span>
           </button>
-          <button type="button" [class.active]="deliveryChannel() === 'SMS'" [attr.aria-pressed]="deliveryChannel() === 'SMS'" (click)="setDeliveryChannel('SMS')">
+          <button type="button" class="channel-option" [class.active]="deliveryChannel() === 'SMS'" [attr.aria-pressed]="deliveryChannel() === 'SMS'" (click)="setDeliveryChannel('SMS')">
             <mat-icon>sms</mat-icon><span>SMS Only</span>
           </button>
-          <button type="button" [class.active]="deliveryChannel() === 'BOTH'" [attr.aria-pressed]="deliveryChannel() === 'BOTH'" (click)="setDeliveryChannel('BOTH')">
+          <button type="button" class="channel-option" [class.active]="deliveryChannel() === 'BOTH'" [attr.aria-pressed]="deliveryChannel() === 'BOTH'" (click)="setDeliveryChannel('BOTH')">
             <mat-icon>mark_email_read</mat-icon><span>Email &amp; SMS</span>
           </button>
         </div>

@@ -72,6 +72,7 @@
 .count-badge { color: #aebccd; font-size: 11px; letter-spacing: 0; text-transform: none; }
 
 .channel-options {
+  position: relative;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 6px;
@@ -81,25 +82,66 @@
   border-radius: 12px;
 }
 
-.channel-options button {
+.channel-indicator {
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  left: 4px;
+  width: calc((100% - 20px) / 3);
+  background: #4f46e5;
+  border-radius: 9px;
+  box-shadow: 0 4px 12px rgba(79, 70, 229, 0.28);
+  transform: translateX(0);
+  transition: transform 0.25s ease;
+}
+
+.channel-indicator.is-sms {
+  transform: translateX(calc(100% + 6px));
+}
+
+.channel-indicator.is-both {
+  transform: translateX(calc(200% + 12px));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .channel-indicator {
+    transition: none;
+  }
+}
+
+.channel-option {
+  position: relative;
+  z-index: 1;
   display: flex;
   min-height: 40px;
   align-items: center;
   justify-content: center;
   gap: 7px;
+  padding: 8px;
   color: #aebccd;
   background: transparent;
   border: 0;
   border-radius: 9px;
   cursor: pointer;
+  font: inherit;
   font-size: 12px;
   font-weight: 600;
+  transition: background 140ms ease, color 140ms ease;
 }
 
-.channel-options button.active {
+.channel-option mat-icon {
+  width: 16px;
+  height: 16px;
+  font-size: 16px;
+}
+
+.channel-option:hover:not(.active) {
+  color: #f1f5f9;
+  background: #162a3d;
+}
+
+.channel-option.active {
   color: #fff;
-  background: #4f46e5;
-  box-shadow: 0 4px 12px rgba(79, 70, 229, 0.28);
 }
 
 .select-all-button {
@@ -215,8 +257,13 @@
   .modal-header, .modal-content, .modal-footer { padding-left: 16px; padding-right: 16px; }
   .tenant-row { grid-template-columns: 18px 34px minmax(0, 1fr); }
   .tenant-email { display: none; }
-  .channel-options { grid-template-columns: 1fr; }
-  .channel-options button { min-height: 36px; }
+  .channel-option {
+    flex-direction: column;
+    gap: 4px;
+    min-height: 36px;
+    padding: 7px 3px;
+    font-size: 10px;
+  }
   .modal-footer { display: grid; grid-template-columns: 1fr 1fr; }
   .cancel-button, .submit-button { width: 100%; min-width: 0; }
 }
@@ -263,18 +310,22 @@
   border-color: #d7d9ed;
 }
 
-:host-context(html:not(.dark-theme)) .channel-options button {
+:host-context(html:not(.dark-theme)) .channel-option {
   color: #484b62;
 }
 
-:host-context(html:not(.dark-theme)) .channel-options button:hover:not(.active) {
+:host-context(html:not(.dark-theme)) .channel-indicator {
+  background: #392bc9;
+  box-shadow: 0 4px 12px rgba(57, 43, 201, 0.28);
+}
+
+:host-context(html:not(.dark-theme)) .channel-option:hover:not(.active) {
   color: #312e81;
   background: #e7e8fb;
 }
 
-:host-context(html:not(.dark-theme)) .channel-options button.active {
+:host-context(html:not(.dark-theme)) .channel-option.active {
   color: #fff;
-  background: #392bc9;
 }
 
 :host-context(html:not(.dark-theme)) .select-all-button {
