@@ -156,6 +156,36 @@ export interface TenantSearchResponse {
   pagination: TenantsResponse['pagination'];
 }
 
+export interface TenantDocument {
+  id: string;
+  documentType: 'INVOICE' | 'RECEIPT' | string;
+  documentNumber: string;
+  issuedAt: string;
+  amount: string;
+  currency: string;
+  description: string;
+  unit?: string;
+  status: string;
+  dueDate?: string;
+  relatedInvoiceNumber?: string;
+  paymentMethod?: string;
+  referenceNumber?: string;
+  viewUrl: string;
+  downloadUrl: string;
+}
+
+export interface TenantDocumentsResponse {
+  tenant: Pick<Tenant, 'id' | 'firstName' | 'lastName' | 'email' | 'phone'>;
+  summary: {
+    totalInvoiced: string;
+    totalReceived: string;
+    toBePaidNotOverdue: string;
+    overdueBalance: string;
+  };
+  data: TenantDocument[];
+  pagination: TenantsResponse['pagination'];
+}
+
 export interface TenanciesResponse {
   data: Tenancy[];
   pagination: {
