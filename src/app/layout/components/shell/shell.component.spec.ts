@@ -28,11 +28,16 @@ describe('ShellComponent', () => {
     expect(compiled.querySelector('router-outlet')).toBeTruthy();
   });
 
-  it('should toggle sidebarCollapsed state when toggleSidebar is called', () => {
+  it('should update sidebarCollapsed when the sidebar toggle is clicked', () => {
     expect(component.sidebarCollapsed()).toBe(false);
-    component.toggleSidebar();
+
+    const toggleBtn = fixture.nativeElement.querySelector('.toggle-btn') as HTMLButtonElement;
+    toggleBtn.click();
+    fixture.detectChanges();
     expect(component.sidebarCollapsed()).toBe(true);
-    component.toggleSidebar();
+
+    toggleBtn.click();
+    fixture.detectChanges();
     expect(component.sidebarCollapsed()).toBe(false);
   });
 });

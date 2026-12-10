@@ -28,6 +28,7 @@ export class CancelAdjustInvoiceModalComponent implements OnInit {
   readonly notesControl = new FormControl('', { nonNullable: true });
   readonly issueDateMin = signal<Date | null>(null);
   readonly isSubmitting = signal(false);
+  readonly isCancelConfirmOpen = signal(false);
   readonly errorMessage = signal('');
 
   ngOnInit(): void {
@@ -67,8 +68,21 @@ export class CancelAdjustInvoiceModalComponent implements OnInit {
     });
   }
 
+  openCancelConfirm(): void {
+    if (!this.isSubmitting()) this.isCancelConfirmOpen.set(true);
+  }
+
+  dismissCancelConfirm(): void {
+    if (!this.isSubmitting()) this.isCancelConfirmOpen.set(false);
+  }
+
+  confirmCancelInvoice(): void {
+    this.isCancelConfirmOpen.set(false);
+    this.cancelInvoice();
+  }
+
   cancelInvoice(): void {
-    if (this.isSubmitting()) return;
+    if (this.isSubmitting() || this.isCancelConfirmOpen()) return;
 
     this.errorMessage.set('');
     this.isSubmitting.set(true);

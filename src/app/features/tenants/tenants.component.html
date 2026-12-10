@@ -116,7 +116,7 @@
             matInput
             type="text"
             class="search-input"
-            placeholder="tenant name, phone"
+            placeholder="Tenant name or Phone"
             aria-label="Search tenants"
             [ngModel]="searchQuery()"
             (ngModelChange)="onSearchChange($event)"
@@ -132,10 +132,23 @@
           <mat-icon>download</mat-icon>
         </button>
 
-        <button mat-raised-button class="register-btn" color="primary" (click)="openTenantRegistration()">
-          <mat-icon class="btn-icon">person_add</mat-icon>
-          Register New Tenant
-        </button>
+        <div class="tenant-actions">
+          <button mat-raised-button class="register-btn" color="primary" (click)="openTenantRegistration()">
+            <mat-icon class="btn-icon">person_add</mat-icon>
+            Register New Tenant
+          </button>
+          <button
+            mat-stroked-button
+            type="button"
+            class="bulk-send-btn"
+            matTooltip="Send SMS or emails to multiple tenants"
+            aria-label="Send SMS or emails to multiple tenants"
+            (click)="isBulkSendOpen.set(true)"
+          >
+            <mat-icon class="btn-icon">send</mat-icon>
+            Bulk Send
+          </button>
+        </div>
       </div>
 
       <div class="table-scroll">
@@ -283,7 +296,15 @@
                           </div>
 
                           <div class="agreement-footer">
-                            <span>Deposit: {{ tenancy.property?.currency || '' }} Not provided</span>
+                            <span>
+                              Deposit:
+                              @if (tenancy.unit?.depositAmount) {
+                                {{ tenancy.property?.currency || '' }}
+                                {{ +tenancy.unit.depositAmount | number: '1.0-0' }}
+                              } @else {
+                                Info not provided
+                              }
+                            </span>
                             @if (mapTenancyStatus(tenancy.status) !== 'ended') {
                               <button
                                 type="button"
@@ -371,6 +392,14 @@
       [sending]="sendingTenantMessage()"
       (closed)="closeTenantMessage()"
       (sendRequested)="onTenantMessageRequested($event)"
+    />
+  }
+
+  @if (isBulkSendOpen()) {
+    <app-bulk-send-tenant-modal
+      [status]="selectedStatus()"
+      (closed)="isBulkSendOpen.set(false)"
+      (sent)="isBulkSendOpen.set(false)"
     />
   }
 

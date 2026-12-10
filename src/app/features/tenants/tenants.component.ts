@@ -13,6 +13,7 @@ import {
   SendTenantMessageModalComponent,
   TenantMessageDraft,
 } from './send-tenant-message-modal/send-tenant-message-modal.component';
+import { BulkSendTenantModalComponent } from './bulk-send-tenant-modal/bulk-send-tenant-modal.component';
 
 @Component({
   selector: 'app-tenants',
@@ -23,6 +24,7 @@ import {
     RegisterTenantModalComponent,
     EditTenantModalComponent,
     SendTenantMessageModalComponent,
+    BulkSendTenantModalComponent,
     ...MATERIAL_MODULES,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -69,6 +71,7 @@ export class TenantsComponent implements OnInit {
   readonly editingTenant = signal<Tenant | null>(null);
   readonly messagingTenant = signal<TenantItem | null>(null);
   readonly sendingTenantMessage = signal(false);
+  readonly isBulkSendOpen = signal(false);
   readonly expandedTenantId = signal<string | null>(null);
   readonly unassigningTenancy = signal<{ tenancy: Tenancy; tenantName: string } | null>(null);
   readonly isUnassigning = signal(false);

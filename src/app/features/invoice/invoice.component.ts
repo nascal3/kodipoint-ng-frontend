@@ -1,15 +1,19 @@
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, effect, inject, signal } from '@angular/core';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { PageEvent } from '@angular/material/paginator';
 import { debounceTime, distinctUntilChanged, Subject } from 'rxjs';
 import { MATERIAL_MODULES } from '@app/shared/material.imports';
 import { InvoiceService } from './services/invoice.service';
+import { ReceiptService } from '../receipts/services/receipt.service';
+import type { ReceiptApiItem } from '../receipts/models/receipt.model';
 import { SnackbarService } from '@app/shared/components/snackbar/snackbar.service';
 import type { Invoice, InvoiceDetails, InvoiceQueryParams, InvoiceSummaryResponse } from './models/invoice.model';
 import { CreateInvoiceModalComponent } from './create-invoice-modal/create-invoice-modal.component';
 import { CancelAdjustInvoiceModalComponent } from './cancel-adjust-invoice-modal/cancel-adjust-invoice-modal.component';
 import { RecordPaymentModalComponent } from './record-payment-modal/record-payment-modal.component';
+import { BatchSendInvoiceModalComponent } from './batch-send-invoice-modal/batch-send-invoice-modal.component';
 
 @Component({
   selector: 'app-invoice',
@@ -20,6 +24,8 @@ import { RecordPaymentModalComponent } from './record-payment-modal/record-payme
     CreateInvoiceModalComponent,
     CancelAdjustInvoiceModalComponent,
     RecordPaymentModalComponent,
+    BatchSendInvoiceModalComponent,
+    RouterLink,
     ...MATERIAL_MODULES,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -28,7 +34,9 @@ import { RecordPaymentModalComponent } from './record-payment-modal/record-payme
 })
 export class InvoiceComponent {
   private readonly invoiceService = inject(InvoiceService);
+  private readonly receiptService = inject(ReceiptService);
   private readonly snackbarService = inject(SnackbarService);
+  private readonly route = inject(ActivatedRoute);
   private readonly searchInput$ = new Subject<string>();
 
   readonly invoices = this.invoiceService.getInvoices;
@@ -41,6 +49,11 @@ export class InvoiceComponent {
   readonly pageSize = signal(10);
 
   constructor() {
+    const invoiceSearch = this.route.snapshot.queryParamMap.get('search');
+    if (invoiceSearch) {
+      this.searchQuery.set(invoiceSearch);
+    }
+
     this.loadInvoiceSummary();
     this.loadInvoices();
 
@@ -49,6 +62,23 @@ export class InvoiceComponent {
       .subscribe(() => {
         this.page.set(1);
         this.loadInvoices();
+      });
+
+    effect(() => {
+      const invoice = this.selectedInvoice();
+      this.invoiceReceipts.set([]);
+      if (invoice && invoice.amountPaid > 0) {
+        this.loadInvoiceReceipts(invoice.id);
+      }
+    });
+  }
+
+  private loadInvoiceReceipts(invoiceId: string): void {
+    this.receiptService
+      .getReceiptList({ invoiceId, page: 1, limit: 100 })
+      .subscribe({
+        next: (response) => this.invoiceReceipts.set(response.data),
+        error: (error) => console.error('Failed to load invoice receipts', error),
       });
   }
 
@@ -75,9 +105,11 @@ export class InvoiceComponent {
 
     return {
       status: filter === 'all' ? undefined : filter,
-      invoiceNumber: this.searchQuery().trim() || undefined,
+      search: this.searchQuery().trim() || undefined,
       page: this.page(),
       limit: this.pageSize(),
+      sortBy: 'createdAt',
+      sortOrder: 'DESC',
     };
   }
 
@@ -109,8 +141,10 @@ export class InvoiceComponent {
   readonly selectedFilter = signal('all');
   readonly searchQuery = signal('');
   readonly isCreateInvoiceModalOpen = signal(false);
+  readonly invoiceReceipts = signal<ReceiptApiItem[]>([]);
   readonly isCancelAdjustInvoiceModalOpen = signal(false);
   readonly isRecordPaymentModalOpen = signal(false);
+  readonly isBatchSendModalOpen = signal(false);
 
   readonly filterOptions = [
     { label: 'All', value: 'all' },
@@ -212,7 +246,15 @@ export class InvoiceComponent {
   }
 
   batchSend(): void {
-    this.invoiceService.batchSend();
+    this.isBatchSendModalOpen.set(true);
+  }
+
+  closeBatchSendModal(): void {
+    this.isBatchSendModalOpen.set(false);
+  }
+
+  onBatchInvoicesSent(): void {
+    this.loadInvoices();
   }
 
   recordPayment(invoiceId: string): void {

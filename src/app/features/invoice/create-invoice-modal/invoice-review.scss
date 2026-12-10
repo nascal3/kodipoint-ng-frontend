@@ -237,7 +237,10 @@
   }
 
   tbody tr { border-top: 1px solid var(--review-border); }
-  tbody th, td:last-child { font-weight: 650; }
+  tbody th, td:last-child {
+    font-weight: 650;
+    text-transform: capitalize;
+  }
   tbody td { white-space: nowrap; }
 
   .review-empty {

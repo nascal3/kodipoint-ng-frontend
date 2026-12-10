@@ -194,8 +194,27 @@ export interface ReceiptQueryParams {
   fromDate?: string;
   toDate?: string;
   search?: string;
+  invoiceId?: string;
   page?: number;
   limit?: number;
+}
+
+export type ReceiptDeliveryChannel = 'EMAIL' | 'SMS';
+
+export interface BulkSendReceiptsResponse {
+  message: string;
+  total: number;
+  successful: number;
+  failed: number;
+  results: Array<{
+    receiptId: string;
+    channels: Partial<Record<ReceiptDeliveryChannel, string>>;
+  }>;
+  errors: Array<{
+    index: number;
+    receiptId: string;
+    error: string;
+  }>;
 }
 
 export interface ReceiptAllocation {

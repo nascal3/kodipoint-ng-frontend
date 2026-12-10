@@ -1,11 +1,12 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject, signal } from '@angular/core';
-import { Observable, shareReplay, tap } from 'rxjs';
+import { Observable, map, shareReplay, tap } from 'rxjs';
 import { environment } from '../../../../environments/environment';
 import type {
   CreateInvoiceRequest,
   CreateInvoiceResponse,
   CreatePaymentRequest,
+  CreatePaymentResponse,
   Invoice,
   InvoiceApiItem,
   InvoiceDeliveryChannel,
@@ -16,6 +17,7 @@ import type {
   InvoiceQueryParams,
   InvoiceStatus,
   InvoiceSummaryResponse,
+  BulkSendInvoicesResponse,
   UpdateInvoiceRequest,
 } from '../models/invoice.model';
 
@@ -50,19 +52,30 @@ export class InvoiceService {
     let httpParams = new HttpParams();
 
     if (params.status) httpParams = httpParams.set('status', params.status);
-    if (params.invoiceNumber) httpParams = httpParams.set('invoiceNumber', params.invoiceNumber);
+    if (params.search) httpParams = httpParams.set('search', params.search);
     if (params.propertyId) httpParams = httpParams.set('propertyId', params.propertyId);
     if (params.tenantId) httpParams = httpParams.set('tenantId', params.tenantId);
     if (params.fromDate) httpParams = httpParams.set('fromDate', params.fromDate);
     if (params.toDate) httpParams = httpParams.set('toDate', params.toDate);
     if (params.page != null) httpParams = httpParams.set('page', params.page);
     if (params.limit != null) httpParams = httpParams.set('limit', params.limit);
+    if (params.sortBy) httpParams = httpParams.set('sortBy', params.sortBy);
+    if (params.sortOrder) httpParams = httpParams.set('sortOrder', params.sortOrder);
 
     return this.http.get<InvoiceListResponse>(
       `${environment.apiUrl}/invoices`,
       { params: httpParams },
     ).pipe(
       shareReplay(1),
+    );
+  }
+
+  fetchInvoices(params: InvoiceQueryParams): Observable<{ invoices: Invoice[]; pagination: InvoicePagination }> {
+    return this.getInvoiceList(params).pipe(
+      map((response) => ({
+        invoices: response.data.map((item, index) => this.mapApiInvoice(item, index)),
+        pagination: response.pagination,
+      })),
     );
   }
 
@@ -96,7 +109,7 @@ export class InvoiceService {
 
     return {
       id: item.id,
-      invoiceNumber: `#${item.invoiceNumber}`,
+      invoiceNumber: item.invoiceNumber,
       invoiceItems: item.invoiceItems?.map((lineItem) => ({
         id: lineItem.id,
         description: lineItem.description,
@@ -124,17 +137,19 @@ export class InvoiceService {
         additionalCharges: totalAmount - subtotal,
       },
       amount: totalAmount,
+      amountPaid: Number(item.amountPaid) || 0,
       balanceBroughtForward: item.balanceBroughtForward,
       prepaymentBroughtForward: item.prepaymentBroughtForward,
       status: this.mapStatus(item.status),
       delivery: {
         email: item.tenant?.email,
         emailStatus: item.emailSend ? 'delivered' : 'pending',
-        sms: item.smsSent ? item.tenant?.phone : undefined,
+        sms: item.tenant?.phone,
         smsStatus: item.smsSent ? 'ok' : 'pending',
       },
       billingCycle: this.formatBillingCycle(item.issueDate),
       issueDate: this.formatDate(item.issueDate),
+      type: item.type,
     };
   }
 
@@ -246,12 +261,19 @@ export class InvoiceService {
     return this.http.post<CreateInvoiceResponse>(`${environment.apiUrl}/invoices`, request);
   }
 
-  createPayment(request: CreatePaymentRequest): Observable<unknown> {
-    return this.http.post(`${environment.apiUrl}/payments`, request);
+  createPayment(request: CreatePaymentRequest): Observable<CreatePaymentResponse> {
+    return this.http.post<CreatePaymentResponse>(`${environment.apiUrl}/payments`, request);
   }
 
   sendInvoice(invoiceId: string, channels: InvoiceDeliveryChannel[]): Observable<unknown> {
     return this.http.post(`${environment.apiUrl}/invoices/${invoiceId}/send`, { channels });
+  }
+
+  bulkSendInvoices(documentIds: string[], channels: InvoiceDeliveryChannel[]): Observable<BulkSendInvoicesResponse> {
+    return this.http.post<BulkSendInvoicesResponse>(
+      `${environment.apiUrl}/documents/invoices/bulk-send`,
+      { documentIds, channels },
+    );
   }
 
   updateInvoice(invoiceId: string, request: UpdateInvoiceRequest): Observable<unknown> {
@@ -274,11 +296,6 @@ export class InvoiceService {
     this.invoices.update((invoices) =>
       invoices.map((invoice) => invoice.id === invoiceId ? { ...invoice, ...updates } : invoice),
     );
-  }
-
-  batchSend(): void {
-    // Placeholder for batch send functionality
-    console.log('Batch send clicked');
   }
 
   resendAlert(invoiceId: string): Observable<unknown> {

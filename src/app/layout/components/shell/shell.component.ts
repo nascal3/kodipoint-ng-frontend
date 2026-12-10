@@ -37,16 +37,12 @@ export class ShellComponent {
       '/dashboard': 'Dashboard',
       '/tenants': 'Tenants',
       '/invoice': 'Invoice',
-      '/receipts': 'Receipts',
+      '/receipts': 'Receipts & Payments',
       '/settings': 'Settings',
     };
 
     const title = Object.entries(routeTitleMap).find(([route]) => url.includes(route))?.[1] || '';
     this.pageTitle.set(title);
-  }
-
-  toggleSidebar(): void {
-    this.sidebarCollapsed.update((value) => !value);
   }
 
   logout(): void {

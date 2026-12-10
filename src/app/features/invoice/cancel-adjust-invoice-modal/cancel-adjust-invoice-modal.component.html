@@ -29,7 +29,7 @@
             <span class="status-badge" [ngClass]="getStatusClass(invoice().status)">
               {{ getStatusLabel(invoice().status) }}
             </span>
-            <span class="tenant-property">{{ invoice().tenant }} • {{ invoice().propertyUnit }}</span>
+            <span class="tenant-property">{{ invoice().tenant }} • {{ invoice().propertyUnit.toUpperCase() }}</span>
           </div>
           <div class="invoice-total">
             <span>Total Payable</span>
@@ -96,12 +96,12 @@
               <mat-icon>error_outline</mat-icon>
               Void / Cancel Invoice
             </h3>
-            <p>Marks {{ invoice().invoiceNumber }} as cancelled and halts automated reminders.</p>
+            <p>Marks <strong>{{ invoice().invoiceNumber }}</strong> as cancelled and halts automated reminders.</p>
           </div>
           <button
             class="cancel-invoice-button"
             type="button"
-            (click)="cancelInvoice()"
+            (click)="openCancelConfirm()"
             [disabled]="isSubmitting() || ['partially_paid', 'paid', 'cancelled'].includes(invoice().status)"
           >
             {{ isSubmitting() ? 'Please wait…' : 'Cancel Invoice' }}
@@ -129,5 +129,35 @@
         </button>
       </footer>
     </form>
+
+    @if (isCancelConfirmOpen()) {
+      <div class="cancel-confirm-backdrop" (click)="dismissCancelConfirm()" (keydown.escape)="$event.stopPropagation(); dismissCancelConfirm()">
+        <div
+          class="cancel-confirm-dialog"
+          role="alertdialog"
+          aria-modal="true"
+          aria-labelledby="cancel-invoice-confirm-title"
+          (click)="$event.stopPropagation()"
+        >
+          <div class="cancel-confirm-icon"><mat-icon>warning_amber</mat-icon></div>
+          <h3 id="cancel-invoice-confirm-title">Cancel Invoice {{ invoice().invoiceNumber }}?</h3>
+          <p>This marks the invoice as cancelled and stops automated payment reminders. This action cannot be undone.</p>
+          <div class="cancel-confirm-actions">
+            <button type="button" class="confirm-keep-button" (click)="dismissCancelConfirm()">Keep Invoice</button>
+            <button
+              type="button"
+              class="confirm-cancel-button"
+              [disabled]="isSubmitting()"
+              (click)="confirmCancelInvoice()"
+            >
+              @if (isSubmitting()) {
+                <mat-spinner diameter="16"></mat-spinner>
+              }
+              <span>{{ isSubmitting() ? '' : 'Cancel Invoice' }}</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    }
   </section>
 </div>

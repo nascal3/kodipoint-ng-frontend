@@ -56,6 +56,7 @@ export interface Invoice {
     additionalCharges: number;
   };
   amount: number;
+  amountPaid: number;
   status: InvoiceStatus;
   delivery: {
     email?: string;
@@ -65,6 +66,7 @@ export interface Invoice {
   };
   billingCycle?: string;
   issueDate?: string;
+  type?: 'RENTAL' | 'DEPOSIT';
   amenities?: number;
   balanceBroughtForward: string;
   prepaymentBroughtForward: string;
@@ -151,6 +153,14 @@ export interface CreateInvoiceRequest {
   issueDate: string;
   dueDate: string;
   notes: string;
+  type: 'RENTAL' | 'DEPOSIT';
+  items?: CreateInvoiceLineItem[];
+}
+
+export interface CreateInvoiceLineItem {
+  description: string;
+  quantity: number;
+  unitAmount: number;
 }
 
 export interface UpdateInvoiceRequest {
@@ -166,6 +176,20 @@ export interface CreatePaymentRequest {
   paymentDate: string;
   paymentMethod: PaymentMethod;
   notes: string;
+}
+
+export interface CreatePaymentReceipt {
+  id: string;
+  receiptNumber: string;
+  amount: string;
+}
+
+export interface CreatePaymentResponse {
+  payment: Record<string, unknown>;
+  allocations: unknown[];
+  receipts: CreatePaymentReceipt[];
+  invoices: unknown[];
+  unallocatedAmount: string;
 }
 
 export interface InvoicePreview {
@@ -205,6 +229,23 @@ export interface CreateInvoiceResponse {
 
 export type InvoiceDeliveryChannel = 'EMAIL' | 'SMS';
 
+export interface BulkSendInvoicesResponse {
+  message: string;
+  total: number;
+  successful: number;
+  failed: number;
+  results: Array<{
+    message: string;
+    invoiceId: string;
+    channels: InvoiceDeliveryChannel[];
+  }>;
+  errors: Array<{
+    index: number;
+    invoiceId: string;
+    error: string;
+  }>;
+}
+
 export interface InvoiceApiItem {
   id: string;
   managerId?: string;
@@ -216,6 +257,7 @@ export interface InvoiceApiItem {
   dueDate: string;
   subtotal: string;
   totalAmount: string;
+  type: 'RENTAL' | 'DEPOSIT';
   amountPaid: string;
   balanceDue: string;
   status: string;
@@ -249,11 +291,13 @@ export interface InvoiceListResponse {
 
 export interface InvoiceQueryParams {
   status?: string;
-  invoiceNumber?: string;
+  search?: string;
   propertyId?: string;
   tenantId?: string;
   fromDate?: string;
   toDate?: string;
   page?: number;
   limit?: number;
+  sortBy?: string;
+  sortOrder?: string;
 }

@@ -22,6 +22,7 @@
     "echarts": "^6.1.0",
     "libphonenumber-js": "^1.13.13",
     "ngx-echarts": "^22.0.0",
+    "ngx-infinite-scroll": "^22.0.0",
     "ngx-mat-select-search": "^9.0.0",
     "rxjs": "~7.8.0",
     "tslib": "^2.3.0",

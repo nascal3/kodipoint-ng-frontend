@@ -27,7 +27,7 @@
           <div class="invoice-identity">
             <strong>{{ invoice().invoiceNumber }}</strong>
             <span class="allocation-badge">Auto-Allocate</span>
-            <span class="tenant-property">{{ invoice().tenant }} • {{ invoice().propertyUnit }}</span>
+            <span class="tenant-property">{{ invoice().tenant }} • {{ invoice().propertyUnit.toUpperCase() }}</span>
           </div>
           <div class="invoice-total">
             <span>Invoice Total</span>
@@ -101,7 +101,7 @@
           <mat-icon>info_outline</mat-icon>
           <p>
             Payment is applied to <strong>{{ invoice().invoiceNumber }}</strong> first; any remainder is auto-allocated
-            oldest-first across the tenant's open invoices for <strong>{{ invoice().propertyUnit }}</strong>.
+            oldest-first across the tenant's open invoices for <strong>{{ invoice().propertyUnit.toUpperCase() }}</strong>.
           </p>
         </div>
 

@@ -1,11 +1,13 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject, signal } from '@angular/core';
-import { Observable, forkJoin, of, shareReplay } from 'rxjs';
+import { Observable, forkJoin, map, of, shareReplay } from 'rxjs';
 import { environment } from '../../../../environments/environment';
 import type {
+  BulkSendReceiptsResponse,
   Receipt,
   ReceiptAllocationApiItem,
   ReceiptApiItem,
+  ReceiptDeliveryChannel,
   ReceiptListResponse,
   ReceiptPaymentMethod,
   ReceiptQueryParams,
@@ -46,6 +48,7 @@ export class ReceiptService {
     if (params.fromDate) httpParams = httpParams.set('fromDate', params.fromDate);
     if (params.toDate) httpParams = httpParams.set('toDate', params.toDate);
     if (params.search) httpParams = httpParams.set('search', params.search);
+    if (params.invoiceId) httpParams = httpParams.set('invoiceId', params.invoiceId);
     if (params.page != null) httpParams = httpParams.set('page', params.page);
     if (params.limit != null) httpParams = httpParams.set('limit', params.limit);
 
@@ -54,6 +57,22 @@ export class ReceiptService {
       { params: httpParams },
     ).pipe(
       shareReplay(1),
+    );
+  }
+
+  getReceiptPage(params: ReceiptQueryParams): Observable<{ receipts: Receipt[]; pagination: ReceiptListResponse['pagination'] }> {
+    return this.getReceiptList(params).pipe(
+      map((response) => ({
+        receipts: response.data.map((item) => this.mapApiReceipt(item)),
+        pagination: response.pagination,
+      })),
+    );
+  }
+
+  bulkSendReceipts(documentIds: string[], channels: ReceiptDeliveryChannel[]): Observable<BulkSendReceiptsResponse> {
+    return this.http.post<BulkSendReceiptsResponse>(
+      `${environment.apiUrl}/documents/receipts/bulk-send`,
+      { documentIds, channels },
     );
   }
 

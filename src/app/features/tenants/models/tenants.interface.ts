@@ -64,6 +64,7 @@ export interface Tenancy {
     marketRent: string;
     billingFrequency: string;
     bedroomCount: string;
+    depositAmount: string | null;
   };
 }
 
@@ -93,6 +94,39 @@ export interface SendTenantMessageRequest {
   sendEmail: boolean;
   subject: string;
   message: string;
+}
+
+export interface BulkSendTenantMessageRequest {
+  recipients: { email: string; phone: string }[];
+  sendSms: boolean;
+  sendEmail: boolean;
+  subject: string;
+  message: string;
+}
+
+export interface BulkSendTenantMessageResult {
+  index: number;
+  recipient: { email?: string; phone?: string };
+  message: string;
+  emailQueued: boolean;
+  emailTo?: string;
+  smsQueued: boolean;
+  smsTo?: string;
+}
+
+export interface BulkSendTenantMessageError {
+  index: number;
+  recipient: { email?: string; phone?: string };
+  error: string;
+}
+
+export interface BulkSendTenantMessageResponse {
+  message: string;
+  total: number;
+  successful: number;
+  failed: number;
+  results: BulkSendTenantMessageResult[];
+  errors: BulkSendTenantMessageError[];
 }
 
 export interface TenantsResponse {

@@ -54,17 +54,25 @@ describe('SidebarComponent', () => {
     expect(labels).toContain('Support');
   });
 
-  it('should toggle collapsed state when toggle button is clicked', () => {
+  it('should toggle collapsed state from the sidebar button', () => {
     expect(component.collapsed()).toBe(false);
 
     const toggleBtn = fixture.nativeElement.querySelector('.toggle-btn') as HTMLButtonElement;
     expect(toggleBtn).toBeTruthy();
+    expect(toggleBtn.getAttribute('aria-label')).toBe('Collapse sidebar');
 
     toggleBtn.click();
     fixture.detectChanges();
 
     expect(component.collapsed()).toBe(true);
     expect(fixture.nativeElement.classList.contains('collapsed')).toBe(true);
+    expect(toggleBtn.getAttribute('aria-label')).toBe('Expand sidebar');
+
+    toggleBtn.click();
+    fixture.detectChanges();
+
+    expect(component.collapsed()).toBe(false);
+    expect(fixture.nativeElement.classList.contains('collapsed')).toBe(false);
   });
 
   it('should render collapsed brand logo and hide section titles and labels when collapsed', () => {
@@ -73,6 +81,7 @@ describe('SidebarComponent', () => {
 
     const compiled = fixture.nativeElement as HTMLElement;
     expect(compiled.querySelector('.logo-box')).toBeTruthy();
+    expect(compiled.querySelector('.toggle-btn')).toBeTruthy();
     expect(compiled.querySelector('.brand-name')).toBeNull();
     expect(compiled.querySelectorAll('.section-title').length).toBe(0);
     expect(compiled.querySelectorAll('.nav-label').length).toBe(0);

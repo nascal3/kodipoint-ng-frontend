@@ -1,11 +1,12 @@
-import { ChangeDetectionStrategy, Component, computed, effect, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { PageEvent } from '@angular/material/paginator';
-import { RouterLink } from '@angular/router';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 import { MATERIAL_MODULES } from '@app/shared/material.imports';
 import { DATE_RANGE_DATE_PROVIDERS } from '../dashboard/components/date-range-date-adapter';
 import { ReceiptService } from './services/receipt.service';
+import { BatchSendReceiptModalComponent } from './batch-send-receipt-modal/batch-send-receipt-modal.component';
 import { SnackbarService } from '@app/shared/components/snackbar/snackbar.service';
 import type { Receipt } from './models/receipt.model';
 
@@ -17,6 +18,7 @@ import type { Receipt } from './models/receipt.model';
     FormsModule,
     ...MATERIAL_MODULES,
     RouterLink,
+    BatchSendReceiptModalComponent,
   ],
   providers: DATE_RANGE_DATE_PROVIDERS,
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -26,6 +28,7 @@ import type { Receipt } from './models/receipt.model';
 export class ReceiptsComponent {
   private readonly receiptService = inject(ReceiptService);
   private readonly snackbar = inject(SnackbarService);
+  private readonly route = inject(ActivatedRoute);
 
   readonly receipts = this.receiptService.getReceipts;
   readonly pagination = this.receiptService.getPagination;
@@ -39,6 +42,8 @@ export class ReceiptsComponent {
   readonly page = signal(1);
   readonly pageSize = signal(10);
   readonly resendingReceipt = signal(false);
+  readonly isBatchSendModalOpen = signal(false);
+  private readonly linkedSearch = signal<string | null>(null);
   private searchDebounce: ReturnType<typeof setTimeout> | null = null;
 
   readonly displayedColumns = [
@@ -50,8 +55,18 @@ export class ReceiptsComponent {
     'allocation',
   ];
 
+  readonly isLinkedSearch = computed(() => {
+    const linked = this.linkedSearch();
+    return linked !== null && this.searchQuery() === linked;
+  });
+
   readonly filteredReceipts = computed(() => {
     const receipts = this.receipts();
+
+    if (this.isLinkedSearch()) {
+      return receipts;
+    }
+
     const start = this.parseFilterDate(this.formatDateForFilter(this.dateRangeStart()));
     const end = this.endOfDate(this.parseFilterDate(this.formatDateForFilter(this.dateRangeEnd())));
 
@@ -62,19 +77,20 @@ export class ReceiptsComponent {
   });
 
   constructor() {
-    effect(() => {
-      const list = this.receipts();
-      if (list.length > 0 && !list.some((receipt) => receipt.id === this.selectedReceipt()?.id)) {
-        this.selectedReceipt.set(list[0]);
-      }
-    });
+    const search = this.route.snapshot.queryParamMap.get('search');
+    if (search) {
+      this.linkedSearch.set(search);
+      this.searchQuery.set(search);
+    }
+
     this.loadReceipts();
   }
 
   loadReceipts(): void {
+    const linkedSearch = this.isLinkedSearch();
     this.receiptService.loadReceipts({
-      fromDate: this.formatDateForFilter(this.dateRangeStart()),
-      toDate: this.formatDateForFilter(this.dateRangeEnd()),
+      fromDate: linkedSearch ? undefined : this.formatDateForFilter(this.dateRangeStart()),
+      toDate: linkedSearch ? undefined : this.formatDateForFilter(this.dateRangeEnd()),
       search: this.searchQuery().trim() || undefined,
       page: this.page(),
       limit: this.pageSize(),
@@ -120,6 +136,22 @@ export class ReceiptsComponent {
 
   refreshTableData(): void {
     this.loadReceipts();
+  }
+
+  batchSend(): void {
+    this.isBatchSendModalOpen.set(true);
+  }
+
+  closeBatchSendModal(): void {
+    this.isBatchSendModalOpen.set(false);
+  }
+
+  onBatchReceiptsSent(): void {
+    this.loadReceipts();
+  }
+
+  invoiceFilterValue(receipt: Receipt): string {
+    return receipt.invoiceNumber.replace(/^#/, '');
   }
 
   formatCurrency(amount: number): string {

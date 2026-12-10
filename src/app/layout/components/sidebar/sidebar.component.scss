@@ -38,7 +38,9 @@
 }
 
 .sidebar.is-collapsed .sidebar-header {
+  flex-direction: column;
   justify-content: center;
+  gap: 8px;
   padding: 0 0 20px 0;
   width: 100%;
 }

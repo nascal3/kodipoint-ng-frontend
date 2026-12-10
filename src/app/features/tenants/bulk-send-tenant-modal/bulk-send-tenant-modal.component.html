@@ -1,0 +1,119 @@
+<div class="bulk-modal-backdrop" (click)="close()" (keydown.escape)="close()">
+  <section
+    class="bulk-modal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="bulk-modal-title"
+    cdkTrapFocus
+    [cdkTrapFocusAutoCapture]="true"
+    (click)="$event.stopPropagation()"
+  >
+    <header class="modal-header">
+      <div class="heading-icon"><mat-icon>send</mat-icon></div>
+      <div class="heading-copy">
+        <h2 id="bulk-modal-title">Bulk Send to Tenants</h2>
+        <p>Broadcast notifications via email, SMS, or both to selected tenants</p>
+      </div>
+      <button mat-icon-button type="button" class="close-button" aria-label="Close dialog" (click)="close()" [disabled]="isSending()">
+        <mat-icon>close</mat-icon>
+      </button>
+    </header>
+
+    <div class="modal-content">
+      <section class="delivery-section" aria-labelledby="delivery-heading">
+        <div class="section-heading">
+          <h3 id="delivery-heading">Delivery Channels <span class="required-mark">*</span></h3>
+          <span>Choose how tenants receive the message</span>
+        </div>
+        <div class="channel-options" role="group" aria-label="Delivery channel">
+          <span class="channel-indicator" [class.is-sms]="deliveryChannel() === 'SMS'"
+                [class.is-both]="deliveryChannel() === 'BOTH'" aria-hidden="true"></span>
+          <button type="button" class="channel-option" [class.active]="deliveryChannel() === 'EMAIL'" [attr.aria-pressed]="deliveryChannel() === 'EMAIL'" (click)="setDeliveryChannel('EMAIL')">
+            <mat-icon>mail_outline</mat-icon><span>Email Only</span>
+          </button>
+          <button type="button" class="channel-option" [class.active]="deliveryChannel() === 'SMS'" [attr.aria-pressed]="deliveryChannel() === 'SMS'" (click)="setDeliveryChannel('SMS')">
+            <mat-icon>sms</mat-icon><span>SMS Only</span>
+          </button>
+          <button type="button" class="channel-option" [class.active]="deliveryChannel() === 'BOTH'" [attr.aria-pressed]="deliveryChannel() === 'BOTH'" (click)="setDeliveryChannel('BOTH')">
+            <mat-icon>mark_email_read</mat-icon><span>Email &amp; SMS</span>
+          </button>
+        </div>
+      </section>
+
+      <section class="recipient-section" aria-labelledby="recipient-heading">
+        <div class="section-heading recipient-heading">
+          <h3 id="recipient-heading">Recipients <span class="count-badge">{{ selectedTenants().length }} selected</span></h3>
+          <button type="button" class="select-all-button" (click)="toggleAllFiltered()">{{ allFilteredSelected() ? 'Clear All' : 'Select All' }}</button>
+        </div>
+
+        <label class="search-field">
+          <mat-icon>search</mat-icon>
+          <input type="search" placeholder="Filter tenants by name or phone" [value]="searchQuery()" (input)="onSearchInput($event)" />
+        </label>
+
+        <div class="tenant-list"
+             infiniteScroll
+             [scrollWindow]="false"
+             [infiniteScrollDistance]="2"
+             [infiniteScrollDisabled]="isLoadingTenants() || !hasMoreTenants()"
+             (scrolled)="onScrolled()">
+          @if (isLoadingTenants() && !tenantItems().length) {
+            <div class="empty-state"><mat-spinner diameter="20"></mat-spinner><span>Loading tenants…</span></div>
+          } @else {
+          @for (tenant of tenantItems(); track tenant.id) {
+            <button type="button" class="tenant-row" [class.selected]="isSelected(tenant.id)" (click)="toggleTenant(tenant)">
+              <span class="tenant-checkbox" [class.checked]="isSelected(tenant.id)">
+                @if (isSelected(tenant.id)) { <mat-icon>check</mat-icon> }
+              </span>
+              <span class="tenant-avatar">{{ getInitials(tenant) }}</span>
+              <span class="tenant-copy">
+                <strong>{{ tenant.name }}</strong>
+                <span>{{ tenant.premises }} - {{ tenant.unit.toUpperCase() }} · {{ tenant.phone || 'No phone' }}</span>
+              </span>
+              <span class="tenant-email">{{ tenant.email || 'No email' }}</span>
+            </button>
+          } @empty {
+            <div class="empty-state"><mat-icon>search_off</mat-icon><span>No tenants match your search.</span></div>
+          }
+            @if (isLoadingTenants() && tenantItems().length) {
+              <div class="empty-state"><mat-spinner diameter="20"></mat-spinner><span>Loading more tenants…</span></div>
+            }
+          }
+        </div>
+      </section>
+
+      @if (deliveryChannel() !== 'SMS') {
+        <label class="form-field">
+          <span>Email Subject <b>*</b></span>
+          <input type="text" [ngModel]="subject()" (ngModelChange)="subject.set($event)" placeholder="Important Property Notice & Rent Reminder" />
+        </label>
+      }
+
+      <label class="form-field">
+        <span>Message <b>*</b></span>
+        <textarea [ngModel]="message()" (ngModelChange)="message.set($event)" maxlength="1000" placeholder="Write the notification message to send to the selected tenants..."></textarea>
+        <small>{{ message().length }} characters</small>
+      </label>
+
+      <div class="send-summary" [class.warning]="hasInvalidRecipients()" role="status">
+        <mat-icon>{{ hasInvalidRecipients() ? 'warning' : 'info' }}</mat-icon>
+        <span>
+          @if (hasInvalidRecipients()) {
+            One or more selected tenants are missing contact details for this delivery channel.
+          } @else {
+            Ready to send to {{ selectedTenants().length }} tenant{{ selectedTenants().length === 1 ? '' : 's' }}
+            @if (deliveryChannel() === 'EMAIL') { via Email } @else if (deliveryChannel() === 'SMS') { via SMS } @else { via Email & SMS }.
+          }
+        </span>
+      </div>
+    </div>
+
+    <footer class="modal-footer">
+      <button type="button" class="cancel-button" (click)="close()" [disabled]="isSending()">Cancel</button>
+      <button type="button" class="submit-button" (click)="sendBroadcast()" [disabled]="!canSend()">
+        @if (isSending()) { <mat-spinner diameter="18"></mat-spinner> } @else { <mat-icon>send</mat-icon> }
+        <span>{{ isSending() ? '' : 'Send Broadcast' }}</span>
+      </button>
+    </footer>
+  </section>
+</div>
