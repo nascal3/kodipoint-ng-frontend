@@ -155,7 +155,7 @@
         </header>
 
         <!-- Receipt number display -->
-        <h2 class="inspector-receipt-number">{{ receipt.receiptNumber }}</h2>
+        <h2 class="inspector-receipt-number">{{ receipt.receiptNumber.replace(/^#/, '') }}</h2>
 
         <!-- Total amount paid section with settlement status -->
         <section class="payment-total" aria-label="Total amount paid">
