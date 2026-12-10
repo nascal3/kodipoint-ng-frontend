@@ -4,11 +4,10 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { debounceTime, finalize, Subject } from 'rxjs';
 import { MATERIAL_MODULES } from '@app/shared/material.imports';
-import { PageEvent } from '@angular/material/paginator';
 import { SnackbarService } from '@app/shared/components/snackbar/snackbar.service';
 import { TenantsService } from './services/tenants.service';
-import { TenantItem, Tenant, Tenancy, TenantDocumentsResponse } from './models/tenants.interface';
-import { environment } from '../../../environments/environment';
+import { TenantItem, Tenant, Tenancy } from './models/tenants.interface';
+import { TenantDocumentHistoryComponent } from './tenant-document-history/tenant-document-history.component';
 import { RegisterTenantModalComponent } from './register-tenant-modal/register-tenant-modal.component';
 import { EditTenantModalComponent } from './edit-tenant-modal/edit-tenant-modal.component';
 import {
@@ -27,6 +26,7 @@ import { BulkSendTenantModalComponent } from './bulk-send-tenant-modal/bulk-send
     EditTenantModalComponent,
     SendTenantMessageModalComponent,
     BulkSendTenantModalComponent,
+    TenantDocumentHistoryComponent,
     ...MATERIAL_MODULES,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -76,15 +76,6 @@ export class TenantsComponent implements OnInit {
   readonly isBulkSendOpen = signal(false);
   readonly expandedTenantId = signal<string | null>(null);
   readonly selectedDocumentsTenant = signal<TenantItem | null>(null);
-  readonly tenantDocuments = signal<TenantDocumentsResponse | null>(null);
-  readonly documentsLoading = signal(false);
-  readonly documentsError = signal('');
-  readonly documentTypeFilter = signal('ALL');
-  readonly documentNumberFilter = signal('INV-2026');
-  readonly documentsFromDate = signal('2026-12-01');
-  readonly documentsToDate = signal('2026-12-31');
-  readonly documentsPageSize = signal(10);
-  readonly documentColumns = ['issuedAt', 'documentType', 'documentNumber', 'description', 'amount', 'status', 'actions'];
   readonly unassigningTenancy = signal<{ tenancy: Tenancy; tenantName: string } | null>(null);
   readonly isUnassigning = signal(false);
   readonly unassignError = signal('');
@@ -288,95 +279,10 @@ export class TenantsComponent implements OnInit {
 
   openTenantDocuments(tenant: TenantItem): void {
     this.selectedDocumentsTenant.set(tenant);
-    this.tenantDocuments.set(null);
-    this.documentTypeFilter.set('ALL');
-    this.documentNumberFilter.set('INV-2026');
-    this.documentsFromDate.set('2026-12-01');
-    this.documentsToDate.set('2026-12-31');
-    this.documentsPageSize.set(10);
-    this.loadTenantDocuments(1);
   }
 
   closeTenantDocuments(): void {
     this.selectedDocumentsTenant.set(null);
-    this.tenantDocuments.set(null);
-    this.documentsError.set('');
-  }
-
-  loadTenantDocuments(page = 1): void {
-    const tenant = this.selectedDocumentsTenant();
-    if (!tenant) return;
-
-    this.documentsLoading.set(true);
-    this.documentsError.set('');
-    this.tenantDocuments.set(null);
-    this.tenantsService.getTenantDocuments(tenant.id, {
-      documentType: this.documentTypeFilter(),
-      documentNumber: this.documentNumberFilter().trim(),
-      fromDate: this.documentsFromDate(),
-      toDate: this.documentsToDate(),
-      page,
-      limit: this.documentsPageSize(),
-    })
-      .pipe(finalize(() => this.documentsLoading.set(false)), takeUntilDestroyed(this.destroyRef))
-      .subscribe({
-        next: (response) => this.tenantDocuments.set(response),
-        error: (error: unknown) => {
-          console.error('Failed to load tenant documents:', error);
-          this.documentsError.set('Unable to load transaction documents. Please try again.');
-          this.snackbarService.error(this.documentsError());
-        },
-      });
-  }
-
-  getDocumentStatusClass(status: string): string {
-    return `document-status-${status.toLowerCase().replace(/[^a-z0-9-]/g, '-')}`;
-  }
-
-  formatDocumentAmount(amount: string, currency = 'KES'): string {
-    const value = Number(amount);
-    if (!Number.isFinite(value)) return `${currency} ${amount}`;
-    return new Intl.NumberFormat('en-KE', {
-      style: 'currency',
-      currency,
-      maximumFractionDigits: 0,
-    }).format(value);
-  }
-
-  formatDocumentDate(value: string): string {
-    const date = this.parseCalendarDate(value);
-    return date
-      ? new Intl.DateTimeFormat('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }).format(date)
-      : 'N/A';
-  }
-
-  getDocumentUrl(path: string): string {
-    return new URL(path, environment.apiUrl).toString();
-  }
-
-  documentsDateRangeStart(): Date | null {
-    const value = this.documentsFromDate();
-    return value ? this.parseCalendarDate(value) : null;
-  }
-
-  documentsDateRangeEnd(): Date | null {
-    const value = this.documentsToDate();
-    return value ? this.parseCalendarDate(value) : null;
-  }
-
-  updateDocumentsFromDate(date: Date | null): void {
-    this.documentsFromDate.set(date ? this.formatIsoDate(date) : '');
-    this.loadTenantDocuments(1);
-  }
-
-  updateDocumentsToDate(date: Date | null): void {
-    this.documentsToDate.set(date ? this.formatIsoDate(date) : '');
-    this.loadTenantDocuments(1);
-  }
-
-  onDocumentsPageChange(event: PageEvent): void {
-    this.documentsPageSize.set(event.pageSize);
-    this.loadTenantDocuments(event.pageIndex + 1);
   }
 
   closeTenantMessage(): void {
