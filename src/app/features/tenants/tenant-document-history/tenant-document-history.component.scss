@@ -97,6 +97,8 @@
 .documents-filters { justify-content: flex-end; gap: 8px; }
 
 .document-type-filter {
+  box-sizing: border-box;
+  height: 42px;
   padding: 3px;
   border: 1px solid var(--documents-border);
   border-radius: 9px;
@@ -104,12 +106,12 @@
 }
 
 .document-type-filter button {
-  min-height: 28px;
+  min-height: 34px;
   padding: 0 10px;
   border: 0;
   background: transparent;
   font: inherit;
-  font-size: 12px;
+  font-size: 13px;
 }
 
 .document-type-filter button.active { color: #fff; background: #4f2be8; }
