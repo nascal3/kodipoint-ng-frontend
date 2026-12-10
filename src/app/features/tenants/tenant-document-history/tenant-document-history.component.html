@@ -1,0 +1,163 @@
+<section class="table-section" aria-label="Tenant transaction documents">
+  <article class="documents-card">
+    <header class="documents-header">
+      <div class="documents-identity">
+        <button type="button" class="documents-back-button" (click)="closed.emit()">
+          <mat-icon>arrow_back</mat-icon>
+          Back to Tenants
+        </button>
+        <div class="documents-tenant">
+          <span class="documents-avatar">{{ getInitials(tenant().name) }}</span>
+          <div>
+            <h2>{{ tenant().name }} — Transaction Documents</h2>
+            <p>{{ tenantDocuments()?.tenant?.email || tenant().email }} · {{ tenantDocuments()?.tenant?.phone || tenant().phone }}</p>
+          </div>
+        </div>
+      </div>
+      <div class="documents-filters" aria-label="Document filters">
+        <div class="document-type-filter" role="group" aria-label="Filter by document type">
+          <button type="button" [class.active]="documentTypeFilter() === 'ALL'" (click)="documentTypeFilter.set('ALL'); loadTenantDocuments(1)">All</button>
+          <button type="button" [class.active]="documentTypeFilter() === 'INVOICE'" (click)="documentTypeFilter.set('INVOICE'); loadTenantDocuments(1)">Invoices</button>
+          <button type="button" [class.active]="documentTypeFilter() === 'RECEIPT'" (click)="documentTypeFilter.set('RECEIPT'); loadTenantDocuments(1)">Receipts</button>
+        </div>
+        <mat-form-field class="documents-date-field" appearance="outline" subscriptSizing="dynamic">
+          <mat-date-range-input [rangePicker]="documentsDatePicker">
+            <input
+              matStartDate
+              [value]="documentsDateRangeStart()"
+              (dateChange)="updateDocumentsFromDate($event.value)"
+              placeholder="Start date"
+              aria-label="From date"
+              readonly
+            />
+            <input
+              matEndDate
+              [value]="documentsDateRangeEnd()"
+              (dateChange)="updateDocumentsToDate($event.value)"
+              placeholder="End date"
+              aria-label="To date"
+              readonly
+            />
+          </mat-date-range-input>
+          <mat-datepicker-toggle matIconPrefix [for]="documentsDatePicker">
+            <mat-icon matDatepickerToggleIcon class="documents-calendar-icon">calendar_today</mat-icon>
+          </mat-datepicker-toggle>
+          <mat-date-range-picker #documentsDatePicker></mat-date-range-picker>
+        </mat-form-field>
+        <mat-form-field class="search-input-wrapper documents-search-field" appearance="outline" subscriptSizing="dynamic">
+          <mat-icon matPrefix class="search-icon">search</mat-icon>
+          <input
+            matInput
+            type="search"
+            aria-label="Search document number"
+            placeholder="Search doc #..."
+            [ngModel]="documentNumberFilter()"
+            (ngModelChange)="onDocumentNumberChange($event)"
+          />
+        </mat-form-field>
+      </div>
+    </header>
+
+    @if (tenantDocuments(); as response) {
+      <section class="documents-summary" aria-label="Document totals">
+        <article class="document-summary-card summary-invoiced">
+          <div><span>Total invoiced</span><strong>{{ formatDocumentAmount(response.summary.totalInvoiced) }}</strong></div>
+          <mat-icon>receipt_long</mat-icon>
+        </article>
+        <article class="document-summary-card summary-received">
+          <div><span>Total received</span><strong>{{ formatDocumentAmount(response.summary.totalReceived) }}</strong></div>
+          <mat-icon>verified</mat-icon>
+        </article>
+        <article class="document-summary-card summary-pending">
+          <div><span>Unpaid (not overdue)</span><strong>{{ formatDocumentAmount(response.summary.toBePaidNotOverdue) }}</strong></div>
+          <mat-icon>schedule</mat-icon>
+        </article>
+        <article class="document-summary-card summary-overdue">
+          <div><span>Overdue balance</span><strong>{{ formatDocumentAmount(response.summary.overdueBalance) }}</strong></div>
+          <mat-icon>pending_actions</mat-icon>
+        </article>
+      </section>
+
+      <div class="documents-table-scroll">
+        <table mat-table [dataSource]="response.data" class="documents-table">
+          <ng-container matColumnDef="issuedAt">
+            <th mat-header-cell *matHeaderCellDef>Issued date</th>
+            <td mat-cell *matCellDef="let document" class="document-issued-date">{{ formatDocumentDate(document.issuedAt) }}</td>
+          </ng-container>
+          <ng-container matColumnDef="documentType">
+            <th mat-header-cell *matHeaderCellDef>Type</th>
+            <td mat-cell *matCellDef="let document">
+              <span class="document-type-tag" [class.receipt-tag]="document.documentType === 'RECEIPT'">
+                <mat-icon>{{ document.documentType === 'RECEIPT' ? 'receipt' : 'description' }}</mat-icon>
+                {{ document.documentType }}
+              </span>
+            </td>
+          </ng-container>
+          <ng-container matColumnDef="documentNumber">
+            <th mat-header-cell *matHeaderCellDef>Document #</th>
+            <td mat-cell *matCellDef="let document" class="document-number">{{ document.documentNumber }}</td>
+          </ng-container>
+          <ng-container matColumnDef="description">
+            <th mat-header-cell *matHeaderCellDef>Description &amp; unit</th>
+            <td mat-cell *matCellDef="let document" class="document-description">
+              <strong>{{ document.description }}</strong>
+              @if (document.documentType === 'RECEIPT' && document.paymentMethod) {
+                <span>{{ document.paymentMethod }}@if (document.referenceNumber) { · Ref: {{ document.referenceNumber }} }</span>
+                @if (document.relatedInvoiceNumber) { <span>Applied to {{ document.relatedInvoiceNumber }}</span> }
+              } @else if (document.dueDate) {
+                <span>Due {{ formatDocumentDate(document.dueDate) }}</span>
+              }
+              @if (document.unit) { <span>Unit {{ document.unit }}</span> }
+            </td>
+          </ng-container>
+          <ng-container matColumnDef="amount">
+            <th mat-header-cell *matHeaderCellDef>Amount</th>
+            <td mat-cell *matCellDef="let document" class="document-amount" [class.receipt-amount]="document.documentType === 'RECEIPT'">
+              {{ formatDocumentAmount(document.amount, document.currency) }}
+            </td>
+          </ng-container>
+          <ng-container matColumnDef="status">
+            <th mat-header-cell *matHeaderCellDef>Status</th>
+            <td mat-cell *matCellDef="let document">
+              <span class="document-status" [ngClass]="getDocumentStatusClass(document.status)">{{ document.status }}</span>
+            </td>
+          </ng-container>
+          <ng-container matColumnDef="actions">
+            <th mat-header-cell *matHeaderCellDef>Action</th>
+            <td mat-cell *matCellDef="let document" class="document-actions">
+              <a [href]="getDocumentUrl(document.viewUrl)" target="_blank" rel="noopener noreferrer" [attr.aria-label]="'View ' + document.documentNumber">
+                <mat-icon>visibility</mat-icon> View
+              </a>
+              <a [href]="getDocumentUrl(document.downloadUrl)" target="_blank" rel="noopener noreferrer" [attr.aria-label]="'Download ' + document.documentNumber">
+                <mat-icon>download</mat-icon> Download
+              </a>
+            </td>
+          </ng-container>
+          <tr mat-header-row *matHeaderRowDef="documentColumns"></tr>
+          <tr mat-row *matRowDef="let row; columns: documentColumns"></tr>
+          <tr *matNoDataRow>
+            <td class="documents-empty" [attr.colspan]="documentColumns.length">No documents found for these filters.</td>
+          </tr>
+        </table>
+      </div>
+      <footer class="documents-pagination">
+        <mat-paginator
+          [length]="response.pagination.totalCount"
+          [pageIndex]="response.pagination.page - 1"
+          [pageSize]="response.pagination.limit"
+          [pageSizeOptions]="[5, 10, 25, 50]"
+          [showFirstLastButtons]="true"
+          (page)="onDocumentsPageChange($event)"
+          aria-label="Transaction documents pages"
+        ></mat-paginator>
+      </footer>
+    } @else if (documentsLoading()) {
+      <div class="documents-message" role="status"><mat-spinner diameter="28"></mat-spinner><span>Loading transaction documents…</span></div>
+    } @else if (documentsError()) {
+      <div class="documents-message documents-error" role="alert">
+        <span>{{ documentsError() }}</span>
+        <button type="button" (click)="loadTenantDocuments(1)">Try again</button>
+      </div>
+    }
+  </article>
+</section>
