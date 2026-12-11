@@ -1,3 +1,4 @@
+import { CdkTrapFocus } from '@angular/cdk/a11y';
 import { ChangeDetectionStrategy, Component, DestroyRef, inject, input, OnInit, output, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CommonModule } from '@angular/common';
@@ -6,14 +7,14 @@ import { PageEvent } from '@angular/material/paginator';
 import { debounceTime, finalize, Subject } from 'rxjs';
 import { MATERIAL_MODULES } from '@app/shared/material.imports';
 import { SnackbarService } from '@app/shared/components/snackbar/snackbar.service';
-import { TenantItem, TenantDocumentsResponse } from '../models/tenants.interface';
+import { TenantItem, TenantDocument, TenantDocumentsResponse } from '../models/tenants.interface';
 import { TenantsService } from '../services/tenants.service';
 import { environment } from '../../../../environments/environment';
 
 @Component({
   selector: 'app-tenant-document-history',
   standalone: true,
-  imports: [CommonModule, FormsModule, ...MATERIAL_MODULES],
+  imports: [CdkTrapFocus, CommonModule, FormsModule, ...MATERIAL_MODULES],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './tenant-document-history.component.html',
   styleUrl: './tenant-document-history.component.scss',
@@ -28,6 +29,11 @@ export class TenantDocumentHistoryComponent implements OnInit {
   private readonly documentNumberChanges = new Subject<void>();
 
   readonly tenantDocuments = signal<TenantDocumentsResponse | null>(null);
+  readonly selectedInvoice = signal<TenantDocument | null>(null);
+  readonly selectedReceipt = signal<TenantDocument | null>(null);
+  readonly invoiceLineItems = signal<TenantDocument['invoiceItems']>([]);
+  readonly invoiceLineItemsLoading = signal(false);
+  readonly invoiceLineItemsError = signal('');
   readonly documentsLoading = signal(false);
   readonly documentsError = signal('');
   readonly documentTypeFilter = signal('ALL');
@@ -112,7 +118,7 @@ export class TenantDocumentHistoryComponent implements OnInit {
     return `document-status-${status.toLowerCase().replace(/[^a-z0-9-]/g, '-')}`;
   }
 
-  formatDocumentAmount(amount: string, currency = 'KES'): string {
+  formatDocumentAmount(amount: string | number, currency = 'KES'): string {
     const value = Number(amount);
     if (!Number.isFinite(value)) return `${currency} ${amount}`;
     return new Intl.NumberFormat('en-KE', {
@@ -127,6 +133,104 @@ export class TenantDocumentHistoryComponent implements OnInit {
     return date
       ? new Intl.DateTimeFormat('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }).format(date)
       : 'N/A';
+  }
+
+  formatDocumentDateTime(value: string): string {
+    const date = new Date(value);
+    if (Number.isNaN(date.getTime())) return 'N/A';
+    const datePart = new Intl.DateTimeFormat('en-GB', {
+      day: '2-digit',
+      month: 'short',
+      year: 'numeric',
+    }).format(date);
+    const timePart = new Intl.DateTimeFormat('en-GB', {
+      hour: '2-digit',
+      minute: '2-digit',
+      hour12: true,
+    }).format(date).toUpperCase();
+    return `${datePart} · ${timePart}`;
+  }
+
+  getInvoiceSettlementLabel(invoice: TenantDocument): string {
+    const status = invoice.status.toLowerCase();
+    if (status === 'paid' || status === 'settled') return 'Settled';
+    return invoice.dueDate ? `Due ${this.formatDocumentDate(invoice.dueDate)}` : 'Not specified';
+  }
+
+  getInvoiceBalanceDue(invoice: TenantDocument): string {
+    const status = invoice.status.toLowerCase();
+    return status === 'paid' || status === 'settled' ? '0' : invoice.amount;
+  }
+
+  openInvoicePreview(invoice: TenantDocument): void {
+    this.selectedInvoice.set(invoice);
+    this.invoiceLineItems.set(invoice.invoiceItems ?? []);
+    this.invoiceLineItemsError.set('');
+    if (invoice.invoiceItems?.length) return;
+
+    this.invoiceLineItemsLoading.set(true);
+    this.tenantsService.getInvoiceLineItems(invoice.id)
+      .pipe(finalize(() => this.invoiceLineItemsLoading.set(false)), takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (response) => {
+          if (this.selectedInvoice()?.id === invoice.id) {
+            this.invoiceLineItems.set(response.items ?? []);
+          }
+        },
+        error: (error: unknown) => {
+          console.error(`Failed to load line items for invoice ${invoice.documentNumber}:`, error);
+          if (this.selectedInvoice()?.id === invoice.id) {
+            this.invoiceLineItemsError.set('Unable to load invoice line items. Please try again.');
+            this.snackbarService.error(this.invoiceLineItemsError());
+          }
+        },
+      });
+  }
+
+  closeInvoicePreview(): void {
+    this.selectedInvoice.set(null);
+    this.invoiceLineItems.set([]);
+    this.invoiceLineItemsError.set('');
+  }
+
+  formatPaymentMethod(paymentMethod?: string): string {
+    if (!paymentMethod) return 'Not specified';
+    return paymentMethod
+      .toLowerCase()
+      .split(/[_\s]+/)
+      .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+      .join(' ');
+  }
+
+  openReceiptPreview(receipt: TenantDocument): void {
+    this.selectedReceipt.set(receipt);
+  }
+
+  closeReceiptPreview(): void {
+    this.selectedReceipt.set(null);
+  }
+
+  readonly downloadingDocumentId = signal<string | null>(null);
+
+  downloadDocument(doc: TenantDocument): void {
+    if (this.downloadingDocumentId()) return;
+    this.downloadingDocumentId.set(doc.id);
+    this.tenantsService.downloadDocumentPdf(doc)
+      .pipe(finalize(() => this.downloadingDocumentId.set(null)), takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (blob) => {
+          const url = URL.createObjectURL(blob);
+          const link = document.createElement('a');
+          link.href = url;
+          link.download = `${doc.documentNumber.replace(/^#/, '')}.pdf`;
+          link.click();
+          setTimeout(() => URL.revokeObjectURL(url), 0);
+        },
+        error: (error: unknown) => {
+          console.error('Failed to download document PDF:', error);
+          this.snackbarService.error(`Unable to download ${doc.documentNumber}. Please try again.`);
+        },
+      });
   }
 
   getDocumentUrl(path: string): string {

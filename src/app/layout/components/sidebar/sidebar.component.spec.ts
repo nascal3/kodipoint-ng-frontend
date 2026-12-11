@@ -117,20 +117,24 @@ describe('SidebarComponent', () => {
 
   it('should toggle dark mode when the switch is clicked', () => {
     const themeSwitch = fixture.nativeElement.querySelector('.theme-switch') as HTMLButtonElement;
+    const switchIcon = fixture.nativeElement.querySelector('.theme-switch-check') as HTMLElement;
 
     expect(themeSwitch.getAttribute('aria-checked')).toBe('false');
+    expect(switchIcon.textContent?.trim()).toBe('light_mode');
     themeSwitch.click();
     fixture.detectChanges();
 
     expect(component.darkMode()).toBe(true);
     expect(themeSwitch.getAttribute('aria-checked')).toBe('true');
     expect(themeSwitch.classList.contains('is-on')).toBe(true);
+    expect(switchIcon.textContent?.trim()).toBe('dark_mode');
     expect(document.documentElement.classList.contains('dark-theme')).toBe(true);
 
     themeSwitch.click();
     fixture.detectChanges();
 
     expect(component.darkMode()).toBe(false);
+    expect(switchIcon.textContent?.trim()).toBe('light_mode');
     expect(document.documentElement.classList.contains('dark-theme')).toBe(false);
   });
 

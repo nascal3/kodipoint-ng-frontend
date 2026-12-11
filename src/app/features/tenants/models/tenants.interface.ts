@@ -163,7 +163,10 @@ export interface TenantDocument {
   issuedAt: string;
   amount: string;
   currency: string;
+  propertyName: string;
   description: string;
+  type?: 'RENTAL' | 'DEPOSIT' | string;
+  invoiceItems?: TenantInvoiceLineItem[];
   unit?: string;
   status: string;
   dueDate?: string;
@@ -172,6 +175,17 @@ export interface TenantDocument {
   referenceNumber?: string;
   viewUrl: string;
   downloadUrl: string;
+}
+
+export interface TenantInvoiceLineItem {
+  id: string;
+  description: string;
+  quantity: number | string;
+  totalAmount: number | string;
+}
+
+export interface TenantInvoiceDetailsResponse {
+  items?: TenantInvoiceLineItem[];
 }
 
 export interface TenantDocumentsResponse {

@@ -291,14 +291,13 @@
 
 .theme-switch-check {
   position: absolute;
-  right: 7px;
+  left: 9px;
   z-index: 1;
   width: 18px;
   height: 18px;
-  color: #3b82f6;
+  color: #334155;
   font-size: 18px;
-  opacity: 0;
-  transition: opacity 0.15s ease-in-out;
+  transition: transform 0.18s ease-in-out;
 }
 
 .theme-switch.is-on .theme-switch-control {
@@ -310,7 +309,7 @@
 }
 
 .theme-switch.is-on .theme-switch-check {
-  opacity: 1;
+  transform: translateX(30px);
 }
 
 .sidebar.is-collapsed .theme-switch {

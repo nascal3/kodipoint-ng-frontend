@@ -9,6 +9,8 @@ import {
   CreateTenancyRequest,
   SendTenantMessageRequest,
   Tenant,
+  TenantDocument,
+  TenantInvoiceDetailsResponse,
   TenantSearchResponse,
   TenantDocumentsResponse,
   Tenancy,
@@ -67,6 +69,19 @@ export class TenantsService {
       `${environment.apiUrl}/tenants/${encodeURIComponent(tenantId)}/documents`,
       { params }
     );
+  }
+
+  getInvoiceLineItems(invoiceId: string): Observable<TenantInvoiceDetailsResponse> {
+    return this.http.get<TenantInvoiceDetailsResponse>(
+      `${environment.apiUrl}/invoices/${encodeURIComponent(invoiceId)}`
+    );
+  }
+
+  downloadDocumentPdf(document: TenantDocument): Observable<Blob> {
+    const resource = document.documentType === 'RECEIPT' ? 'receipts' : 'invoices';
+    return this.http.get(`${environment.apiUrl}/documents/${resource}/${encodeURIComponent(document.id)}/pdf`, {
+      responseType: 'blob',
+    });
   }
 
   searchTenants(query: string, page: number = 1, limit: number = 10): Observable<TenantSearchResponse> {
