@@ -56,7 +56,7 @@
                 @if (!collapsed()) {
                   <span class="theme-label">Dark Mode</span>
                   <span class="theme-switch-control" aria-hidden="true">
-                    <mat-icon class="theme-switch-check">check</mat-icon>
+                    <mat-icon class="theme-switch-check">{{ darkMode() ? 'dark_mode' : 'light_mode' }}</mat-icon>
                   </span>
                 }
               </button>

@@ -16,8 +16,10 @@ html.dark-theme {
   }
 
   .shell-content::before {
-    background: #071727;
-    filter: none;
+    background:
+      linear-gradient(rgba(7, 23, 39, 0.32), rgba(7, 23, 39, 0.42)),
+      url('/screen-dark.webp') center / cover no-repeat;
+    filter: blur(5px);
   }
 
   .sidebar {
@@ -301,7 +303,8 @@ html.dark-theme {
   }
 
   .theme-switch-check {
-    color: #2563eb;
+    //color: #2563eb;
+    color: #334155;
   }
 
   .kpi-progress-track,
