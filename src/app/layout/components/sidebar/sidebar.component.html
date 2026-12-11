@@ -2,7 +2,8 @@
   <div class="sidebar-header">
     @if (!collapsed()) {
       <a routerLink="/dashboard" class="brand-link" aria-label="KodiPoint Home">
-        <img src="/kodipoint.svg" alt="KodiPoint Logo">
+        <img class="brand-logo-img brand-logo-light" src="/kodipoint_logo_light.webp" alt="KodiPoint Logo" width="1248" height="832">
+        <img class="brand-logo-img brand-logo-dark" src="/kodipoint_logo.webp" alt="KodiPoint Logo" width="1248" height="832">
         <span class="brand-name">kodipoint</span>
       </a>
     } @else {
@@ -14,7 +15,7 @@
         matTooltipPosition="right"
       >
         <div class="logo-box">
-          <img src="/kodipoint-white.svg" alt="KodiPoint Logo">
+          <img class="brand-logo-collapsed-img" src="/kodipoint_logo_light.webp" alt="KodiPoint Logo" width="1248" height="832">
         </div>
       </a>
     }

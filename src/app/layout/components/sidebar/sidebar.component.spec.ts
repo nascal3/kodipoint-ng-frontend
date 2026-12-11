@@ -60,6 +60,7 @@ describe('SidebarComponent', () => {
     const toggleBtn = fixture.nativeElement.querySelector('.toggle-btn') as HTMLButtonElement;
     expect(toggleBtn).toBeTruthy();
     expect(toggleBtn.getAttribute('aria-label')).toBe('Collapse sidebar');
+    expect(fixture.nativeElement.querySelector('.toggle-icon')?.textContent?.trim()).toBe('menu_open');
 
     toggleBtn.click();
     fixture.detectChanges();
@@ -67,6 +68,7 @@ describe('SidebarComponent', () => {
     expect(component.collapsed()).toBe(true);
     expect(fixture.nativeElement.classList.contains('collapsed')).toBe(true);
     expect(toggleBtn.getAttribute('aria-label')).toBe('Expand sidebar');
+    expect(fixture.nativeElement.querySelector('.toggle-icon')?.textContent?.trim()).toBe('menu');
 
     toggleBtn.click();
     fixture.detectChanges();
