@@ -23,6 +23,11 @@ export const routes: Routes = [
     loadComponent: () => import('./features/auth/auth-callback/auth-callback.component').then(m => m.AuthCallbackComponent),
   },
   {
+    path: 'auth/error',
+    loadComponent: () => import('./features/auth/auth-error/auth-error.component').then(m => m.AuthErrorComponent),
+    canActivate: [publicGuard]
+  },
+  {
     path: '',
     component: ShellComponent,
     children: [
