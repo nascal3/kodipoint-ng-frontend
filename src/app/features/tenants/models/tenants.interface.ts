@@ -163,7 +163,9 @@ export interface TenantDocument {
   issuedAt: string;
   amount: string;
   currency: string;
+  propertyName: string;
   description: string;
+  type?: 'RENTAL' | 'DEPOSIT' | string;
   unit?: string;
   status: string;
   dueDate?: string;

@@ -71,7 +71,7 @@
           <mat-icon>receipt_long</mat-icon>
         </article>
         <article class="document-summary-card summary-received">
-          <div><span>Total received</span><strong>{{ formatDocumentAmount(response.summary.totalReceived) }}</strong></div>
+          <div><span>Total receipted</span><strong>{{ formatDocumentAmount(response.summary.totalReceived) }}</strong></div>
           <mat-icon>verified</mat-icon>
         </article>
         <article class="document-summary-card summary-pending">
@@ -100,20 +100,26 @@
             </td>
           </ng-container>
           <ng-container matColumnDef="documentNumber">
-            <th mat-header-cell *matHeaderCellDef>Document #</th>
+            <th mat-header-cell *matHeaderCellDef>Document No</th>
             <td mat-cell *matCellDef="let document" class="document-number">{{ document.documentNumber }}</td>
           </ng-container>
           <ng-container matColumnDef="description">
             <th mat-header-cell *matHeaderCellDef>Description &amp; unit</th>
             <td mat-cell *matCellDef="let document" class="document-description">
-              <strong>{{ document.description }}</strong>
+              <strong>
+                {{
+                  document.documentType === 'INVOICE'
+                    ? (document.type === 'DEPOSIT' ? 'Deposit Invoice' : 'Rental Invoice')
+                    : document.description
+                }}
+              </strong>
               @if (document.documentType === 'RECEIPT' && document.paymentMethod) {
                 <span>{{ document.paymentMethod }}@if (document.referenceNumber) { · Ref: {{ document.referenceNumber }} }</span>
                 @if (document.relatedInvoiceNumber) { <span>Applied to {{ document.relatedInvoiceNumber }}</span> }
               } @else if (document.dueDate) {
                 <span>Due {{ formatDocumentDate(document.dueDate) }}</span>
               }
-              @if (document.unit) { <span>Unit {{ document.unit }}</span> }
+              @if (document.unit) { <span>{{ document.propertyName ? document.propertyName + ' · ' : '' }}Unit {{ document.unit.toUpperCase() }}</span> }
             </td>
           </ng-container>
           <ng-container matColumnDef="amount">
@@ -134,9 +140,15 @@
               <a [href]="getDocumentUrl(document.viewUrl)" target="_blank" rel="noopener noreferrer" [attr.aria-label]="'View ' + document.documentNumber">
                 <mat-icon>visibility</mat-icon> View
               </a>
-              <a [href]="getDocumentUrl(document.downloadUrl)" target="_blank" rel="noopener noreferrer" [attr.aria-label]="'Download ' + document.documentNumber">
-                <mat-icon>download</mat-icon> Download
-              </a>
+              <button
+                type="button"
+                class="document-download-button"
+                [disabled]="downloadingDocumentId() === document.id"
+                (click)="downloadDocument(document)"
+                [attr.aria-label]="'Download ' + document.documentNumber"
+              >
+                <mat-icon>{{ downloadingDocumentId() === document.id ? 'hourglass_top' : 'download' }}</mat-icon> Download
+              </button>
             </td>
           </ng-container>
           <tr mat-header-row *matHeaderRowDef="documentColumns"></tr>

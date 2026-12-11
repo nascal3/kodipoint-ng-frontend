@@ -474,22 +474,35 @@
   white-space: nowrap;
 }
 
-.document-actions a {
+.document-actions a,
+.document-actions .document-download-button {
   display: inline-flex;
   align-items: center;
   gap: 4px;
   margin-right: 10px;
+  padding: 0;
+  border: none;
+  background: none;
   color: #4f46e5;
+  font: inherit;
   font-size: 11px;
   text-decoration: none;
+  cursor: pointer;
 }
 
-:host-context(html.dark-theme) .document-actions a {
+:host-context(html.dark-theme) .document-actions a,
+:host-context(html.dark-theme) .document-actions .document-download-button {
   color: #a5b4fc;
 }
 
-.document-actions a:hover {
+.document-actions a:hover,
+.document-actions .document-download-button:hover {
   text-decoration: underline;
+}
+
+.document-download-button:disabled {
+  opacity: 0.6;
+  cursor: default;
 }
 
 // ─── Empty / error states ────────────────────────────────────────────────────

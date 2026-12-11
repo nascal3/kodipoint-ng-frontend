@@ -6,7 +6,7 @@ import { PageEvent } from '@angular/material/paginator';
 import { debounceTime, finalize, Subject } from 'rxjs';
 import { MATERIAL_MODULES } from '@app/shared/material.imports';
 import { SnackbarService } from '@app/shared/components/snackbar/snackbar.service';
-import { TenantItem, TenantDocumentsResponse } from '../models/tenants.interface';
+import { TenantItem, TenantDocument, TenantDocumentsResponse } from '../models/tenants.interface';
 import { TenantsService } from '../services/tenants.service';
 import { environment } from '../../../../environments/environment';
 
@@ -127,6 +127,29 @@ export class TenantDocumentHistoryComponent implements OnInit {
     return date
       ? new Intl.DateTimeFormat('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }).format(date)
       : 'N/A';
+  }
+
+  readonly downloadingDocumentId = signal<string | null>(null);
+
+  downloadDocument(doc: TenantDocument): void {
+    if (this.downloadingDocumentId()) return;
+    this.downloadingDocumentId.set(doc.id);
+    this.tenantsService.downloadDocumentPdf(doc)
+      .pipe(finalize(() => this.downloadingDocumentId.set(null)), takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (blob) => {
+          const url = URL.createObjectURL(blob);
+          const link = document.createElement('a');
+          link.href = url;
+          link.download = `${doc.documentNumber.replace(/^#/, '')}.pdf`;
+          link.click();
+          setTimeout(() => URL.revokeObjectURL(url), 0);
+        },
+        error: (error: unknown) => {
+          console.error('Failed to download document PDF:', error);
+          this.snackbarService.error(`Unable to download ${doc.documentNumber}. Please try again.`);
+        },
+      });
   }
 
   getDocumentUrl(path: string): string {
