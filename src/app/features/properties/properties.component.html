@@ -329,16 +329,21 @@
               <!-- Tenant Avatar Stack -->
               <div class="tenant-stack-row">
                 <div class="avatar-stack">
-                  @for (avatar of tenantAvatars(); track $index) {
-                    <img
-                      [src]="avatar"
-                      alt="Tenant"
-                      class="tenant-avatar"
-                      loading="lazy"
-                    />
+                  @if (property.occupiedUnits > 0) {
+                    @for (avatar of getTenantAvatars(property); track $index) {
+                      <img
+                        [src]="avatar"
+                        alt="Tenant"
+                        class="tenant-avatar"
+                        loading="lazy"
+                      />
+                    }
                   }
-                  <div class="avatar-counter">{{ property.occupiedUnits }}</div>
+                  <div class="avatar-counter">
+                    {{ property.occupiedUnits > 99 ? '+99' : property.occupiedUnits }}
+                  </div>
                 </div>
+
               </div>
 
               <!-- Card Actions Footer -->

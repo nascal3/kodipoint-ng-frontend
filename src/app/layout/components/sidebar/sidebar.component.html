@@ -2,8 +2,11 @@
   <div class="sidebar-header">
     @if (!collapsed()) {
       <a routerLink="/dashboard" class="brand-link" aria-label="KodiPoint Home">
-        <img src="/kodipoint.svg" alt="KodiPoint Logo">
-        <span class="brand-name">kodipoint</span>
+        <img class="brand-logo-img brand-logo-light" src="/kodipoint_logo_light.webp" alt="KodiPoint Logo" width="1248" height="832">
+        <img class="brand-logo-img brand-logo-dark" src="/kodipoint_logo.webp" alt="KodiPoint Logo" width="1248" height="832">
+        <span class="brand-name">
+          Kodi<span>Point</span>
+        </span>
       </a>
     } @else {
       <a
@@ -14,7 +17,7 @@
         matTooltipPosition="right"
       >
         <div class="logo-box">
-          <img src="/kodipoint-white.svg" alt="KodiPoint Logo">
+          <img class="brand-logo-collapsed-img" src="/kodipoint_logo_light.webp" alt="KodiPoint Logo" width="1248" height="832">
         </div>
       </a>
     }
@@ -54,7 +57,7 @@
               >
                 <mat-icon class="theme-icon">dark_mode</mat-icon>
                 @if (!collapsed()) {
-                  <span class="theme-label">Dark Mode</span>
+                  <span class="theme-label">Dark Theme</span>
                   <span class="theme-switch-control" aria-hidden="true">
                     <mat-icon class="theme-switch-check">{{ darkMode() ? 'dark_mode' : 'light_mode' }}</mat-icon>
                   </span>

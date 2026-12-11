@@ -61,14 +61,11 @@
 }
 
 .logo-box {
-  width: 40px;
-  height: 40px;
+  padding: 8px;
   border-radius: 10px;
-  background: linear-gradient(135deg, #4f46e5 0%, #4338ca 100%);
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 2px 4px rgba(79, 70, 229, 0.2);
   transition: transform 0.15s ease-in-out;
 }
 
@@ -82,31 +79,61 @@
   flex-shrink: 0;
 }
 
+.brand-logo-collapsed-img {
+  height: 48px;
+  width: auto;
+}
+
 .brand-logo-white {
   width: 22px;
   height: 22px;
 }
 
+.brand-logo-img {
+  height: 56px;
+  width: auto;
+  flex-shrink: 0;
+}
+
+.brand-logo-dark {
+  display: none;
+}
+
+:host-context(html.dark-theme) .brand-logo-light {
+  display: none;
+}
+
+:host-context(html.dark-theme) .brand-logo-dark {
+  display: block;
+}
+
 .brand-name {
+  position: relative;
+  left: -25px;
   font-size: 19px;
   font-weight: 800;
   letter-spacing: -0.02em;
   color: #0f172a;
   line-height: 1;
+
+  span {
+    color: #5043e8;
+  }
 }
 
 .toggle-btn {
   color: #64748b;
-  width: 36px;
-  height: 36px;
+  width: 45px;
+  height: 45px;
   display: flex;
   align-items: center;
   justify-content: center;
 }
 
 .toggle-icon {
-  width: 20px;
-  height: 20px;
+  width: 24px;
+  height: 24px;
+  font-size: 24px;
 }
 
 .sidebar-nav {
