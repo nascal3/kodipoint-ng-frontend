@@ -329,7 +329,7 @@
               <!-- Tenant Avatar Stack -->
               <div class="tenant-stack-row">
                 <div class="avatar-stack">
-                  @for (avatar of tenantAvatars(); track $index) {
+                  @for (avatar of getTenantAvatars(property); track $index) {
                     <img
                       [src]="avatar"
                       alt="Tenant"
