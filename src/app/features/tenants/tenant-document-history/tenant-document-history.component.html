@@ -15,11 +15,17 @@
         </div>
       </div>
       <div class="documents-filters" aria-label="Document filters">
-        <div class="document-type-filter" role="group" aria-label="Filter by document type">
-          <button type="button" [class.active]="documentTypeFilter() === 'ALL'" (click)="documentTypeFilter.set('ALL'); loadTenantDocuments(1)">All</button>
-          <button type="button" [class.active]="documentTypeFilter() === 'INVOICE'" (click)="documentTypeFilter.set('INVOICE'); loadTenantDocuments(1)">Invoices</button>
-          <button type="button" [class.active]="documentTypeFilter() === 'RECEIPT'" (click)="documentTypeFilter.set('RECEIPT'); loadTenantDocuments(1)">Receipts</button>
-        </div>
+        <mat-form-field class="document-type-filter" appearance="outline" subscriptSizing="dynamic">
+          <mat-select
+            [ngModel]="documentTypeFilter()"
+            (ngModelChange)="documentTypeFilter.set($event); loadTenantDocuments(1)"
+            aria-label="Filter by document type"
+          >
+            <mat-option value="ALL">All documents</mat-option>
+            <mat-option value="INVOICE">Invoices</mat-option>
+            <mat-option value="RECEIPT">Receipts</mat-option>
+          </mat-select>
+        </mat-form-field>
         <mat-form-field class="documents-date-field" appearance="outline" subscriptSizing="dynamic">
           <mat-date-range-input [rangePicker]="documentsDatePicker">
             <input
@@ -50,7 +56,7 @@
             matInput
             type="search"
             aria-label="Search document number"
-            placeholder="Search Doc Number"
+            placeholder="Search Document Number"
             [ngModel]="documentNumberFilter()"
             (ngModelChange)="onDocumentNumberChange($event)"
           />

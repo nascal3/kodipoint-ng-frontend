@@ -33,8 +33,7 @@
 
 .documents-header,
 .documents-tenant,
-.documents-filters,
-.document-type-filter {
+.documents-filters {
   display: flex;
   align-items: center;
 }
@@ -96,28 +95,8 @@
 .documents-tenant p { margin-top: 3px; color: var(--documents-muted); font-size: 12px; }
 .documents-filters { justify-content: flex-end; gap: 8px; }
 
-.document-type-filter {
-  box-sizing: border-box;
-  height: 42px;
-  padding: 3px;
-  border: 1px solid var(--documents-border);
-  border-radius: 9px;
-  background: var(--documents-surface-raised);
-}
-
-.document-type-filter button {
-  min-height: 34px;
-  padding: 0 10px;
-  border: 0;
-  background: transparent;
-  font: inherit;
-  font-size: 13px;
-}
-
-.document-type-filter button.active { color: #fff; background: #4f2be8; }
-
 .documents-date-field {
-  width: 270px;
+  width: 235px;
   margin: 0;
   --mat-form-field-container-height: 42px;
   --mat-form-field-container-vertical-padding: 10px;
@@ -141,11 +120,31 @@
   ::ng-deep .mat-date-range-input-container { color: var(--documents-text); font-size: 13px; }
 }
 
+.document-type-filter {
+  width: 185px;
+  margin: 0;
+  --mat-form-field-container-height: 42px;
+  --mat-form-field-container-vertical-padding: 10px;
+
+  ::ng-deep .mat-mdc-form-field-subscript-wrapper { display: none; }
+  ::ng-deep .mat-mdc-form-field-flex,
+  ::ng-deep .mat-mdc-text-field-wrapper,
+  ::ng-deep .mdc-text-field--outlined { height: 42px; }
+  ::ng-deep .mat-mdc-form-field-infix {
+    display: flex;
+    min-height: 42px;
+    align-items: center;
+    padding: 0;
+  }
+  ::ng-deep .mat-mdc-select-value { font-size: 13px; }
+}
+
 .documents-calendar-icon { width: 16px; height: 16px; color: #4f46e5; font-size: 16px; }
 .documents-search-field {
-  min-width: 240px;
+  width: 300px;
+  min-width: 300px;
   max-width: 320px;
-  flex: 1 1 240px;
+  flex: 0 0 300px;
   --mat-form-field-container-height: 42px;
   --mat-form-field-container-vertical-padding: 10px;
 
@@ -173,6 +172,19 @@
   --mdc-outlined-text-field-focus-outline-color: #60a5fa;
   ::ng-deep .mat-mdc-text-field-wrapper { background: var(--documents-surface-raised); }
   ::ng-deep .mat-date-range-input-separator { color: var(--documents-muted); opacity: 1; }
+}
+
+:host-context(html.dark-theme) .document-type-filter {
+  --mat-form-field-outlined-outline-color: #334155;
+  --mat-form-field-outlined-hover-outline-color: #475569;
+  --mat-form-field-outlined-focus-outline-color: #60a5fa;
+  --mdc-outlined-text-field-input-text-color: #e2e8f0;
+  --mdc-outlined-text-field-outline-color: #334155;
+  --mdc-outlined-text-field-hover-outline-color: #475569;
+  --mdc-outlined-text-field-focus-outline-color: #60a5fa;
+  --mat-select-enabled-trigger-text-color: #e2e8f0;
+
+  ::ng-deep .mat-mdc-text-field-wrapper { background: var(--documents-surface-raised); }
 }
 
 :host-context(html.dark-theme) .documents-calendar-icon { color: #a5b4fc; }
@@ -310,5 +322,5 @@
 }
 @media (max-width: 440px) {
   .documents-summary { grid-template-columns: 1fr; }
-  .documents-date-field, .documents-search-field { width: 100%; min-width: 100%; max-width: none; flex: 1 1 100%; }
+  .document-type-filter, .documents-date-field, .documents-search-field { width: 100%; min-width: 100%; max-width: none; flex: 1 1 100%; }
 }
