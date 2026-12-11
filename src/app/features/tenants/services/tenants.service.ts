@@ -10,6 +10,7 @@ import {
   SendTenantMessageRequest,
   Tenant,
   TenantDocument,
+  TenantInvoiceDetailsResponse,
   TenantSearchResponse,
   TenantDocumentsResponse,
   Tenancy,
@@ -67,6 +68,12 @@ export class TenantsService {
     return this.http.get<TenantDocumentsResponse>(
       `${environment.apiUrl}/tenants/${encodeURIComponent(tenantId)}/documents`,
       { params }
+    );
+  }
+
+  getInvoiceLineItems(invoiceId: string): Observable<TenantInvoiceDetailsResponse> {
+    return this.http.get<TenantInvoiceDetailsResponse>(
+      `${environment.apiUrl}/invoices/${encodeURIComponent(invoiceId)}`
     );
   }
 

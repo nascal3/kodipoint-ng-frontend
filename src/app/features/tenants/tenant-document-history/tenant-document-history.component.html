@@ -137,9 +137,19 @@
           <ng-container matColumnDef="actions">
             <th mat-header-cell *matHeaderCellDef>Action</th>
             <td mat-cell *matCellDef="let document" class="document-actions">
-              <a [href]="getDocumentUrl(document.viewUrl)" target="_blank" rel="noopener noreferrer" [attr.aria-label]="'View ' + document.documentNumber">
-                <mat-icon>visibility</mat-icon> View
-              </a>
+              @if (document.documentType === 'INVOICE') {
+                <button type="button" class="document-view-button" (click)="openInvoicePreview(document)" [attr.aria-label]="'View ' + document.documentNumber">
+                  <mat-icon>visibility</mat-icon> View
+                </button>
+              } @else if (document.documentType === 'RECEIPT') {
+                <button type="button" class="document-view-button" (click)="openReceiptPreview(document)" [attr.aria-label]="'View ' + document.documentNumber">
+                  <mat-icon>visibility</mat-icon> View
+                </button>
+              } @else {
+                <a [href]="getDocumentUrl(document.viewUrl)" target="_blank" rel="noopener noreferrer" [attr.aria-label]="'View ' + document.documentNumber">
+                  <mat-icon>visibility</mat-icon> View
+                </a>
+              }
               <button
                 type="button"
                 class="document-download-button"
@@ -178,4 +188,194 @@
       </div>
     }
   </article>
+
+  @if (selectedInvoice(); as invoice) {
+    <div class="invoice-modal-backdrop" (click)="closeInvoicePreview()" (keydown.escape)="closeInvoicePreview()">
+      <section
+        class="invoice-modal"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="invoice-modal-title"
+        cdkTrapFocus
+        [cdkTrapFocusAutoCapture]="true"
+        (click)="$event.stopPropagation()"
+      >
+        <header class="invoice-modal-header">
+          <div class="invoice-modal-icon"><mat-icon>description</mat-icon></div>
+          <div class="invoice-modal-heading">
+            <div class="invoice-modal-title-row">
+              <h2 id="invoice-modal-title">{{ invoice.documentNumber }}</h2>
+              <span class="invoice-type-badge">INVOICE</span>
+              <span class="invoice-status-badge" [ngClass]="getDocumentStatusClass(invoice.status)">{{ invoice.status }}</span>
+            </div>
+            <p>{{ tenant().name }} · {{ tenant().email }} · {{ tenant().phone }}</p>
+          </div>
+          <button type="button" class="invoice-modal-close" aria-label="Close invoice details" (click)="closeInvoicePreview()">
+            <mat-icon>close</mat-icon>
+          </button>
+        </header>
+
+        <div class="invoice-modal-body">
+          <section class="invoice-details-grid" aria-label="Invoice details">
+            <div class="invoice-detail">
+              <span>Issued date</span>
+              <strong>{{ formatDocumentDateTime(invoice.issuedAt) }}</strong>
+            </div>
+            <div class="invoice-detail">
+              <span>Due / settlement</span>
+              <strong>{{ getInvoiceSettlementLabel(invoice) }}</strong>
+            </div>
+            <div class="invoice-detail">
+              <span>Property &amp; unit</span>
+              <strong>{{ invoice.propertyName }}@if (invoice.unit) { — Unit {{ invoice.unit.toUpperCase() }} }</strong>
+            </div>
+            <div class="invoice-detail">
+              <span>Billed to</span>
+              <strong>{{ tenant().name }}</strong>
+            </div>
+          </section>
+
+          <div class="invoice-line-items" role="table" aria-label="Invoice line items">
+            <div class="invoice-line-items-header" role="row">
+              <span role="columnheader">Line item</span>
+              <span role="columnheader">Qty</span>
+              <span role="columnheader">Amount</span>
+            </div>
+            @if (invoiceLineItemsLoading()) {
+              <div class="invoice-line-item invoice-line-items-message" role="row">
+                <span role="cell">Loading line items…</span>
+                <span role="cell"></span>
+                <span role="cell"></span>
+              </div>
+            } @else if (invoiceLineItemsError()) {
+              <div class="invoice-line-item invoice-line-items-message" role="row">
+                <span role="cell">{{ invoiceLineItemsError() }}</span>
+                <span role="cell"></span>
+                <span role="cell"></span>
+              </div>
+            } @else {
+            @for (item of invoiceLineItems() ?? []; track item.id) {
+              <div class="invoice-line-item" role="row">
+                <span role="cell">{{ item.description }}</span>
+                <span role="cell">{{ item.quantity }}</span>
+                <strong role="cell">{{ formatDocumentAmount(item.totalAmount, invoice.currency) }}</strong>
+              </div>
+            } @empty {
+              <div class="invoice-line-item invoice-line-items-message" role="row">
+                <span role="cell">No line items found.</span>
+                <span role="cell"></span>
+                <span role="cell"></span>
+              </div>
+            }
+            }
+          </div>
+
+          <section class="invoice-total" aria-label="Invoice total">
+            <div>
+              <span>Invoice total</span>
+              <p>Balance due: <strong>{{ formatDocumentAmount(getInvoiceBalanceDue(invoice), invoice.currency) }}</strong></p>
+            </div>
+            <strong class="invoice-total-amount">{{ formatDocumentAmount(invoice.amount, invoice.currency) }}</strong>
+          </section>
+        </div>
+
+        <footer class="invoice-modal-footer">
+          <button type="button" class="invoice-close-button" (click)="closeInvoicePreview()">Close</button>
+          <button
+            type="button"
+            class="invoice-download-button"
+            [disabled]="downloadingDocumentId() === invoice.id"
+            (click)="downloadDocument(invoice)"
+          >
+            <mat-icon>{{ downloadingDocumentId() === invoice.id ? 'hourglass_top' : 'download' }}</mat-icon>
+            {{ downloadingDocumentId() === invoice.id ? 'Preparing PDF…' : 'Download PDF' }}
+          </button>
+        </footer>
+      </section>
+    </div>
+  }
+
+  @if (selectedReceipt(); as receipt) {
+    <div class="invoice-modal-backdrop" (click)="closeReceiptPreview()" (keydown.escape)="closeReceiptPreview()">
+      <section
+        class="invoice-modal receipt-modal"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="receipt-modal-title"
+        cdkTrapFocus
+        [cdkTrapFocusAutoCapture]="true"
+        (click)="$event.stopPropagation()"
+      >
+        <header class="invoice-modal-header">
+          <div class="invoice-modal-icon receipt-modal-icon"><mat-icon>receipt</mat-icon></div>
+          <div class="invoice-modal-heading">
+            <div class="invoice-modal-title-row">
+              <h2 id="receipt-modal-title">{{ receipt.documentNumber }}</h2>
+              <span class="invoice-type-badge receipt-type-badge">RECEIPT</span>
+              <span class="invoice-status-badge receipt-status-badge">{{ receipt.status }}</span>
+            </div>
+            <p>{{ tenant().name }} · {{ tenant().email }} · {{ tenant().phone }}</p>
+          </div>
+          <button type="button" class="invoice-modal-close" aria-label="Close receipt details" (click)="closeReceiptPreview()">
+            <mat-icon>close</mat-icon>
+          </button>
+        </header>
+
+        <div class="invoice-modal-body">
+          <section class="invoice-details-grid" aria-label="Receipt details">
+            <div class="invoice-detail">
+              <span>Payment date</span>
+              <strong>{{ formatDocumentDateTime(receipt.issuedAt) }}</strong>
+            </div>
+            <div class="invoice-detail">
+              <span>Payment method</span>
+              <strong>{{ formatPaymentMethod(receipt.paymentMethod) }}</strong>
+            </div>
+            <div class="invoice-detail">
+              <span>Transaction reference</span>
+              <strong>{{ receipt.referenceNumber || 'Not provided' }}</strong>
+            </div>
+            <div class="invoice-detail">
+              <span>Applied to invoice</span>
+              <strong class="receipt-related-invoice">{{ receipt.relatedInvoiceNumber || 'Not linked to an invoice' }}</strong>
+            </div>
+          </section>
+
+          <div class="invoice-line-items receipt-allocation-items" role="table" aria-label="Receipt allocations">
+            <div class="invoice-line-items-header" role="row">
+              <span role="columnheader">Invoice #</span>
+              <span role="columnheader">Allocation note</span>
+              <span role="columnheader">Amount settled</span>
+            </div>
+            <div class="invoice-line-item" role="row">
+              <span role="cell">{{ receipt.relatedInvoiceNumber || 'Unallocated' }}</span>
+              <span role="cell">{{ receipt.description || 'Payment received' }}</span>
+              <strong role="cell">{{ formatDocumentAmount(receipt.amount, receipt.currency) }}</strong>
+            </div>
+          </div>
+
+          <section class="invoice-total receipt-total" aria-label="Total receipted">
+            <div>
+              <span>Total receipted</span>
+              <p>Settled via {{ receipt.referenceNumber || formatPaymentMethod(receipt.paymentMethod) }}</p>
+            </div>
+            <strong class="invoice-total-amount">{{ formatDocumentAmount(receipt.amount, receipt.currency) }}</strong>
+          </section>
+        </div>
+
+        <footer class="invoice-modal-footer">
+          <button type="button" class="invoice-close-button" (click)="closeReceiptPreview()">Close</button>
+          <button
+            type="button"
+            class="invoice-download-button"
+            [disabled]="downloadingDocumentId() === receipt.id"
+            (click)="downloadDocument(receipt)"
+          >
+            <mat-icon>{{ downloadingDocumentId() === receipt.id ? 'hourglass_top' : 'download' }}</mat-icon>
+            {{ downloadingDocumentId() === receipt.id ? 'Preparing PDF…' : 'Download PDF' }}
+          </button>
+        </footer>
+      </section>
+    </div>
+  }
 </section>
