@@ -1,6 +1,7 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, EventEmitter, OnInit, Output, inject, input, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, EventEmitter, OnInit, Output, computed, inject, input, signal } from '@angular/core';
 import { CommonModule, DOCUMENT } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { Router } from '@angular/router';
 import { PageEvent } from '@angular/material/paginator';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { EMPTY, Subject, catchError, debounceTime, switchMap } from 'rxjs';
@@ -8,6 +9,7 @@ import { MATERIAL_MODULES } from '@app/shared/material.imports';
 import { PropertyItem, PropertyTenant, PropertyTenantsResponse } from '@app/features/properties/models/properties.models';
 import { PropertyService } from '@app/features/properties/services/properties.service';
 import { SnackbarService } from '@app/shared/components/snackbar/snackbar.service';
+import { ThemeService } from '@app/core/services/theme.service';
 
 interface TenantRequest {
   page: number;
@@ -26,8 +28,10 @@ interface TenantRequest {
 export class PropertyTenantsModalComponent implements OnInit {
   private readonly propertyService = inject(PropertyService);
   private readonly snackbarService = inject(SnackbarService);
+  private readonly themeService = inject(ThemeService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly document = inject(DOCUMENT);
+  private readonly router = inject(Router);
   private readonly requests = new Subject<TenantRequest>();
   private readonly searchChanges = new Subject<void>();
   private scrollContainer: HTMLElement | null = null;
@@ -49,7 +53,7 @@ export class PropertyTenantsModalComponent implements OnInit {
   readonly searchQuery = signal('');
   readonly isLoading = signal(true);
   readonly error = signal('');
-  readonly isLightTheme = signal(false);
+  readonly isLightTheme = computed(() => !this.themeService.darkMode());
   readonly pageSizes = [5, 10, 25, 50];
   readonly displayedColumns = ['tenant', 'phone', 'unit', 'movedIn', 'monthlyRent', 'status'];
 
@@ -95,10 +99,6 @@ export class PropertyTenantsModalComponent implements OnInit {
     this.searchChanges.next();
   }
 
-  toggleTheme(): void {
-    this.isLightTheme.update((light) => !light);
-  }
-
   retry(): void {
     this.loadTenants(this.pagination().page, this.pagination().limit);
   }
@@ -107,6 +107,12 @@ export class PropertyTenantsModalComponent implements OnInit {
     if (this.isLoading()) return;
     const page = event.pageSize === this.pagination().limit ? event.pageIndex + 1 : 1;
     this.loadTenants(page, event.pageSize);
+  }
+
+  goToTenant(tenant: PropertyTenant): void {
+    const name = `${tenant.firstName ?? ''} ${tenant.lastName ?? ''}`.trim();
+    this.closed.emit();
+    this.router.navigate(['/tenants'], { queryParams: { search: name } });
   }
 
   getInitials(tenant: PropertyTenant): string {

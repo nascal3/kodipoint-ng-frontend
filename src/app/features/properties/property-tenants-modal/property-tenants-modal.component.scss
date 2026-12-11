@@ -202,6 +202,17 @@
 .tenant-avatar.purple { color: #c4a6ff; background: rgba(139, 92, 246, 0.18); border-color: rgba(139, 92, 246, 0.56); }
 .tenant-avatar.rose { color: #ff91a7; background: rgba(244, 63, 94, 0.17); border-color: rgba(244, 63, 94, 0.55); }
 .tenant-name { font-weight: 700; }
+.tenant-name-link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+
+  &:hover { text-decoration: underline; }
+}
 .tenant-phone { color: #c4cfdd !important; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
 .tenant-rent { font-weight: 700; text-align: right; }
 .tenant-status {
@@ -226,6 +237,16 @@
 .tenant-status .status-dot { width: 8px; height: 8px; flex-basis: 8px; }
 .tenant-status.status-notice { color: #fbbf24; background: rgba(245, 158, 11, 0.13); border-color: rgba(245, 158, 11, 0.4); --mdc-chip-elevated-container-color: rgba(245, 158, 11, 0.13); --mdc-chip-label-text-color: #fbbf24; --mdc-chip-outline-color: rgba(245, 158, 11, 0.4); }
 .tenant-status.status-inactive { color: #94a3b8; background: rgba(148, 163, 184, 0.12); border-color: rgba(148, 163, 184, 0.3); --mdc-chip-elevated-container-color: rgba(148, 163, 184, 0.12); --mdc-chip-label-text-color: #94a3b8; --mdc-chip-outline-color: rgba(148, 163, 184, 0.3); }
+:host ::ng-deep .tenant-table .tenant-status.status-active {
+  color: #10c99a;
+  background: rgba(5, 150, 105, 0.18);
+  border-color: rgba(16, 201, 154, 0.42);
+  --mdc-chip-elevated-container-color: rgba(5, 150, 105, 0.18);
+  --mdc-chip-label-text-color: #10c99a;
+  --mdc-chip-outline-color: rgba(16, 201, 154, 0.42);
+}
+:host ::ng-deep .tenant-table .tenant-status.status-active .mdc-evolution-chip__text-label { color: #10c99a !important; }
+:host ::ng-deep .tenant-table .tenant-status.status-active .status-dot { background-color: #10c99a; }
 .table-message { display: flex; min-height: 150px; align-items: center; justify-content: center; gap: 12px; padding: 24px; color: var(--tenant-muted); text-align: center; }
 .error-message { color: #fca5a5 !important; }
 .retry-button { margin-left: 10px; }

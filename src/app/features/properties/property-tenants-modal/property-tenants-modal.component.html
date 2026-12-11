@@ -34,7 +34,7 @@
           matInput
           id="tenant-search-input"
           type="search"
-          placeholder="Filter by tenant Name or Phone Number"
+          placeholder="Filter by Tenant Name or Phone Number"
           aria-label="Search tenants by Name or Phone Number"
           [ngModel]="searchQuery()"
           (ngModelChange)="onSearchChange($event)"
@@ -59,7 +59,9 @@
             <td mat-cell *matCellDef="let tenant; let index = index">
               <div class="tenant-name-cell">
                 <span class="tenant-avatar" [ngClass]="getAvatarColor(index)">{{ getInitials(tenant) }}</span>
-                <span class="tenant-name">{{ tenant.firstName }} {{ tenant.lastName }}</span>
+                <button type="button" class="tenant-name tenant-name-link" (click)="goToTenant(tenant)">
+                  {{ tenant.firstName }} {{ tenant.lastName }}
+                </button>
               </div>
             </td>
           </ng-container>
