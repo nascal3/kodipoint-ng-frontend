@@ -54,12 +54,19 @@
   text-decoration: none;
 }
 
+.brand img {
+  height: 54px;
+  width: auto;
+}
+
 .brand-logo {
   width: 29px;
   height: 33px;
 }
 
 .brand-name {
+  position: relative;
+  left: -25px;
   font-size: 19px;
   font-weight: 800;
   letter-spacing: -0.02em;

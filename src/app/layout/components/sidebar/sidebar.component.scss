@@ -108,11 +108,17 @@
 }
 
 .brand-name {
+  position: relative;
+  left: -25px;
   font-size: 19px;
   font-weight: 800;
   letter-spacing: -0.02em;
   color: #0f172a;
   line-height: 1;
+
+  span {
+    color: #5043e8;
+  }
 }
 
 .toggle-btn {
