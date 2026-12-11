@@ -82,6 +82,12 @@
   </section>
 
   <!-- Search, Filter & Actions Section -->
+  @if (selectedDocumentsTenant(); as documentTenant) {
+    <app-tenant-document-history
+      [tenant]="documentTenant"
+      (closed)="closeTenantDocuments()"
+    />
+  } @else {
   <section class="table-section" aria-label="Tenants List">
     <div class="table-card">
       <div class="controls-toolbar" aria-label="Search and Filter Tenants">
@@ -222,7 +228,7 @@
           <ng-container matColumnDef="actions">
             <th mat-header-cell *matHeaderCellDef>Actions</th>
             <td mat-cell *matCellDef="let tenant">
-              <button mat-icon-button class="action-btn" aria-label="View tenant ledger" matTooltip="View tenant ledger">
+              <button mat-icon-button class="action-btn" aria-label="View tenant documents" matTooltip="View tenant documents" (click)="openTenantDocuments(tenant)">
                 <mat-icon>receipt_long</mat-icon>
               </button>
               <button mat-icon-button class="action-btn" aria-label="Message tenant" matTooltip="Message tenant"
@@ -370,6 +376,7 @@
       </div>
     </div>
   </section>
+  }
 
   @if (isTenantRegistrationOpen()) {
     <app-register-tenant-modal

@@ -10,6 +10,7 @@ import {
   SendTenantMessageRequest,
   Tenant,
   TenantSearchResponse,
+  TenantDocumentsResponse,
   Tenancy,
   TenantsResponse,
   TenanciesResponse,
@@ -39,6 +40,33 @@ export class TenantsService {
 
   getTenantById(id: string): Observable<Tenant> {
     return this.http.get<Tenant>(`${environment.apiUrl}/tenants/${id}`);
+  }
+
+  getTenantDocuments(
+    tenantId: string,
+    filters: {
+      documentType: string;
+      documentNumber: string;
+      fromDate: string;
+      toDate: string;
+      page: number;
+      limit: number;
+    }
+  ): Observable<TenantDocumentsResponse> {
+    const params = new HttpParams()
+      .set('documentType', filters.documentType)
+      .set('documentNumber', filters.documentNumber)
+      .set('fromDate', filters.fromDate)
+      .set('toDate', filters.toDate)
+      .set('orderBy', 'createdAt')
+      .set('sortOrder', 'DESC')
+      .set('page', filters.page)
+      .set('limit', filters.limit);
+
+    return this.http.get<TenantDocumentsResponse>(
+      `${environment.apiUrl}/tenants/${encodeURIComponent(tenantId)}/documents`,
+      { params }
+    );
   }
 
   searchTenants(query: string, page: number = 1, limit: number = 10): Observable<TenantSearchResponse> {

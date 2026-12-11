@@ -7,6 +7,7 @@ import { MATERIAL_MODULES } from '@app/shared/material.imports';
 import { SnackbarService } from '@app/shared/components/snackbar/snackbar.service';
 import { TenantsService } from './services/tenants.service';
 import { TenantItem, Tenant, Tenancy } from './models/tenants.interface';
+import { TenantDocumentHistoryComponent } from './tenant-document-history/tenant-document-history.component';
 import { RegisterTenantModalComponent } from './register-tenant-modal/register-tenant-modal.component';
 import { EditTenantModalComponent } from './edit-tenant-modal/edit-tenant-modal.component';
 import {
@@ -25,6 +26,7 @@ import { BulkSendTenantModalComponent } from './bulk-send-tenant-modal/bulk-send
     EditTenantModalComponent,
     SendTenantMessageModalComponent,
     BulkSendTenantModalComponent,
+    TenantDocumentHistoryComponent,
     ...MATERIAL_MODULES,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -73,6 +75,7 @@ export class TenantsComponent implements OnInit {
   readonly sendingTenantMessage = signal(false);
   readonly isBulkSendOpen = signal(false);
   readonly expandedTenantId = signal<string | null>(null);
+  readonly selectedDocumentsTenant = signal<TenantItem | null>(null);
   readonly unassigningTenancy = signal<{ tenancy: Tenancy; tenantName: string } | null>(null);
   readonly isUnassigning = signal(false);
   readonly unassignError = signal('');
@@ -272,6 +275,14 @@ export class TenantsComponent implements OnInit {
 
   openTenantMessage(tenant: TenantItem): void {
     this.messagingTenant.set(tenant);
+  }
+
+  openTenantDocuments(tenant: TenantItem): void {
+    this.selectedDocumentsTenant.set(tenant);
+  }
+
+  closeTenantDocuments(): void {
+    this.selectedDocumentsTenant.set(null);
   }
 
   closeTenantMessage(): void {
