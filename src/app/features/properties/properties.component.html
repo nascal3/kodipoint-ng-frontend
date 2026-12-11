@@ -328,21 +328,26 @@
             <div class="property-card-actions">
               <!-- Tenant Avatar Stack -->
               <div class="tenant-stack-row">
-                <div class="avatar-stack">
+                <button
+                  type="button"
+                  class="avatar-stack"
+                  [attr.aria-label]="`View ${property.occupiedUnits} tenants for ${property.name}`"
+                  (click)="openTenantsModal(property)"
+                >
                   @if (property.occupiedUnits > 0) {
                     @for (avatar of getTenantAvatars(property); track $index) {
                       <img
                         [src]="avatar"
-                        alt="Tenant"
+                        alt=""
                         class="tenant-avatar"
                         loading="lazy"
                       />
                     }
                   }
-                  <div class="avatar-counter">
+                  <span class="avatar-counter" aria-hidden="true">
                     {{ property.occupiedUnits > 99 ? '+99' : property.occupiedUnits }}
-                  </div>
-                </div>
+                  </span>
+                </button>
 
               </div>
 
@@ -449,6 +454,10 @@
     (addUnitRequested)="addUnitFromUnitsModal()"
     (tenantAssigned)="onTenantAssigned()"
   />
+}
+
+@if (tenantModalProperty(); as property) {
+  <app-property-tenants-modal [property]="property" (closed)="closeTenantsModal()" />
 }
 
 @if (isAddUnitModalOpen() && selectedProperty(); as property) {

@@ -12,6 +12,7 @@ import { PropertyChargesModalComponent } from '@app/features/properties/property
 import { EditPropertyModalComponent } from '@app/features/properties/edit-property-modal/edit-property-modal.component';
 import { AddPropertyUnitModalComponent } from '@app/features/properties/add-property-unit-modal/add-property-unit-modal.component';
 import { PropertyUnitsModalComponent } from '@app/features/properties/property-units-modal/property-units-modal.component';
+import { PropertyTenantsModalComponent } from '@app/features/properties/property-tenants-modal/property-tenants-modal.component';
 import { SnackbarService } from '@app/shared/components/snackbar/snackbar.service';
 
 @Component({
@@ -26,6 +27,7 @@ import { SnackbarService } from '@app/shared/components/snackbar/snackbar.servic
     EditPropertyModalComponent,
     AddPropertyUnitModalComponent,
     PropertyUnitsModalComponent,
+    PropertyTenantsModalComponent,
     NgOptimizedImage,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -109,6 +111,7 @@ export class PropertiesComponent implements OnInit {
   readonly isEditPropertyModalOpen = signal(false);
   readonly isAddUnitModalOpen = signal(false);
   readonly isUnitsModalOpen = signal(false);
+  readonly tenantModalProperty = signal<PropertyItem | null>(null);
   readonly selectedPropertyId = signal('');
   readonly selectedProperty = signal<PropertyItem | null>(null);
   readonly unitsModalProperty = signal<PropertyItem | null>(null);
@@ -233,6 +236,14 @@ export class PropertiesComponent implements OnInit {
   closeUnitsModal(): void {
     this.isUnitsModalOpen.set(false);
     this.unitsModalProperty.set(null);
+  }
+
+  openTenantsModal(property: PropertyItem): void {
+    this.tenantModalProperty.set(property);
+  }
+
+  closeTenantsModal(): void {
+    this.tenantModalProperty.set(null);
   }
 
   addUnitFromUnitsModal(): void {

@@ -188,6 +188,31 @@ export interface PropertyUnitsResponse {
   };
 }
 
+export interface PropertyTenant {
+  tenantId: string;
+  firstName: string;
+  lastName: string;
+  phone: string;
+  unit: string;
+  movedIn: string;
+  monthlyRent: number;
+  status: string;
+}
+
+export interface PropertyTenantsResponse {
+  property: Pick<PropertyItem, 'id' | 'name' | 'addressLine1' | 'addressLine2' | 'city' | 'state' | 'postalCode' | 'currency'>;
+  activeCount: number;
+  data: PropertyTenant[];
+  pagination: {
+    page: number;
+    limit: number;
+    totalCount: number;
+    totalPages: number;
+    hasNextPage: boolean;
+    hasPreviousPage: boolean;
+  };
+}
+
 export interface UpdatePropertyCharge {
   name?: string;
   description?: string | null;

@@ -1,8 +1,9 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, computed, inject, OnInit, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { ActivatedRoute } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { debounceTime, finalize, Subject } from 'rxjs';
+import { debounceTime, finalize, skip, Subject } from 'rxjs';
 import { MATERIAL_MODULES } from '@app/shared/material.imports';
 import { SnackbarService } from '@app/shared/components/snackbar/snackbar.service';
 import { TenantsService } from './services/tenants.service';
@@ -38,6 +39,7 @@ export class TenantsComponent implements OnInit {
   private readonly destroyRef = inject(DestroyRef);
   private readonly tenantsService = inject(TenantsService);
   private readonly snackbarService = inject(SnackbarService);
+  private readonly route = inject(ActivatedRoute);
   private readonly searchChanges = new Subject<string>();
   readonly tenants = signal<TenantItem[]>([]);
   readonly isLoading = signal(false);
@@ -221,6 +223,20 @@ export class TenantsComponent implements OnInit {
   }
 
   ngOnInit(): void {
+    const initialSearch = this.route.snapshot.queryParamMap.get('search') ?? '';
+    if (initialSearch) {
+      this.searchQuery.set(initialSearch);
+    }
+
+    this.route.queryParamMap
+      .pipe(skip(1), takeUntilDestroyed(this.destroyRef))
+      .subscribe((params) => {
+        const search = params.get('search') ?? '';
+        if (search !== this.searchQuery()) {
+          this.searchQuery.set(search);
+          this.resetPageAndLoad();
+        }
+      });
     this.searchChanges
       .pipe(debounceTime(300), takeUntilDestroyed(this.destroyRef))
       .subscribe(() => {
