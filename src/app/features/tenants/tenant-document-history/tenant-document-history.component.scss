@@ -31,12 +31,12 @@
 }
 
 :host-context(html.dark-theme) .documents-card {
-  --documents-surface: #1e293b;
-  --documents-surface-raised: #172235;
+  --documents-surface: #0f1d30;
+  --documents-surface-raised: #14243a;
   --documents-border: #1d2b40;
-  --documents-summary-border: #2e3c4f;
-  --documents-text: #f8fafc;
-  --documents-muted: #94a3b8;
+  --documents-summary-border: #294056;
+  --documents-text: #e2e8f0;
+  --documents-muted: #8492a8;
 
   box-shadow: 0 2px 8px rgba(0, 0, 0, .16);
 }
@@ -262,7 +262,6 @@
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 12px;
   padding: 14px 0 16px;
-  border-bottom: 1px solid var(--documents-border);
 }
 
 .document-summary-card {
@@ -347,6 +346,29 @@
   padding: 12px 10px;
   border-bottom: 1px solid var(--documents-border);
   font-size: 12px;
+}
+
+:host-context(html.dark-theme) .documents-table {
+  ::ng-deep .mat-mdc-header-row {
+    background: #14243a;
+  }
+
+  ::ng-deep .mat-mdc-header-cell {
+    border-bottom-color: #1d2b40;
+    color: #8492a8;
+  }
+
+  ::ng-deep .mat-mdc-row {
+    border-bottom-color: #1d2b40;
+
+    &:hover {
+      background: #14243a;
+    }
+  }
+
+  ::ng-deep .mat-mdc-cell {
+    color: #cbd5e1;
+  }
 }
 
 .document-issued-date,
