@@ -12,6 +12,7 @@ import {
   PropertiesResponse,
   Country,
   PropertyChargesResponse,
+  PropertyTenantsResponse,
   PropertyUnitsResponse,
   UpdatePropertyCharge,
   UpdatePropertyUnitRequest,
@@ -111,6 +112,23 @@ export class PropertyService {
     );
 
     return this.http.get<PropertyUnitsResponse>(`${environment.apiUrl}/properties/units`, { params: filteredParams });
+  }
+
+  getPropertyTenants(
+    propertyId: string,
+    page: number = 1,
+    limit: number = 10,
+    search = ''
+  ): Observable<PropertyTenantsResponse> {
+    let params = new HttpParams()
+      .set('page', page)
+      .set('limit', limit);
+    if (search.trim()) params = params.set('search', search.trim());
+
+    return this.http.get<PropertyTenantsResponse>(
+      `${environment.apiUrl}/properties/${encodeURIComponent(propertyId)}/tenants`,
+      { params }
+    );
   }
 
   updatePropertyCharge(chargeId: string, updates: UpdatePropertyCharge): Observable<void> {

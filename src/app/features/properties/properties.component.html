@@ -339,9 +339,14 @@
                       />
                     }
                   }
-                  <div class="avatar-counter">
+                  <button
+                    type="button"
+                    class="avatar-counter"
+                    [attr.aria-label]="`View ${property.occupiedUnits} tenants for ${property.name}`"
+                    (click)="openTenantsModal(property)"
+                  >
                     {{ property.occupiedUnits > 99 ? '+99' : property.occupiedUnits }}
-                  </div>
+                  </button>
                 </div>
 
               </div>
@@ -449,6 +454,10 @@
     (addUnitRequested)="addUnitFromUnitsModal()"
     (tenantAssigned)="onTenantAssigned()"
   />
+}
+
+@if (tenantModalProperty(); as property) {
+  <app-property-tenants-modal [property]="property" (closed)="closeTenantsModal()" />
 }
 
 @if (isAddUnitModalOpen() && selectedProperty(); as property) {
