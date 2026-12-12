@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, inject, OnInit, signal } from '@angular/core';
-import { SnackbarService } from '../../shared/components/snackbar/snackbar.service';
+import { SnackbarService } from '@app/shared/components/snackbar/snackbar.service';
 import { FinancialChartComponent } from './components/financial-chart/financial-chart.component';
 import { InvoiceTableComponent } from './components/invoice-table/invoice-table.component';
 import { TotalRentOwedCardComponent } from './components/total-rent-owed-card/total-rent-owed-card.component';
@@ -43,12 +43,12 @@ export class DashboardComponent implements OnInit {
         this.portfolioOccupancyFooter.set(`${occupancyPercentage}% occupied`);
         this.portfolioOccupancyLoading.set(false);
       },
-      error: () => {
+      error: (error) => {
         this.portfolioOccupancyValue.set('--');
         this.portfolioOccupancyUnit.set('/ -- Units');
         this.portfolioOccupancyFooter.set('Occupancy unavailable');
         this.portfolioOccupancyLoading.set(false);
-        this.snackbarService.error('Failed to load portfolio occupancy.');
+        this.snackbarService.error(error?.error?.message || 'Failed to load portfolio occupancy.');
       },
     });
 
@@ -73,13 +73,13 @@ export class DashboardComponent implements OnInit {
           maximumFractionDigits: 2,
         }).format(Number(summary.totalOwed));
 
-        this.totalRentOwed.set(`KES ${amount}`);
+        this.totalRentOwed.set(`${summary.currency ?? '--'} ${amount}`);
         this.totalRentOwedLoading.set(false);
       },
-      error: () => {
+      error: (error) => {
         this.totalRentOwed.set('--');
         this.totalRentOwedLoading.set(false);
-        this.snackbarService.error('Failed to load total rent owed.');
+        this.snackbarService.error(error?.error?.message || 'Failed to load total rent owed.');
       },
     });
 
@@ -90,13 +90,13 @@ export class DashboardComponent implements OnInit {
           maximumFractionDigits: 2,
         }).format(Number(summary.totalIncome));
 
-        this.totalRemittance.set(`KES ${amount}`);
+        this.totalRemittance.set(`${summary.currency ?? '--'} ${amount}`);
         this.totalRemittanceLoading.set(false);
       },
-      error: () => {
+      error: (error) => {
         this.totalRemittance.set('--');
         this.totalRemittanceLoading.set(false);
-        this.snackbarService.error('Failed to load total remittance.');
+        this.snackbarService.error(error?.error?.message || 'Failed to load total remittance.');
       },
     });
   }
