@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, OnInit, computed, inject, signal } from '@angular/core';
+import { DatePipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { PageEvent } from '@angular/material/paginator';
@@ -18,7 +19,7 @@ interface MembersQuery {
 @Component({
   selector: 'app-members-permissions-settings',
   standalone: true,
-  imports: [...MATERIAL_MODULES],
+  imports: [...MATERIAL_MODULES, DatePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './members-permissions-settings.component.html',
   styleUrl: './members-permissions-settings.component.scss',
