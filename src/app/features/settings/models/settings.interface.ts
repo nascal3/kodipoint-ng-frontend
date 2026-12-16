@@ -53,3 +53,34 @@ export interface UpdateOrganizationRequest {
   billingEmail: string;
   billingAddress: string;
 }
+
+export interface OrganizationMember {
+  id: string;
+  organizationId: string;
+  userId: string;
+  isOwner: boolean;
+  status: string;
+  createdAt: string;
+  updatedAt: string;
+  user: {
+    id: string;
+    email: string;
+    firstName: string;
+    lastName: string;
+    phone: string | null;
+    status: string;
+  };
+  permissions: string[];
+}
+
+export interface OrganizationMembersResponse {
+  data: OrganizationMember[];
+  pagination: {
+    page: number;
+    limit: number;
+    total: number;
+    totalPages: number;
+    hasNextPage: boolean;
+    hasPreviousPage: boolean;
+  };
+}

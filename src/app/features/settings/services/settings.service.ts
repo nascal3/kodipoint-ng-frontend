@@ -1,5 +1,5 @@
 import {inject, Injectable, signal, computed} from '@angular/core';
-import {HttpClient} from '@angular/common/http';
+import {HttpClient, HttpParams} from '@angular/common/http';
 import {environment} from '../../../../environments/environment';
 import {Observable, tap} from 'rxjs';
 import {
@@ -7,6 +7,7 @@ import {
   UpdateProfileRequest,
   ChangePasswordRequest,
   OrganizationResponse,
+  OrganizationMembersResponse,
   UpdateOrganizationRequest,
 } from '../models/settings.interface';
 
@@ -64,5 +65,19 @@ export class SettingsService {
     return this.http.patch<OrganizationResponse>(`${this.apiUrl}/organizations/current`, data).pipe(
       tap((org) => this.organization.set(org)),
     );
+  }
+
+  getOrganizationMembers(
+    search: string,
+    page: number = 1,
+    limit: number = 10,
+  ): Observable<OrganizationMembersResponse> {
+    let params = new HttpParams().set('page', page).set('limit', limit);
+    const query = search.trim();
+    if (query) {
+      params = params.set('search', query);
+    }
+
+    return this.http.get<OrganizationMembersResponse>(`${this.apiUrl}/organizations/members`, { params });
   }
 }

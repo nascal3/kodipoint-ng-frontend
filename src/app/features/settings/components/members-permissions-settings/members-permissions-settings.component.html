@@ -1,0 +1,144 @@
+<section class="members-panel" aria-label="Members and permissions">
+  <header class="members-header">
+    <div class="heading-copy">
+      <h1>
+        <mat-icon class="material-symbol" aria-hidden="true">groups</mat-icon>
+        <span>Members &amp; Permissions</span>
+        <span class="member-count">{{ pagination().total }} total</span>
+      </h1>
+      <p>All active and inactive organization members and their assigned access permissions.</p>
+    </div>
+    <button
+      mat-flat-button
+      type="button"
+      class="add-member-button"
+      disabled
+      matTooltip="Adding members is not available yet.">
+      <mat-icon class="material-symbol" aria-hidden="true">person_add</mat-icon>
+      <span>Add Member</span>
+    </button>
+  </header>
+
+  @if (isLoading()) {
+    <mat-progress-bar mode="indeterminate" aria-label="Loading members" />
+  }
+
+  <div class="members-toolbar">
+    <mat-form-field class="member-search" appearance="outline" subscriptSizing="dynamic">
+      <mat-icon class="material-symbol" matPrefix aria-hidden="true">search</mat-icon>
+      <input
+        matInput
+        type="search"
+        aria-label="Filter members by name or phone number"
+        placeholder="Filter by member Name or Phone Number..."
+        [value]="search()"
+        (input)="onSearchInput($event)" />
+      @if (search()) {
+        <button
+          mat-icon-button
+          matSuffix
+          type="button"
+          aria-label="Clear member search"
+          (click)="clearSearch()">
+          <mat-icon class="material-symbol" aria-hidden="true">close</mat-icon>
+        </button>
+      }
+    </mat-form-field>
+    <span class="range-label" aria-live="polite">{{ rangeLabel() }}</span>
+  </div>
+
+  @if (hasError()) {
+    <div class="empty-state" role="alert">
+      <mat-icon class="material-symbol" aria-hidden="true">error_outline</mat-icon>
+      <p>Members could not be loaded.</p>
+      <button mat-stroked-button type="button" (click)="retry()">Try again</button>
+    </div>
+  } @else {
+    <div class="table-scroll" [attr.aria-busy]="isLoading()">
+      <table class="members-table">
+        <thead>
+          <tr>
+            <th scope="col">Member</th>
+            <th scope="col">Phone number</th>
+            <th scope="col">Status</th>
+            <th scope="col" class="permissions-heading">Permissions</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (member of members(); track member.id) {
+            <tr>
+              <td>
+                <div class="member-cell">
+                  <span class="member-avatar" aria-hidden="true">{{ memberInitials(member) }}</span>
+                  <span class="member-details">
+                    <strong>
+                      {{ memberName(member) }}
+                      @if (member.isOwner) {
+                        <span class="owner-label">Owner</span>
+                      }
+                    </strong>
+                    <span>{{ member.user.email }}</span>
+                  </span>
+                </div>
+              </td>
+              <td class="phone-cell">{{ member.user.phone || '—' }}</td>
+              <td>
+                <span
+                  class="status-pill"
+                  [class.status-active]="member.status === 'ACTIVE'"
+                  [class.status-inactive]="member.status !== 'ACTIVE'">
+                  <span class="status-dot" aria-hidden="true"></span>
+                  {{ member.status }}
+                </span>
+              </td>
+              <td class="permissions-cell">
+                <button
+                  mat-stroked-button
+                  type="button"
+                  class="permissions-button"
+                  [matMenuTriggerFor]="permissionsMenu"
+                  [attr.aria-label]="'View permissions for ' + memberName(member)">
+                  <mat-icon class="material-symbol" aria-hidden="true">admin_panel_settings</mat-icon>
+                  <span>Permissions</span>
+                  <span class="permission-count">{{ member.permissions.length }}</span>
+                </button>
+                <mat-menu #permissionsMenu="matMenu" class="permissions-menu">
+                  @if (member.permissions.length) {
+                    @for (permission of member.permissions; track permission) {
+                      <button mat-menu-item disabled>
+                        <mat-icon class="material-symbol" aria-hidden="true">key</mat-icon>
+                        <span>{{ permission }}</span>
+                      </button>
+                    }
+                  } @else {
+                    <button mat-menu-item disabled>No permissions assigned</button>
+                  }
+                </mat-menu>
+              </td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="4">
+                <div class="empty-state">
+                  <mat-icon class="material-symbol" aria-hidden="true">person_search</mat-icon>
+                  <p>{{ isLoading() ? 'Loading members...' : 'No members found.' }}</p>
+                </div>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <mat-paginator
+      class="members-paginator"
+      aria-label="Members pagination"
+      [length]="pagination().total"
+      [pageIndex]="pagination().page - 1"
+      [pageSize]="pagination().limit"
+      [pageSizeOptions]="[5, 10, 25]"
+      [disabled]="isLoading()"
+      [showFirstLastButtons]="true"
+      (page)="onPageChange($event)" />
+  }
+</section>
