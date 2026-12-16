@@ -68,7 +68,7 @@ export class AddOrganizationMemberModalComponent {
 
   readonly detailsForm = this.formBuilder.nonNullable.group({
     email: ['', [Validators.required, Validators.email]],
-    phone: [''],
+    phone: ['', [Validators.required, Validators.pattern(/^\+\d[\d\s-]{6,17}$/)]],
     firstName: ['', [Validators.required, Validators.pattern(/\S/)]],
     lastName: ['', [Validators.required, Validators.pattern(/\S/)]],
     password: ['', [Validators.required, Validators.minLength(8)]],
@@ -81,19 +81,22 @@ export class AddOrganizationMemberModalComponent {
     }
 
     this.userMode.set(mode);
-    const { firstName, lastName, password } = this.detailsForm.controls;
+    const { firstName, lastName, password, phone } = this.detailsForm.controls;
     if (mode === 'new') {
       firstName.setValidators([Validators.required, Validators.pattern(/\S/)]);
       lastName.setValidators([Validators.required, Validators.pattern(/\S/)]);
       password.setValidators([Validators.required, Validators.minLength(8)]);
+      phone.setValidators([Validators.required, Validators.pattern(/^\+\d[\d\s-]{6,17}$/)]);
     } else {
       firstName.clearValidators();
       lastName.clearValidators();
       password.clearValidators();
+      phone.clearValidators();
     }
     firstName.updateValueAndValidity();
     lastName.updateValueAndValidity();
     password.updateValueAndValidity();
+    phone.updateValueAndValidity();
   }
 
   continueFromDetails(): void {

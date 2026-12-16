@@ -69,7 +69,12 @@
           <mat-form-field appearance="outline" subscriptSizing="fixed">
             <mat-label>Phone Number</mat-label>
             <mat-icon class="material-symbol" matPrefix aria-hidden="true">call</mat-icon>
-            <input matInput type="tel" formControlName="phone" autocomplete="tel" />
+            <input matInput type="tel" formControlName="phone" autocomplete="tel" required />
+            @if (detailsForm.controls.phone.hasError('required')) {
+              <mat-error>Phone number is required.</mat-error>
+            } @else if (detailsForm.controls.phone.hasError('pattern')) {
+              <mat-error>Enter a valid phone number (e.g. +254712345678).</mat-error>
+            }
           </mat-form-field>
 
           <mat-form-field appearance="outline" subscriptSizing="fixed">

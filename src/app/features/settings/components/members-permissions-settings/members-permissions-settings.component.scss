@@ -176,6 +176,36 @@
   font-weight: 700;
 }
 
+.member-avatar.avatar-0 {
+  border-color: #976b17;
+  background: #3a321b;
+  color: #f4c450;
+}
+
+.member-avatar.avatar-1 {
+  border-color: rgba(96, 165, 250, 0.5);
+  background: rgba(59, 130, 246, 0.16);
+  color: #7db3ff;
+}
+
+.member-avatar.avatar-2 {
+  border-color: rgba(52, 211, 153, 0.5);
+  background: rgba(16, 185, 129, 0.15);
+  color: #4ade80;
+}
+
+.member-avatar.avatar-3 {
+  border-color: rgba(167, 139, 250, 0.55);
+  background: rgba(139, 92, 246, 0.18);
+  color: #c4b5fd;
+}
+
+.member-avatar.avatar-4 {
+  border-color: rgba(251, 113, 133, 0.55);
+  background: rgba(244, 63, 94, 0.17);
+  color: #fb8fa3;
+}
+
 .member-details {
   display: flex;
   min-width: 0;
@@ -392,6 +422,36 @@
   border-color: #d8c68b;
   background: #fbf5df;
   color: #87620b;
+}
+
+:host-context(html:not(.dark-theme)) .member-avatar.avatar-0 {
+  border-color: #d8c68b;
+  background: #fbf5df;
+  color: #87620b;
+}
+
+:host-context(html:not(.dark-theme)) .member-avatar.avatar-1 {
+  border-color: #b7cff5;
+  background: #e8f0fe;
+  color: #1d4ed8;
+}
+
+:host-context(html:not(.dark-theme)) .member-avatar.avatar-2 {
+  border-color: #b3e3d0;
+  background: #e6f8f0;
+  color: #047857;
+}
+
+:host-context(html:not(.dark-theme)) .member-avatar.avatar-3 {
+  border-color: #d3c5f7;
+  background: #f1ecfd;
+  color: #6d28d9;
+}
+
+:host-context(html:not(.dark-theme)) .member-avatar.avatar-4 {
+  border-color: #f3c2cf;
+  background: #fdeef1;
+  color: #be123c;
 }
 
 :host-context(html:not(.dark-theme)) .member-details strong {

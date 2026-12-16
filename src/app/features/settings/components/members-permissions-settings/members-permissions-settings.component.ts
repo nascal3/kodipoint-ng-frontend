@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, OnInit, computed, inject, signal } from '@angular/core';
-import { DatePipe } from '@angular/common';
+import { DatePipe, NgClass } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatDialog } from '@angular/material/dialog';
@@ -22,7 +22,7 @@ interface MembersQuery {
 @Component({
   selector: 'app-members-permissions-settings',
   standalone: true,
-  imports: [...MATERIAL_MODULES, DatePipe],
+  imports: [...MATERIAL_MODULES, DatePipe, NgClass],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './members-permissions-settings.component.html',
   styleUrl: './members-permissions-settings.component.scss',
@@ -39,6 +39,7 @@ export class MembersPermissionsSettingsComponent implements OnInit {
   readonly displayedColumns = ['member', 'phone', 'createdAt', 'status', 'permissions'];
   readonly isLoading = signal(false);
   readonly hasError = signal(false);
+  readonly accessDenied = signal(false);
   readonly pagination = signal({
     page: 1,
     limit: 10,
@@ -63,15 +64,20 @@ export class MembersPermissionsSettingsComponent implements OnInit {
         switchMap(({ search, page, limit, debounce }) => {
           this.isLoading.set(true);
           this.hasError.set(false);
+          this.accessDenied.set(false);
           return timer(debounce ? 300 : 0).pipe(
             switchMap(() => this.settingsService.getOrganizationMembers(search, page, limit)),
             catchError((error: unknown) => {
-              this.hasError.set(true);
+              const forbidden = error instanceof HttpErrorResponse && error.status === 403;
+              this.accessDenied.set(forbidden);
+              this.hasError.set(!forbidden);
               this.members.set([]);
               const message =
                 error instanceof HttpErrorResponse && typeof error.error?.message === 'string'
                   ? error.error.message
-                  : 'Failed to load organization members.';
+                  : forbidden
+                    ? 'You do not have permission to view organization members.'
+                    : 'Failed to load organization members.';
               this.snackbarService.error(message);
               return EMPTY;
             }),
@@ -170,6 +176,14 @@ export class MembersPermissionsSettingsComponent implements OnInit {
 
   memberInitials(member: OrganizationMember): string {
     return `${member.user.firstName.charAt(0)}${member.user.lastName.charAt(0)}`.toUpperCase();
+  }
+
+  avatarVariant(member: OrganizationMember): number {
+    let hash = 0;
+    for (const char of member.id) {
+      hash = (hash * 31 + char.charCodeAt(0)) >>> 0;
+    }
+    return hash % 5;
   }
 
   private loadMembers(page: number, limit: number, debounce = false): void {
