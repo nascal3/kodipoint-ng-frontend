@@ -32,3 +32,24 @@ export interface ChangePasswordRequest {
   currentPassword: string;
   newPassword: string;
 }
+
+export interface OrganizationResponse {
+  id: string;
+  name: string;
+  ownerId: string;
+  officeAddress: string | null;
+  billingPhone: string;
+  billingEmail: string;
+  billingAddress: string;
+  status: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface UpdateOrganizationRequest {
+  name: string;
+  officeAddress?: string | null;
+  billingPhone: string;
+  billingEmail: string;
+  billingAddress: string;
+}
