@@ -2,12 +2,14 @@ import { ChangeDetectionStrategy, Component, DestroyRef, OnInit, computed, injec
 import { DatePipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { MatDialog } from '@angular/material/dialog';
 import { PageEvent } from '@angular/material/paginator';
 import { EMPTY, Subject, catchError, finalize, switchMap, timer } from 'rxjs';
 import { MATERIAL_MODULES } from '@app/shared/material.imports';
 import { SnackbarService } from '@app/shared/components/snackbar/snackbar.service';
 import { OrganizationMember, OrganizationMembersResponse } from '../../models/settings.interface';
 import { SettingsService } from '../../services/settings.service';
+import { MemberPermissionsDialogComponent } from './member-permissions-dialog/member-permissions-dialog.component';
 
 interface MembersQuery {
   search: string;
@@ -27,6 +29,7 @@ interface MembersQuery {
 export class MembersPermissionsSettingsComponent implements OnInit {
   private readonly settingsService = inject(SettingsService);
   private readonly snackbarService = inject(SnackbarService);
+  private readonly dialog = inject(MatDialog);
   private readonly destroyRef = inject(DestroyRef);
   private readonly requests = new Subject<MembersQuery>();
 
@@ -108,6 +111,32 @@ export class MembersPermissionsSettingsComponent implements OnInit {
 
   onPageChange(event: PageEvent): void {
     this.loadMembers(event.pageIndex + 1, event.pageSize);
+  }
+
+  openPermissions(member: OrganizationMember): void {
+    this.dialog
+      .open<MemberPermissionsDialogComponent, { member: OrganizationMember }, string[]>(
+        MemberPermissionsDialogComponent,
+        {
+          data: { member },
+          panelClass: 'member-permissions-dialog',
+          width: '680px',
+          maxWidth: 'calc(100vw - 24px)',
+          maxHeight: 'calc(100vh - 24px)',
+          autoFocus: false,
+        },
+      )
+      .afterClosed()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((permissions) => {
+        if (!permissions) {
+          return;
+        }
+
+        this.members.update((members) =>
+          members.map((current) => (current.id === member.id ? { ...current, permissions } : current)),
+        );
+      });
   }
 
   retry(): void {

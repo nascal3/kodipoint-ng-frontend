@@ -106,24 +106,12 @@
               mat-stroked-button
               type="button"
               class="permissions-button"
-              [matMenuTriggerFor]="permissionsMenu"
-              [attr.aria-label]="'View permissions for ' + memberName(member)">
+              [attr.aria-label]="'Manage permissions for ' + memberName(member)"
+              (click)="openPermissions(member)">
               <mat-icon class="material-symbol" aria-hidden="true">admin_panel_settings</mat-icon>
               <span>Permissions</span>
               <span class="permission-count">{{ member.permissions.length }}</span>
             </button>
-            <mat-menu #permissionsMenu="matMenu" class="permissions-menu">
-              @if (member.permissions.length) {
-                @for (permission of member.permissions; track permission) {
-                  <button mat-menu-item disabled>
-                    <mat-icon class="material-symbol" aria-hidden="true">key</mat-icon>
-                    <span>{{ permission }}</span>
-                  </button>
-                }
-              } @else {
-                <button mat-menu-item disabled>No permissions assigned</button>
-              }
-            </mat-menu>
           </td>
         </ng-container>
 

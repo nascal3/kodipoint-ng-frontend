@@ -8,6 +8,7 @@ import {
   ChangePasswordRequest,
   OrganizationResponse,
   OrganizationMembersResponse,
+  OrganizationPermissionsResponse,
   UpdateOrganizationRequest,
 } from '../models/settings.interface';
 
@@ -79,5 +80,13 @@ export class SettingsService {
     }
 
     return this.http.get<OrganizationMembersResponse>(`${this.apiUrl}/organizations/members`, { params });
+  }
+
+  getOrganizationPermissions(): Observable<OrganizationPermissionsResponse> {
+    return this.http.get<OrganizationPermissionsResponse>(`${this.apiUrl}/organizations/permissions`);
+  }
+
+  updateOrganizationMemberPermissions(memberId: string, permissions: string[]): Observable<unknown> {
+    return this.http.patch<unknown>(`${this.apiUrl}/organizations/members/${memberId}/permissions`, { permissions });
   }
 }

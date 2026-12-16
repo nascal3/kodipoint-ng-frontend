@@ -84,3 +84,15 @@ export interface OrganizationMembersResponse {
     hasPreviousPage: boolean;
   };
 }
+
+export interface OrganizationPermission {
+  key: string;
+  resource: string;
+  action: string;
+  description: string;
+}
+
+export interface OrganizationPermissionsResponse {
+  permissions: OrganizationPermission[];
+  templates: Record<string, string[]>;
+}
