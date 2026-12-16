@@ -7,18 +7,7 @@ import { MATERIAL_MODULES } from '@app/shared/material.imports';
 import { SnackbarService } from '@app/shared/components/snackbar/snackbar.service';
 import { OrganizationMember, OrganizationPermission } from '../../../models/settings.interface';
 import { SettingsService } from '../../../services/settings.service';
-
-interface PermissionGroup {
-  title: string;
-  resources: string[];
-}
-
-const PERMISSION_GROUPS: PermissionGroup[] = [
-  { title: 'Properties & Units', resources: ['properties', 'property_units', 'property_charges'] },
-  { title: 'Tenants & Tenancies', resources: ['tenants', 'tenancies'] },
-  { title: 'Billing, Payments & Receipts', resources: ['invoices', 'payments', 'payment_allocations', 'receipts'] },
-  { title: 'Documents, Reports & Members', resources: ['documents', 'reports', 'members', 'organizations'] },
-];
+import { groupOrganizationPermissions } from '../permission-groups';
 
 @Component({
   selector: 'app-member-permissions-dialog',
@@ -51,17 +40,7 @@ export class MemberPermissionsDialogComponent implements OnInit {
   readonly filteredGroups = computed(() => {
     const allPermissions = this.permissions();
     const query = this.search().trim().toLowerCase();
-    const groups = PERMISSION_GROUPS.map(({ title, resources }) => ({
-      title,
-      permissions: allPermissions.filter((permission) => resources.includes(permission.resource)),
-    }));
-    const knownResources = PERMISSION_GROUPS.flatMap(({ resources }) => resources);
-    const otherPermissions = allPermissions.filter((permission) => !knownResources.includes(permission.resource));
-    if (otherPermissions.length) {
-      groups.push({ title: 'Other Permissions', permissions: otherPermissions });
-    }
-
-    return groups
+    return groupOrganizationPermissions(allPermissions)
       .map((group) => ({
         ...group,
         permissions: group.permissions.filter(

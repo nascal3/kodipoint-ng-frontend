@@ -1,0 +1,277 @@
+<section class="member-wizard" [attr.aria-label]="step() === 1 ? 'Add organization member' : 'Assign member permissions'">
+  <header class="wizard-header">
+    <span class="header-icon" aria-hidden="true">
+      <mat-icon class="material-symbol">person_add</mat-icon>
+    </span>
+    <div class="header-copy">
+      <h2>Add Organization Member</h2>
+      <p>
+        @if (step() === 1) {
+          Step 1 of 2 — Enter user details and review initial default permissions.
+        } @else {
+          Step 2 of 2 — Assign additional permissions to the new organization member.
+        }
+      </p>
+    </div>
+    <button mat-icon-button type="button" aria-label="Close add member dialog" [disabled]="isCreating() || isSaving()" (click)="close()">
+      <mat-icon class="material-symbol" aria-hidden="true">close</mat-icon>
+    </button>
+  </header>
+
+  <nav class="wizard-steps" aria-label="Add member steps">
+    <div class="wizard-step" [class.active]="step() === 1" [class.complete]="step() === 2">
+      <span class="step-number">
+        @if (step() === 2) {
+          <mat-icon class="material-symbol" aria-hidden="true">check</mat-icon>
+        } @else {
+          1
+        }
+      </span>
+      <span>User &amp; Default Permissions</span>
+    </div>
+    <span class="step-connector" aria-hidden="true"></span>
+    <div class="wizard-step" [class.active]="step() === 2" [attr.aria-current]="step() === 2 ? 'step' : null">
+      <span class="step-number">2</span>
+      <span>Additional Permissions</span>
+    </div>
+  </nav>
+
+  @if (isCreating() || isLoadingPermissions() || isSaving()) {
+    <mat-progress-bar mode="indeterminate" aria-label="Processing member" />
+  }
+
+  @if (step() === 1) {
+    <form class="wizard-body details-body" [formGroup]="detailsForm" (ngSubmit)="continueFromDetails()">
+      <mat-button-toggle-group
+        class="user-mode-toggle"
+        aria-label="Choose whether this is a new or existing user"
+        [value]="userMode()"
+        [disabled]="!!member() || isCreating()"
+        hideSingleSelectionIndicator="true"
+        (change)="setUserMode($event.value)">
+        <mat-button-toggle value="new">New User Account</mat-button-toggle>
+        <mat-button-toggle value="existing">Existing User</mat-button-toggle>
+      </mat-button-toggle-group>
+
+      <div class="details-grid" [class.existing-user]="userMode() === 'existing'">
+        <mat-form-field appearance="outline" subscriptSizing="fixed">
+          <mat-label>Email Address</mat-label>
+          <mat-icon class="material-symbol" matPrefix aria-hidden="true">mail_outline</mat-icon>
+          <input matInput type="email" formControlName="email" autocomplete="email" required />
+          @if (detailsForm.controls.email.hasError('required')) {
+            <mat-error>Email address is required.</mat-error>
+          } @else if (detailsForm.controls.email.hasError('email')) {
+            <mat-error>Enter a valid email address.</mat-error>
+          }
+        </mat-form-field>
+
+        @if (userMode() === 'new') {
+          <mat-form-field appearance="outline" subscriptSizing="fixed">
+            <mat-label>Phone Number</mat-label>
+            <mat-icon class="material-symbol" matPrefix aria-hidden="true">call</mat-icon>
+            <input matInput type="tel" formControlName="phone" autocomplete="tel" />
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" subscriptSizing="fixed">
+            <mat-label>First Name</mat-label>
+            <mat-icon class="material-symbol" matPrefix aria-hidden="true">person_outline</mat-icon>
+            <input matInput formControlName="firstName" autocomplete="given-name" required />
+            @if (detailsForm.controls.firstName.hasError('required')) {
+              <mat-error>First name is required.</mat-error>
+            } @else if (detailsForm.controls.firstName.hasError('pattern')) {
+              <mat-error>Enter a valid first name.</mat-error>
+            }
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" subscriptSizing="fixed">
+            <mat-label>Last Name</mat-label>
+            <mat-icon class="material-symbol" matPrefix aria-hidden="true">badge</mat-icon>
+            <input matInput formControlName="lastName" autocomplete="family-name" required />
+            @if (detailsForm.controls.lastName.hasError('required')) {
+              <mat-error>Last name is required.</mat-error>
+            } @else if (detailsForm.controls.lastName.hasError('pattern')) {
+              <mat-error>Enter a valid last name.</mat-error>
+            }
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" subscriptSizing="fixed">
+            <mat-label>Temporary Password</mat-label>
+            <mat-icon class="material-symbol" matPrefix aria-hidden="true">lock_outline</mat-icon>
+            <input
+              matInput
+              formControlName="password"
+              autocomplete="new-password"
+              [type]="passwordVisible() ? 'text' : 'password'"
+              required />
+            <button
+              mat-icon-button
+              matSuffix
+              type="button"
+              [attr.aria-label]="passwordVisible() ? 'Hide temporary password' : 'Show temporary password'"
+              (click)="passwordVisible.set(!passwordVisible())">
+              <mat-icon class="material-symbol" aria-hidden="true">{{ passwordVisible() ? 'visibility_off' : 'visibility' }}</mat-icon>
+            </button>
+            @if (detailsForm.controls.password.hasError('required')) {
+              <mat-error>Password is required.</mat-error>
+            } @else if (detailsForm.controls.password.hasError('minlength')) {
+              <mat-error>Password must contain at least 8 characters.</mat-error>
+            }
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" subscriptSizing="fixed">
+            <mat-label>Address</mat-label>
+            <mat-icon class="material-symbol" matPrefix aria-hidden="true">place</mat-icon>
+            <input matInput formControlName="address" autocomplete="street-address" />
+          </mat-form-field>
+        }
+      </div>
+
+      <section class="default-permissions" aria-labelledby="default-permissions-title">
+        <div class="default-heading">
+          <h3 id="default-permissions-title">
+            <mat-icon class="material-symbol" aria-hidden="true">verified_user</mat-icon>
+            Initial Default Permissions
+          </h3>
+          <span>Assigned on creation</span>
+        </div>
+        <div class="default-chips">
+          @for (permission of defaultPermissions; track permission) {
+            <span class="permission-chip">{{ permission }}</span>
+          }
+        </div>
+        <p>You will be able to assign additional permissions to this user in Step 2.</p>
+      </section>
+
+      <footer class="wizard-footer">
+        <div class="footer-actions">
+          <button matButton="outlined" type="button" class="modal-cancel-button" [disabled]="isCreating()" (click)="close()">Cancel</button>
+          <button matButton="filled" class="modal-submit-button" type="submit" [disabled]="isCreating() || detailsForm.invalid">
+            @if (isCreating()) {
+              <mat-spinner diameter="18" aria-label="Adding member" />
+            } @else {
+              <mat-icon class="material-symbol" aria-hidden="true">arrow_forward</mat-icon>
+            }
+            <span>{{ isCreating() ? '' : member() ? 'Continue' : 'Create & Continue' }}</span>
+          </button>
+        </div>
+      </footer>
+    </form>
+  } @else {
+    <main class="wizard-body permissions-body" [attr.aria-busy]="isLoadingPermissions() || isSaving()">
+      @if (member(); as createdMember) {
+        <section class="created-member-card" aria-label="Added organization member">
+          <span class="created-avatar" aria-hidden="true">{{ memberInitials() }}</span>
+          <div class="created-member-details">
+            <strong>{{ memberName() }}</strong>
+            <span>{{ createdMember.user.email }}</span>
+          </div>
+          <span class="created-badge"><mat-icon class="material-symbol" aria-hidden="true">check_circle</mat-icon>User Added</span>
+        </section>
+      }
+
+      @if (hasPermissionError()) {
+        <div class="permission-error" role="alert">
+          <mat-icon class="material-symbol" aria-hidden="true">error_outline</mat-icon>
+          <span>Permissions could not be loaded.</span>
+          <button mat-stroked-button type="button" (click)="loadPermissions()">Try again</button>
+        </div>
+      } @else {
+        <section class="assigned-section" aria-labelledby="additional-permissions-title">
+          <div class="section-heading">
+            <div class="assigned-label">
+              <h3 id="additional-permissions-title">Assign Additional Permissions</h3>
+              <span class="assigned-count">{{ selectedCount() }} selected</span>
+            </div>
+            <div class="bulk-actions">
+              <button mat-stroked-button type="button" [disabled]="isLoadingPermissions() || isSaving()" (click)="selectAll()">Select All</button>
+              <button mat-stroked-button class="reset-button" type="button" [disabled]="isLoadingPermissions() || isSaving()" (click)="resetToDefaults()">Reset to Default</button>
+            </div>
+          </div>
+
+          <div class="assigned-list" aria-live="polite">
+            @for (permission of selectedPermissions(); track permission) {
+              <button
+                class="permission-chip removable-chip"
+                type="button"
+                [disabled]="isSaving()"
+                [attr.aria-label]="'Remove ' + permission"
+                (click)="removePermission(permission)">
+                <span>{{ permission }}</span>
+                <mat-icon class="material-symbol" aria-hidden="true">close</mat-icon>
+              </button>
+            } @empty {
+              <span class="empty-assigned">No permissions selected</span>
+            }
+          </div>
+        </section>
+
+        <mat-form-field class="permission-search" appearance="outline" subscriptSizing="dynamic">
+          <mat-icon class="material-symbol" matPrefix aria-hidden="true">search</mat-icon>
+          <input matInput type="search" placeholder="Filter permissions..." [value]="permissionSearch()" (input)="onPermissionSearch($event)" />
+        </mat-form-field>
+
+        <div class="add-permission-row">
+          <mat-form-field class="permission-select" appearance="outline" subscriptSizing="dynamic">
+            <mat-select
+              aria-label="Choose a permission to add"
+              placeholder="Select a permission"
+              [value]="permissionToAdd()"
+              (selectionChange)="permissionToAdd.set($event.value)">
+              @for (permission of permissions(); track permission.key) {
+                <mat-option [value]="permission.key" [disabled]="isAssigned(permission.key)">{{ permission.key }}</mat-option>
+              }
+            </mat-select>
+          </mat-form-field>
+          <button mat-flat-button class="add-permission-button" type="button" [disabled]="!permissionToAdd() || isSaving()" (click)="addPermission()">
+            <mat-icon class="material-symbol" aria-hidden="true">add</mat-icon>
+            Add
+          </button>
+        </div>
+
+        <div class="permission-groups">
+          @for (group of filteredGroups(); track group.title) {
+            <section class="permission-group" [attr.aria-label]="group.title">
+              <h3>{{ group.title }}</h3>
+              <div class="permission-options">
+                @for (permission of group.permissions; track permission.key) {
+                  <mat-checkbox
+                    [checked]="isAssigned(permission.key)"
+                    [disabled]="isLoadingPermissions() || isSaving()"
+                    [matTooltip]="permission.description"
+                    (change)="togglePermission(permission.key, $event.checked)">
+                    <span class="permission-key">{{ permission.key }}</span>
+                  </mat-checkbox>
+                }
+              </div>
+            </section>
+          } @empty {
+            <div class="no-permissions">No permissions match your filter.</div>
+          }
+        </div>
+      }
+    </main>
+
+    <footer class="wizard-footer">
+      <button matButton="outlined" class="modal-cancel-button back-button" type="button" [disabled]="isSaving()" (click)="backToDetails()">
+        <mat-icon class="material-symbol" aria-hidden="true">arrow_back</mat-icon>
+        Back
+      </button>
+      <div class="footer-actions">
+        <button matButton="outlined" class="modal-cancel-button" type="button" [disabled]="isSaving()" (click)="keepDefaults()">Keep Defaults</button>
+        <button
+          matButton="filled"
+          class="modal-submit-button"
+          type="button"
+          [disabled]="isLoadingPermissions() || hasPermissionError() || isSaving()"
+          (click)="saveAndFinish()">
+          @if (isSaving()) {
+            <mat-spinner diameter="18" aria-label="Saving permissions" />
+          } @else {
+            <mat-icon class="material-symbol" aria-hidden="true">check</mat-icon>
+          }
+          <span>{{ isSaving() ? '' : 'Save & Finish' }}</span>
+        </button>
+      </div>
+    </footer>
+  }
+</section>

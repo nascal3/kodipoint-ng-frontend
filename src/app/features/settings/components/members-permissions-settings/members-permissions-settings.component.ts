@@ -10,6 +10,7 @@ import { SnackbarService } from '@app/shared/components/snackbar/snackbar.servic
 import { OrganizationMember, OrganizationMembersResponse } from '../../models/settings.interface';
 import { SettingsService } from '../../services/settings.service';
 import { MemberPermissionsDialogComponent } from './member-permissions-dialog/member-permissions-dialog.component';
+import { AddOrganizationMemberDialogComponent } from './add-organization-member-dialog/add-organization-member-dialog.component';
 
 interface MembersQuery {
   search: string;
@@ -136,6 +137,26 @@ export class MembersPermissionsSettingsComponent implements OnInit {
         this.members.update((members) =>
           members.map((current) => (current.id === member.id ? { ...current, permissions } : current)),
         );
+      });
+  }
+
+  addMember(): void {
+    this.dialog
+      .open<AddOrganizationMemberDialogComponent, void, boolean>(AddOrganizationMemberDialogComponent, {
+        panelClass: 'add-organization-member-dialog',
+        width: '680px',
+        maxWidth: 'calc(100vw - 24px)',
+        maxHeight: 'calc(100vh - 24px)',
+        autoFocus: false,
+        disableClose: true,
+      })
+      .afterClosed()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((memberCreated) => {
+        if (memberCreated) {
+          this.search.set('');
+          this.loadMembers(1, this.pagination().limit);
+        }
       });
   }
 

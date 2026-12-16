@@ -73,6 +73,18 @@ export interface OrganizationMember {
   permissions: string[];
 }
 
+export interface CreateOrganizationMemberRequest {
+  email: string;
+  permissions: string[];
+  firstName?: string;
+  lastName?: string;
+  password?: string;
+  phone?: string;
+  address?: string;
+}
+
+export type CreateOrganizationMemberResponse = OrganizationMember | { data: OrganizationMember };
+
 export interface OrganizationMembersResponse {
   data: OrganizationMember[];
   pagination: {

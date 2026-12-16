@@ -9,6 +9,8 @@ import {
   OrganizationResponse,
   OrganizationMembersResponse,
   OrganizationPermissionsResponse,
+  CreateOrganizationMemberRequest,
+  CreateOrganizationMemberResponse,
   UpdateOrganizationRequest,
 } from '../models/settings.interface';
 
@@ -80,6 +82,10 @@ export class SettingsService {
     }
 
     return this.http.get<OrganizationMembersResponse>(`${this.apiUrl}/organizations/members`, { params });
+  }
+
+  createOrganizationMember(data: CreateOrganizationMemberRequest): Observable<CreateOrganizationMemberResponse> {
+    return this.http.post<CreateOrganizationMemberResponse>(`${this.apiUrl}/organizations/members`, data);
   }
 
   getOrganizationPermissions(): Observable<OrganizationPermissionsResponse> {
