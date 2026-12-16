@@ -10,19 +10,19 @@ import { SettingsService } from '../../../services/settings.service';
 import { groupOrganizationPermissions } from '../permission-groups';
 
 @Component({
-  selector: 'app-member-permissions-dialog',
+  selector: 'app-member-permissions-modal',
   standalone: true,
   imports: [...MATERIAL_MODULES, MatDialogModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  templateUrl: './member-permissions-dialog.component.html',
-  styleUrl: './member-permissions-dialog.component.scss',
+  templateUrl: './member-permissions-modal.component.html',
+  styleUrl: './member-permissions-modal.component.scss',
 })
-export class MemberPermissionsDialogComponent implements OnInit {
+export class MemberPermissionsModalComponent implements OnInit {
   readonly data = inject<{ member: OrganizationMember }>(MAT_DIALOG_DATA);
   private readonly settingsService = inject(SettingsService);
   private readonly snackbarService = inject(SnackbarService);
   private readonly destroyRef = inject(DestroyRef);
-  private readonly dialogRef = inject(MatDialogRef<MemberPermissionsDialogComponent, string[]>);
+  private readonly dialogRef = inject(MatDialogRef<MemberPermissionsModalComponent, string[]>);
 
   readonly permissions = signal<OrganizationPermission[]>([]);
   readonly selectedPermissions = signal<string[]>([...this.data.member.permissions]);

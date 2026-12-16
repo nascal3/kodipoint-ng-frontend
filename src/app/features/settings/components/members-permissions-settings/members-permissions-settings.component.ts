@@ -9,8 +9,8 @@ import { MATERIAL_MODULES } from '@app/shared/material.imports';
 import { SnackbarService } from '@app/shared/components/snackbar/snackbar.service';
 import { OrganizationMember, OrganizationMembersResponse } from '../../models/settings.interface';
 import { SettingsService } from '../../services/settings.service';
-import { MemberPermissionsDialogComponent } from './member-permissions-dialog/member-permissions-dialog.component';
-import { AddOrganizationMemberDialogComponent } from './add-organization-member-dialog/add-organization-member-dialog.component';
+import { MemberPermissionsModalComponent } from './member-permissions-modal/member-permissions-modal.component';
+import { AddOrganizationMemberModalComponent } from './add-organization-member-modal/add-organization-member-modal.component';
 
 interface MembersQuery {
   search: string;
@@ -116,11 +116,11 @@ export class MembersPermissionsSettingsComponent implements OnInit {
 
   openPermissions(member: OrganizationMember): void {
     this.dialog
-      .open<MemberPermissionsDialogComponent, { member: OrganizationMember }, string[]>(
-        MemberPermissionsDialogComponent,
+      .open<MemberPermissionsModalComponent, { member: OrganizationMember }, string[]>(
+        MemberPermissionsModalComponent,
         {
           data: { member },
-          panelClass: 'member-permissions-dialog',
+          panelClass: 'member-permissions-modal',
           width: '680px',
           maxWidth: 'calc(100vw - 24px)',
           maxHeight: 'calc(100vh - 24px)',
@@ -142,8 +142,8 @@ export class MembersPermissionsSettingsComponent implements OnInit {
 
   addMember(): void {
     this.dialog
-      .open<AddOrganizationMemberDialogComponent, void, boolean>(AddOrganizationMemberDialogComponent, {
-        panelClass: 'add-organization-member-dialog',
+      .open<AddOrganizationMemberModalComponent, void, boolean>(AddOrganizationMemberModalComponent, {
+        panelClass: 'add-organization-member-modal',
         width: '680px',
         maxWidth: 'calc(100vw - 24px)',
         maxHeight: 'calc(100vh - 24px)',

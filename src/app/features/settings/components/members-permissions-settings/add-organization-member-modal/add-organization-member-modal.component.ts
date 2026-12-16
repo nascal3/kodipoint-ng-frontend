@@ -18,19 +18,19 @@ import { groupOrganizationPermissions } from '../permission-groups';
 const DEFAULT_PERMISSIONS = ['properties:read', 'tenants:read', 'reports:read'];
 
 @Component({
-  selector: 'app-add-organization-member-dialog',
+  selector: 'app-add-organization-member-modal',
   standalone: true,
   imports: [...MATERIAL_MODULES, MatDialogModule, ReactiveFormsModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  templateUrl: './add-organization-member-dialog.component.html',
-  styleUrl: './add-organization-member-dialog.component.scss',
+  templateUrl: './add-organization-member-modal.component.html',
+  styleUrl: './add-organization-member-modal.component.scss',
 })
-export class AddOrganizationMemberDialogComponent {
+export class AddOrganizationMemberModalComponent {
   private readonly formBuilder = inject(FormBuilder);
   private readonly settingsService = inject(SettingsService);
   private readonly snackbarService = inject(SnackbarService);
   private readonly destroyRef = inject(DestroyRef);
-  private readonly dialogRef = inject(MatDialogRef<AddOrganizationMemberDialogComponent, boolean>);
+  private readonly dialogRef = inject(MatDialogRef<AddOrganizationMemberModalComponent, boolean>);
 
   readonly step = signal<1 | 2>(1);
   readonly userMode = signal<'new' | 'existing'>('new');
