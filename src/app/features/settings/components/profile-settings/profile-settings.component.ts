@@ -83,6 +83,7 @@ export class ProfileSettingsComponent implements OnInit {
   readonly showNewPassword = signal(false);
   readonly showConfirmPassword = signal(false);
   readonly userProfile = signal<UserProfileResponse | null>(null);
+  readonly organization = this.settingsService.organization;
   readonly profileInitials = computed(() => {
     const user = this.userProfile();
     return user ? `${user.firstName.charAt(0)}${user.lastName.charAt(0)}`.toUpperCase() : '';
@@ -141,6 +142,13 @@ export class ProfileSettingsComponent implements OnInit {
 
   ngOnInit(): void {
     this.loadUserProfile();
+    if (!this.organization()) {
+      this.settingsService.loadCurrentOrganization().subscribe({
+        error: (error: unknown) => {
+          console.error('Failed to load organization:', error);
+        },
+      });
+    }
   }
 
   private loadUserProfile(): void {
