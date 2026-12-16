@@ -13,7 +13,6 @@ import {
   Validators,
 } from '@angular/forms';
 import {ErrorStateMatcher, MATERIAL_MODULES} from '@app/shared/material.imports';
-import parsePhoneNumber from 'libphonenumber-js/max';
 import {finalize} from 'rxjs';
 import {SnackbarService} from '@app/shared/components/snackbar/snackbar.service';
 import {SettingsService} from '../../services/settings.service';
@@ -84,6 +83,7 @@ export class ProfileSettingsComponent implements OnInit {
   readonly showNewPassword = signal(false);
   readonly showConfirmPassword = signal(false);
   readonly userProfile = signal<UserProfileResponse | null>(null);
+  readonly organization = this.settingsService.organization;
   readonly profileInitials = computed(() => {
     const user = this.userProfile();
     return user ? `${user.firstName.charAt(0)}${user.lastName.charAt(0)}`.toUpperCase() : '';
@@ -113,30 +113,9 @@ export class ProfileSettingsComponent implements OnInit {
       nonNullable: true,
       validators: [Validators.required, Validators.pattern(/^\+\d[\d\s-]{6,17}$/)],
     }),
-    organization: new FormControl('', {
-      nonNullable: true
-    }),
     address: new FormControl('', {
       nonNullable: true,
       validators: [Validators.required],
-    }),
-    billingAddress: new FormControl('', {
-      nonNullable: true
-    }),
-    billingEmail: new FormControl('', {
-      nonNullable: true,
-      validators: [Validators.email],
-    }),
-    billingPhone: new FormControl('', {
-      nonNullable: true,
-      validators: [
-        (control) => {
-          const phone = control.value.trim();
-          return !phone || parsePhoneNumber(phone, { extract: false })?.isValid()
-            ? null
-            : { phoneNumber: true };
-        },
-      ],
     }),
   });
   readonly passwordForm = new FormGroup(
@@ -163,6 +142,13 @@ export class ProfileSettingsComponent implements OnInit {
 
   ngOnInit(): void {
     this.loadUserProfile();
+    if (!this.organization()) {
+      this.settingsService.loadCurrentOrganization().subscribe({
+        error: (error: unknown) => {
+          console.error('Failed to load organization:', error);
+        },
+      });
+    }
   }
 
   private loadUserProfile(): void {
@@ -175,11 +161,7 @@ export class ProfileSettingsComponent implements OnInit {
           lastName: user.lastName,
           email: user.email,
           phone: user.phone,
-          organization: user.organization || '',
           address: user.address,
-          billingAddress: user.billingAddress || '',
-          billingEmail: user.billingEmail || '',
-          billingPhone: user.billingPhone ?? '',
         });
         this.profileForm.controls.phone.markAsTouched();
         this.profileForm.controls.phone.markAsDirty();
@@ -207,10 +189,6 @@ export class ProfileSettingsComponent implements OnInit {
         lastName: formValue.lastName.trim(),
         address: formValue.address.trim(),
         phone: formValue.phone.trim(),
-        organization: formValue.organization.trim() || '',
-        billingAddress: formValue.billingAddress.trim() || '',
-        billingEmail: formValue.billingEmail.trim() || '',
-        billingPhone: formValue.billingPhone.trim() || null,
       };
 
       this.isUpdatingProfile.set(true);
@@ -226,11 +204,7 @@ export class ProfileSettingsComponent implements OnInit {
               lastName: updatedUser.lastName,
               email: updatedUser.email,
               phone: updatedUser.phone,
-              organization: updatedUser.organization || '',
               address: updatedUser.address,
-              billingAddress: updatedUser.billingAddress || '',
-              billingEmail: updatedUser.billingEmail || '',
-              billingPhone: updatedUser.billingPhone ?? '',
             });
 
             const user: User = {

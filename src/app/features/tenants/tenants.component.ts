@@ -6,6 +6,7 @@ import { FormsModule } from '@angular/forms';
 import { debounceTime, finalize, skip, Subject } from 'rxjs';
 import { MATERIAL_MODULES } from '@app/shared/material.imports';
 import { SnackbarService } from '@app/shared/components/snackbar/snackbar.service';
+import { getErrorMessage } from '@app/shared/utils/error-message.util';
 import { TenantsService } from './services/tenants.service';
 import { TenantItem, Tenant, Tenancy } from './models/tenants.interface';
 import { TenantDocumentHistoryComponent } from './tenant-document-history/tenant-document-history.component';
@@ -340,8 +341,9 @@ export class TenantsComponent implements OnInit {
         },
         error: (error: unknown) => {
           console.error('Failed to end tenancy:', error);
-          this.unassignError.set('Could not end the lease. Please try again.');
-          this.snackbarService.error(this.unassignError());
+          const message = getErrorMessage(error, 'Could not end the lease. Please try again.', 'You do not have permission to end leases.');
+          this.unassignError.set(message);
+          this.snackbarService.error(message);
           this.isUnassigning.set(false);
         },
       });
@@ -377,8 +379,8 @@ export class TenantsComponent implements OnInit {
           this.snackbarService.success('Message sent successfully.');
           this.closeTenantMessage();
         },
-        error: () => {
-          this.snackbarService.error('Failed to send message. Please try again.');
+        error: (error: unknown) => {
+          this.snackbarService.error(getErrorMessage(error, 'Failed to send message. Please try again.', 'You do not have permission to send tenant messages.'));
         },
       });
   }
@@ -406,9 +408,9 @@ export class TenantsComponent implements OnInit {
           this.tenants.set(transformedTenants);
           this.pagination.set(response.pagination);
         },
-        error: () => {
+        error: (error) => {
           this.hasLoadError.set(true);
-          this.snackbarService.error('Failed to load tenants. Please try again.');
+          this.snackbarService.error(getErrorMessage(error, 'Failed to load tenants. Please try again.', 'You do not have permission to view tenants.'));
         },
       });
   }
@@ -427,8 +429,8 @@ export class TenantsComponent implements OnInit {
 
         this.activeLeaseholdRate.set({ percentage, unitRatio });
       },
-      error: () => {
-        this.snackbarService.error('Failed to load projected rent data.');
+      error: (error) => {
+        this.snackbarService.error(getErrorMessage(error, 'Failed to load projected rent data.', 'You do not have permission to view rent reports.'));
       },
     });
   }
@@ -442,8 +444,8 @@ export class TenantsComponent implements OnInit {
           pendingReview: totalLeases.toString(),
         });
       },
-      error: () => {
-        this.snackbarService.error('Failed to load expiring leases data.');
+      error: (error) => {
+        this.snackbarService.error(getErrorMessage(error, 'Failed to load expiring leases data.', 'You do not have permission to view tenancy data.'));
       },
     });
   }
@@ -468,8 +470,8 @@ export class TenantsComponent implements OnInit {
           activeTenants: activeTenantsCount.toString(),
         });
       },
-      error: () => {
-        this.snackbarService.error('Failed to load tenancies summary data.');
+      error: (error) => {
+        this.snackbarService.error(getErrorMessage(error, 'Failed to load tenancies summary data.', 'You do not have permission to view tenancy data.'));
       },
     });
   }

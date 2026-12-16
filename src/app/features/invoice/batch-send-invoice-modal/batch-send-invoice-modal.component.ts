@@ -5,6 +5,7 @@ import { Subject, debounceTime, distinctUntilChanged } from 'rxjs';
 import { finalize } from 'rxjs/operators';
 import { MATERIAL_MODULES } from '@app/shared/material.imports';
 import { SnackbarService } from '@app/shared/components/snackbar/snackbar.service';
+import { getErrorMessage } from '@app/shared/utils/error-message.util';
 import { InfiniteScrollDirective } from 'ngx-infinite-scroll';
 import { DATE_RANGE_DATE_PROVIDERS } from '@app/features/dashboard/components/date-range-date-adapter';
 import type { Invoice, InvoiceDeliveryChannel } from '../models/invoice.model';
@@ -156,7 +157,7 @@ export class BatchSendInvoiceModalComponent {
       },
       error: (error) => {
         console.error('Failed to queue invoice deliveries', error);
-        this.snackbarService.error('Could not queue the selected invoices. Please try again.');
+        this.snackbarService.error(getErrorMessage(error, 'Could not queue the selected invoices. Please try again.', 'You do not have permission to send invoices.'));
       },
     });
   }
@@ -214,7 +215,7 @@ export class BatchSendInvoiceModalComponent {
         console.error('Failed to load invoices', error);
         this.invoices.set([]);
         this.hasMoreInvoices.set(false);
-        this.snackbarService.error('Could not load invoices. Please try again.');
+        this.snackbarService.error(getErrorMessage(error, 'Could not load invoices. Please try again.', 'You do not have permission to view invoices.'));
       },
     });
   }

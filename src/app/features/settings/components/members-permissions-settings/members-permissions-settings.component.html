@@ -1,0 +1,149 @@
+<section class="members-panel" aria-label="Members and permissions">
+  <header class="members-header">
+    <div class="heading-copy">
+      <h1>
+        <mat-icon class="material-symbol" aria-hidden="true">groups</mat-icon>
+        <span>Members &amp; Permissions</span>
+        <span class="member-count">{{ pagination().total }} total</span>
+      </h1>
+      <p>All active and inactive organization members and their assigned access permissions.</p>
+    </div>
+    @if (!accessDenied()) {
+      <button
+        mat-flat-button
+        type="button"
+        class="add-member-button"
+        (click)="addMember()">
+        <mat-icon class="material-symbol" aria-hidden="true">person_add</mat-icon>
+        <span>Add Member</span>
+      </button>
+    }
+  </header>
+
+  @if (isLoading()) {
+    <mat-progress-bar mode="indeterminate" aria-label="Loading members" />
+  }
+
+  @if (!accessDenied()) {
+    <div class="members-toolbar">
+      <mat-form-field class="member-search" appearance="outline" subscriptSizing="dynamic">
+        <mat-icon class="material-symbol" matPrefix aria-hidden="true">search</mat-icon>
+        <input
+          matInput
+          type="search"
+          aria-label="Filter members by name or phone number"
+          placeholder="Filter by Member Name or Phone Number"
+          [value]="search()"
+          (input)="onSearchInput($event)" />
+        @if (search()) {
+          <button
+            mat-icon-button
+            matSuffix
+            type="button"
+            aria-label="Clear member search"
+            (click)="clearSearch()">
+            <mat-icon class="material-symbol" aria-hidden="true">close</mat-icon>
+          </button>
+        }
+      </mat-form-field>
+      <span class="range-label" aria-live="polite">{{ rangeLabel() }}</span>
+    </div>
+  }
+
+  @if (accessDenied()) {
+    <div class="empty-state" role="alert">
+      <mat-icon class="material-symbol" aria-hidden="true">lock</mat-icon>
+      <p>You do not have permission to view organization members.</p>
+    </div>
+  } @else if (hasError()) {
+    <div class="empty-state" role="alert">
+      <mat-icon class="material-symbol" aria-hidden="true">error_outline</mat-icon>
+      <p>Members could not be loaded.</p>
+      <button mat-stroked-button type="button" (click)="retry()">Try again</button>
+    </div>
+  } @else {
+    <div class="table-scroll" [attr.aria-busy]="isLoading()">
+      <table mat-table [dataSource]="members()" class="members-table">
+        <ng-container matColumnDef="member">
+          <th mat-header-cell *matHeaderCellDef scope="col">Member</th>
+          <td mat-cell *matCellDef="let member">
+            <div class="member-cell">
+              <span class="member-avatar" [ngClass]="'avatar-' + avatarVariant(member)" aria-hidden="true">{{ memberInitials(member) }}</span>
+              <span class="member-details">
+                <strong>
+                  {{ memberName(member) }}
+                  @if (member.isOwner) {
+                    <span class="owner-label">Owner</span>
+                  }
+                </strong>
+                <span>{{ member.user.email }}</span>
+              </span>
+            </div>
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="phone">
+          <th mat-header-cell *matHeaderCellDef scope="col">Phone number</th>
+          <td mat-cell class="phone-cell" *matCellDef="let member">{{ member.user.phone || '—' }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="createdAt">
+          <th mat-header-cell *matHeaderCellDef scope="col">Created at</th>
+          <td mat-cell class="created-at-cell" *matCellDef="let member">
+            {{ member.createdAt | date: 'dd MMM yyyy' }}
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="status">
+          <th mat-header-cell *matHeaderCellDef scope="col">Status</th>
+          <td mat-cell *matCellDef="let member">
+            <span
+              class="status-pill"
+              [class.status-active]="member.status === 'ACTIVE'"
+              [class.status-inactive]="member.status !== 'ACTIVE'">
+              <span class="status-dot" aria-hidden="true"></span>
+              {{ member.status }}
+            </span>
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="permissions">
+          <th mat-header-cell *matHeaderCellDef scope="col" class="permissions-heading">Permissions</th>
+          <td mat-cell class="permissions-cell" *matCellDef="let member">
+            <button
+              mat-stroked-button
+              type="button"
+              class="permissions-button"
+              [attr.aria-label]="'Manage permissions for ' + memberName(member)"
+              (click)="openPermissions(member)">
+              <mat-icon class="material-symbol" aria-hidden="true">admin_panel_settings</mat-icon>
+              <span>Permissions</span>
+              <span class="permission-count">{{ member.permissions.length }}</span>
+            </button>
+          </td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+        <tr mat-row *matRowDef="let member; columns: displayedColumns" [attr.aria-label]="memberName(member)"></tr>
+      </table>
+
+      @if (members().length === 0) {
+        <div class="empty-state">
+          <mat-icon class="material-symbol" aria-hidden="true">person_search</mat-icon>
+          <p>{{ isLoading() ? 'Loading members...' : 'No members found.' }}</p>
+        </div>
+      }
+    </div>
+
+    <mat-paginator
+      class="members-paginator"
+      aria-label="Members pagination"
+      [length]="pagination().total"
+      [pageIndex]="pagination().page - 1"
+      [pageSize]="pagination().limit"
+      [pageSizeOptions]="[5, 10, 25]"
+      [disabled]="isLoading()"
+      [showFirstLastButtons]="true"
+      (page)="onPageChange($event)" />
+  }
+</section>

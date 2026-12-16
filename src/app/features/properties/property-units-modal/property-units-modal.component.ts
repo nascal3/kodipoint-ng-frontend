@@ -8,6 +8,7 @@ import { MATERIAL_MODULES } from '@app/shared/material.imports';
 import { PropertyItem, PropertyUnit, propertyUseType } from '@app/features/properties/models/properties.models';
 import { PropertyService } from '@app/features/properties/services/properties.service';
 import { SnackbarService } from '@app/shared/components/snackbar/snackbar.service';
+import { getErrorMessage } from '@app/shared/utils/error-message.util';
 import { AssignTenantModalComponent } from '@app/features/properties/assign-tenant-modal/assign-tenant-modal.component';
 import { EditPropertyUnitModalComponent } from '@app/features/properties/edit-property-unit-modal/edit-property-unit-modal.component';
 import { TenantsService } from '@app/features/tenants/services/tenants.service';
@@ -124,8 +125,9 @@ export class PropertyUnitsModalComponent implements OnInit, OnDestroy {
       ).pipe(
         catchError((error: unknown) => {
           console.error('Failed to load property units:', error);
-          this.error.set('Could not load units for this property. Please try again.');
-          this.snackbarService.error('Could not load property units.');
+          const message = getErrorMessage(error, 'Could not load units for this property. Please try again.', 'You do not have permission to view property units.');
+          this.error.set(message);
+          this.snackbarService.error(message);
           this.isLoading.set(false);
           return EMPTY;
         })
@@ -270,8 +272,9 @@ export class PropertyUnitsModalComponent implements OnInit, OnDestroy {
         },
         error: (error: unknown) => {
           console.error('Failed to unassign tenant from property unit:', error);
-          this.unassignError.set('Could not unassign tenant. Please try again.');
-          this.snackbarService.error(this.unassignError());
+          const message = getErrorMessage(error, 'Could not unassign tenant. Please try again.', 'You do not have permission to unassign tenants.');
+          this.unassignError.set(message);
+          this.snackbarService.error(message);
           this.isUnassigning.set(false);
         },
       });

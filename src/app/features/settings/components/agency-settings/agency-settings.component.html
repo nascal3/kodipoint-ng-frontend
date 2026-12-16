@@ -1,0 +1,162 @@
+<section class="panel agency-card" aria-label="Organization and Agency Information">
+  <header class="agency-header">
+    <div class="header-info">
+      <h1>
+        <span class="material-symbol header-icon" aria-hidden="true">domain</span>
+        <span>Organization &amp; Agency Information</span>
+      </h1>
+
+      <span class="status-pill" [class.status-inactive]="isInactive()">
+        {{ statusLabel() }}
+      </span>
+
+      <p class="header-subtitle">
+        Manage your property management organization details used on invoices, receipts, and tenant
+        agreements.
+      </p>
+    </div>
+
+    <button
+      mat-stroked-button
+      type="button"
+      class="add-org-button"
+      (click)="onAddNewOrganization()">
+      <mat-icon class="material-symbol" aria-hidden="true">add_business</mat-icon>
+      <span>Add New Organization</span>
+    </button>
+  </header>
+
+  @if (isLoading()) {
+    <mat-progress-bar mode="indeterminate" aria-label="Loading organization details" />
+  }
+
+  <form class="agency-form" [formGroup]="agencyForm" (ngSubmit)="saveOrganization()" novalidate>
+    <div class="form-grid">
+      <label class="field">
+        <mat-form-field class="settings-input" appearance="outline" subscriptSizing="dynamic">
+          <mat-label>Organization / Agency Name</mat-label>
+          <mat-icon class="material-symbol" matPrefix aria-hidden="true">domain</mat-icon>
+          <input
+            matInput
+            formControlName="name"
+            placeholder="e.g. Acme Properties Ltd"
+            autocomplete="organization"
+            [errorStateMatcher]="errorStateMatcher" />
+          @if (showError(agencyForm.controls.name) && agencyForm.controls.name.hasError('required')) {
+            <mat-error>Organization or agency name is required.</mat-error>
+          }
+        </mat-form-field>
+      </label>
+
+      <label class="field">
+        <mat-form-field class="settings-input" appearance="outline" subscriptSizing="dynamic">
+          <mat-label>HQ / Branch Office Name <small>(Optional)</small></mat-label>
+          <mat-icon class="material-symbol" matPrefix aria-hidden="true">apartment</mat-icon>
+          <input
+            matInput
+            formControlName="officeAddress"
+            placeholder="e.g. 123 Kenyatta Avenue, Nairobi"
+            [errorStateMatcher]="errorStateMatcher" />
+        </mat-form-field>
+      </label>
+
+      <label class="field">
+        <mat-form-field class="settings-input" appearance="outline" subscriptSizing="dynamic">
+          <mat-label>Official Contact Email</mat-label>
+          <mat-icon class="material-symbol" matPrefix aria-hidden="true">mail</mat-icon>
+          <input
+            matInput
+            type="email"
+            formControlName="billingEmail"
+            placeholder="billing@company.co.ke"
+            autocomplete="email"
+            [errorStateMatcher]="errorStateMatcher" />
+          @if (
+            showError(agencyForm.controls.billingEmail) &&
+            agencyForm.controls.billingEmail.hasError('required')
+          ) {
+            <mat-error>Official contact email is required.</mat-error>
+          } @else if (
+            showError(agencyForm.controls.billingEmail) &&
+            agencyForm.controls.billingEmail.hasError('email')
+          ) {
+            <mat-error>Enter a valid email address.</mat-error>
+          }
+        </mat-form-field>
+      </label>
+
+      <label class="field">
+        <mat-form-field class="settings-input" appearance="outline" subscriptSizing="dynamic">
+          <mat-label>Organization Phone</mat-label>
+          <mat-icon class="material-symbol" matPrefix aria-hidden="true">call</mat-icon>
+          <input
+            matInput
+            type="tel"
+            formControlName="billingPhone"
+            placeholder="+254 712 345 678"
+            autocomplete="tel"
+            [errorStateMatcher]="errorStateMatcher" />
+          @if (
+            showError(agencyForm.controls.billingPhone) &&
+            agencyForm.controls.billingPhone.hasError('required')
+          ) {
+            <mat-error>Organization phone is required.</mat-error>
+          } @else if (
+            showError(agencyForm.controls.billingPhone) &&
+            agencyForm.controls.billingPhone.hasError('phoneNumber')
+          ) {
+            <mat-error>Enter a valid phone number with country code (e.g. +254712345678).</mat-error>
+          }
+        </mat-form-field>
+      </label>
+
+      <label class="field full-width">
+        <mat-form-field class="settings-input" appearance="outline" subscriptSizing="dynamic">
+          <mat-label>Physical / Billing Address</mat-label>
+          <mat-icon class="material-symbol" matPrefix aria-hidden="true">location_on</mat-icon>
+          <input
+            matInput
+            formControlName="billingAddress"
+            placeholder="P.O. Box 12345-00100, Nairobi"
+            autocomplete="street-address"
+            [errorStateMatcher]="errorStateMatcher" />
+          @if (
+            showError(agencyForm.controls.billingAddress) &&
+            agencyForm.controls.billingAddress.hasError('required')
+          ) {
+            <mat-error>Physical or billing address is required.</mat-error>
+          }
+        </mat-form-field>
+        <small class="field-help">
+          Appears on statutory invoices, receipts, and formal tenant lease agreements
+        </small>
+      </label>
+    </div>
+
+    @if (canEditOrganization()) {
+      <div class="form-actions">
+        <button
+          mat-stroked-button
+          type="button"
+          class="reset-button"
+          [disabled]="isSaving() || isLoading()"
+          (click)="resetForm()">
+          Reset
+        </button>
+
+        <button
+          mat-flat-button
+          type="submit"
+          class="primary-button"
+          [disabled]="isSaving() || isLoading()">
+          @if (isSaving()) {
+            <mat-spinner diameter="16" aria-hidden="true" />
+          } @else {
+            <mat-icon class="material-symbol" aria-hidden="true">save</mat-icon>
+          }
+          <span>{{ isSaving() ? '' : 'Save Organization' }}</span>
+        </button>
+      </div>
+    }
+  </form>
+</section>

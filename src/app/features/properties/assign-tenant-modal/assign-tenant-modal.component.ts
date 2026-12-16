@@ -1,6 +1,5 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, EventEmitter, OnInit, Output, computed, inject, input, signal } from '@angular/core';
 import { DecimalPipe } from '@angular/common';
-import { HttpErrorResponse } from '@angular/common/http';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { EMPTY, catchError, debounceTime, distinctUntilChanged, startWith, switchMap, tap } from 'rxjs';
@@ -10,6 +9,7 @@ import { PropertyItem, PropertyUnit } from '@app/features/properties/models/prop
 import { TenantSearchResult, TenancyStatus } from '@app/features/tenants/models/tenants.interface';
 import { TenantsService } from '@app/features/tenants/services/tenants.service';
 import { SnackbarService } from '@app/shared/components/snackbar/snackbar.service';
+import { getErrorMessage } from '@app/shared/utils/error-message.util';
 
 @Component({
   selector: 'app-assign-tenant-modal',
@@ -76,7 +76,7 @@ export class AssignTenantModalComponent implements OnInit {
           catchError((error: unknown) => {
             console.error('Failed to load tenants for assignment:', error);
             this.tenants.set([]);
-            this.tenantsError.set(this.errorMessage(error, 'Could not load tenants. Please try again.'));
+            this.tenantsError.set(getErrorMessage(error, 'Could not load tenants. Please try again.', 'You do not have permission to view tenants.'));
             this.snackbarService.error(this.tenantsError());
             this.isLoadingTenants.set(false);
             return EMPTY;
@@ -154,7 +154,7 @@ export class AssignTenantModalComponent implements OnInit {
       },
       error: (error: unknown) => {
         console.error('Failed to assign tenant to property unit:', error);
-        const message = this.errorMessage(error, 'Could not assign tenant. Please try again.');
+        const message = getErrorMessage(error, 'Could not assign tenant. Please try again.', 'You do not have permission to assign tenants.');
         this.formError.set(message);
         this.snackbarService.error(message);
         this.isSubmitting.set(false);
@@ -169,10 +169,4 @@ export class AssignTenantModalComponent implements OnInit {
     return `${year}-${month}-${day}`;
   }
 
-  private errorMessage(error: unknown, fallback: string): string {
-    if (error instanceof HttpErrorResponse && typeof error.error?.message === 'string') {
-      return error.error.message;
-    }
-    return fallback;
-  }
 }

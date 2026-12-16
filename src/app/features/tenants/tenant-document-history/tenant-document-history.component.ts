@@ -7,6 +7,7 @@ import { PageEvent } from '@angular/material/paginator';
 import { debounceTime, finalize, Subject } from 'rxjs';
 import { MATERIAL_MODULES } from '@app/shared/material.imports';
 import { SnackbarService } from '@app/shared/components/snackbar/snackbar.service';
+import { getErrorMessage } from '@app/shared/utils/error-message.util';
 import { TenantItem, TenantDocument, TenantDocumentsResponse } from '../models/tenants.interface';
 import { TenantsService } from '../services/tenants.service';
 import { environment } from '../../../../environments/environment';
@@ -72,8 +73,9 @@ export class TenantDocumentHistoryComponent implements OnInit {
         next: (response) => this.tenantDocuments.set(response),
         error: (error: unknown) => {
           console.error('Failed to load tenant documents:', error);
-          this.documentsError.set('Unable to load transaction documents. Please try again.');
-          this.snackbarService.error(this.documentsError());
+          const message = getErrorMessage(error, 'Unable to load transaction documents. Please try again.', 'You do not have permission to view tenant documents.');
+          this.documentsError.set(message);
+          this.snackbarService.error(message);
         },
       });
   }
@@ -180,8 +182,9 @@ export class TenantDocumentHistoryComponent implements OnInit {
         error: (error: unknown) => {
           console.error(`Failed to load line items for invoice ${invoice.documentNumber}:`, error);
           if (this.selectedInvoice()?.id === invoice.id) {
-            this.invoiceLineItemsError.set('Unable to load invoice line items. Please try again.');
-            this.snackbarService.error(this.invoiceLineItemsError());
+            const message = getErrorMessage(error, 'Unable to load invoice line items. Please try again.', 'You do not have permission to view invoice details.');
+            this.invoiceLineItemsError.set(message);
+            this.snackbarService.error(message);
           }
         },
       });
@@ -228,7 +231,7 @@ export class TenantDocumentHistoryComponent implements OnInit {
         },
         error: (error: unknown) => {
           console.error('Failed to download document PDF:', error);
-          this.snackbarService.error(`Unable to download ${doc.documentNumber}. Please try again.`);
+          this.snackbarService.error(getErrorMessage(error, `Unable to download ${doc.documentNumber}. Please try again.`, 'You do not have permission to download documents.'));
         },
       });
   }

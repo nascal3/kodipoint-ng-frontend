@@ -2,6 +2,8 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject, signal } from '@angular/core';
 import { Observable, map, shareReplay, tap } from 'rxjs';
 import { environment } from '../../../../environments/environment';
+import { SnackbarService } from '@app/shared/components/snackbar/snackbar.service';
+import { getErrorMessage } from '@app/shared/utils/error-message.util';
 import type {
   CreateInvoiceRequest,
   CreateInvoiceResponse,
@@ -33,6 +35,7 @@ const AVATAR_VARIANTS: Invoice['avatarVariant'][] = [
 })
 export class InvoiceService {
   private readonly http = inject(HttpClient);
+  private readonly snackbarService = inject(SnackbarService);
 
   private readonly invoices = signal<Invoice[]>([]);
   private readonly pagination = signal<InvoicePagination | null>(null);
@@ -92,6 +95,7 @@ export class InvoiceService {
         this.invoices.set([]);
         this.pagination.set(null);
         this.invoicesLoading.set(false);
+        this.snackbarService.error(getErrorMessage(error, 'Could not load invoices. Please try again.', 'You do not have permission to view invoices.'));
       },
     });
   }
@@ -318,6 +322,7 @@ export class InvoiceService {
         },
         error: (error) => {
           console.error('Failed to download invoice PDF', error);
+          this.snackbarService.error(getErrorMessage(error, 'Could not download the invoice PDF. Please try again.', 'You do not have permission to download invoices.'));
         },
       });
   }

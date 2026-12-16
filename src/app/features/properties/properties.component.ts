@@ -14,6 +14,7 @@ import { AddPropertyUnitModalComponent } from '@app/features/properties/add-prop
 import { PropertyUnitsModalComponent } from '@app/features/properties/property-units-modal/property-units-modal.component';
 import { PropertyTenantsModalComponent } from '@app/features/properties/property-tenants-modal/property-tenants-modal.component';
 import { SnackbarService } from '@app/shared/components/snackbar/snackbar.service';
+import { getErrorMessage } from '@app/shared/utils/error-message.util';
 
 @Component({
   selector: 'app-properties',
@@ -307,7 +308,7 @@ export class PropertiesComponent implements OnInit {
     this.propertyService.getProperties(nextPage, 10, 'DESC', filters).pipe(
       catchError((error: unknown) => {
         console.error('Failed to load more properties:', error);
-        this.snackbarService.error('Could not load more properties. Please try again.');
+        this.snackbarService.error(getErrorMessage(error, 'Could not load more properties. Please try again.', 'You do not have permission to view properties.'));
         this.isLoadingMore.set(false);
         return EMPTY;
       })
@@ -330,7 +331,7 @@ export class PropertiesComponent implements OnInit {
         return this.propertyService.getProperties(1, 10, 'DESC', filters).pipe(
           catchError((error: unknown) => {
             console.error('Failed to load properties data:', error);
-            this.snackbarService.error('Could not load properties. Please try again.');
+            this.snackbarService.error(getErrorMessage(error, 'Could not load properties. Please try again.', 'You do not have permission to view properties.'));
             this.isLoadingProperties.set(false);
             return EMPTY;
           })
@@ -378,7 +379,7 @@ export class PropertiesComponent implements OnInit {
       },
       error: (error) => {
         console.error('Failed to load countries:', error);
-        this.snackbarService.error('Could not load countries. Please try again.');
+        this.snackbarService.error(getErrorMessage(error, 'Could not load countries. Please try again.', 'You do not have permission to view countries.'));
       },
     });
   }
@@ -400,7 +401,7 @@ export class PropertiesComponent implements OnInit {
       error: (error) => {
         console.error('Failed to load projected rent data:', error);
         this.projectedRentLoading.set(false);
-        this.snackbarService.error('Could not load projected rent data.');
+        this.snackbarService.error(getErrorMessage(error, 'Could not load projected rent data.', 'You do not have permission to view rent reports.'));
       },
     });
   }
@@ -421,7 +422,7 @@ export class PropertiesComponent implements OnInit {
       error: (error) => {
         console.error('Failed to load projected rent data:', error);
         this.occupancyKpiLoading.set(false);
-        this.snackbarService.error('Could not load portfolio occupancy data.');
+        this.snackbarService.error(getErrorMessage(error, 'Could not load portfolio occupancy data.', 'You do not have permission to view occupancy data.'));
       },
     });
   }
@@ -461,7 +462,7 @@ export class PropertiesComponent implements OnInit {
       error: (error) => {
         console.error('Failed to load total rent owed data:', error);
         this.collectedVsOwedLoading.set(false);
-        this.snackbarService.error('Could not load rent collection data.');
+        this.snackbarService.error(getErrorMessage(error, 'Could not load rent collection data.', 'You do not have permission to view rent reports.'));
       },
     });
   }

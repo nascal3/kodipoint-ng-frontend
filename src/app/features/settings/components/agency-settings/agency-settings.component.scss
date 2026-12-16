@@ -1,0 +1,346 @@
+:host {
+  display: block;
+  color: #253047;
+}
+
+.panel {
+  padding: 24px;
+  border: 1px solid #f0eef7;
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 1px 3px rgba(28, 25, 53, 0.035);
+}
+
+.material-symbol {
+  display: inline-block;
+  font-family: 'Material Symbols Outlined', sans-serif;
+  font-size: 18px;
+  font-style: normal;
+  font-weight: normal;
+  line-height: 1;
+  letter-spacing: normal;
+  text-transform: none;
+  white-space: nowrap;
+  direction: ltr;
+  font-feature-settings: 'liga';
+  -webkit-font-feature-settings: 'liga';
+  -webkit-font-smoothing: antialiased;
+}
+
+.agency-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid #eef0f8;
+}
+
+.header-info {
+  min-width: 0;
+}
+
+.header-info h1 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 8px;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.header-icon {
+  color: #4939e5;
+  font-size: 20px;
+}
+
+.status-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 12px;
+  border: 1px solid #c7d2fe;
+  border-radius: 999px;
+  background: #eef2ff;
+  color: #4338ca;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.status-pill.status-inactive {
+  border-color: #fecaca;
+  background: #fef2f2;
+  color: #b42318;
+}
+
+.header-subtitle {
+  max-width: 480px;
+  margin: 10px 0 0;
+  color: #737589;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.add-org-button {
+  flex-shrink: 0;
+  height: 38px;
+  padding: 0 14px;
+  border-color: #e2e4f0;
+  border-radius: 10px;
+  color: #253047;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.add-org-button ::ng-deep .mdc-button__label {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.agency-form {
+  padding-top: 20px;
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px 16px;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+
+.full-width {
+  grid-column: 1 / -1;
+}
+
+.settings-input {
+  width: 100%;
+  --mat-form-field-outlined-outline-color: #e2e0f2;
+  --mat-form-field-outlined-hover-outline-color: #c5c0e8;
+  --mat-form-field-outlined-focus-outline-color: #4939e5;
+  --mat-form-field-outlined-container-shape: 10px;
+}
+
+.settings-input ::ng-deep .mat-mdc-form-field-icon-prefix {
+  padding-left: 12px;
+}
+
+.settings-input .material-symbol {
+  color: #666a7d;
+  font-size: 20px;
+  padding: 0;
+}
+
+.settings-input mat-label {
+  color: #535365;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.settings-input input {
+  color: #4c5262;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 12px;
+}
+
+.settings-input input::placeholder {
+  color: #686b7b;
+}
+
+.settings-input ::ng-deep .mat-mdc-text-field-wrapper {
+  background: #fff;
+}
+
+.settings-input ::ng-deep .mdc-notched-outline__leading,
+.settings-input ::ng-deep .mdc-notched-outline__notch,
+.settings-input ::ng-deep .mdc-notched-outline__trailing {
+  border-color: #e5e4f4;
+}
+
+.field-help {
+  margin-top: -1px;
+  color: #7b7d8c;
+  font-size: 9px;
+  line-height: 1.4;
+}
+
+.form-actions {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 10px;
+  margin-top: 22px;
+  padding-top: 18px;
+  border-top: 1px solid #eef0f8;
+}
+
+.reset-button {
+  height: 38px;
+  padding: 0 16px;
+  border-color: #e2e4f0;
+  border-radius: 9px;
+  color: #253047;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.primary-button,
+.primary-button.mat-mdc-unelevated-button {
+  height: 38px;
+  padding: 0 18px;
+  border-radius: 9px;
+  background-color: #4939e5;
+  color: #fff;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.primary-button ::ng-deep .mdc-button__label {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.primary-button:hover,
+.primary-button.mat-mdc-unelevated-button:hover {
+  background-color: #3d2ed0;
+}
+
+/* Dark Theme */
+:host-context(html.dark-theme) {
+  color: #d7e0eb;
+}
+
+:host-context(html.dark-theme) .panel {
+  background: #0f2030;
+  border-color: #1d3042;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+}
+
+:host-context(html.dark-theme) .agency-header,
+:host-context(html.dark-theme) .form-actions {
+  border-color: #1d3042;
+}
+
+:host-context(html.dark-theme) .header-info h1 {
+  color: #f1f5f9;
+}
+
+:host-context(html.dark-theme) .header-icon {
+  color: #93c5fd;
+}
+
+:host-context(html.dark-theme) .status-pill {
+  border-color: rgba(96, 165, 250, 0.35);
+  background: rgba(59, 130, 246, 0.14);
+  color: #93c5fd;
+}
+
+:host-context(html.dark-theme) .status-pill.status-inactive {
+  border-color: rgba(251, 113, 133, 0.35);
+  background: rgba(244, 63, 94, 0.14);
+  color: #fda4af;
+}
+
+:host-context(html.dark-theme) .header-subtitle,
+:host-context(html.dark-theme) .field-help {
+  color: #899bad;
+}
+
+:host-context(html.dark-theme) .add-org-button,
+:host-context(html.dark-theme) .reset-button {
+  border-color: #294056;
+  background: #102235;
+  color: #e2e8f0;
+}
+
+:host-context(html.dark-theme) .add-org-button:hover,
+:host-context(html.dark-theme) .reset-button:hover:not(:disabled) {
+  border-color: #3b5670;
+  background: #162c42;
+}
+
+:host-context(html.dark-theme) .settings-input {
+  --mat-form-field-outlined-outline-color: #294056;
+  --mat-form-field-outlined-hover-outline-color: #47627b;
+  --mat-form-field-outlined-focus-outline-color: #60a5fa;
+  --mat-form-field-outlined-input-text-color: #e2e8f0;
+  --mat-form-field-outlined-label-text-color: #94a3b8;
+  --mdc-outlined-text-field-input-text-color: #e2e8f0;
+  --mdc-outlined-text-field-label-text-color: #94a3b8;
+  --mdc-outlined-text-field-outline-color: #294056;
+  --mdc-outlined-text-field-hover-outline-color: #47627b;
+  --mdc-outlined-text-field-focus-outline-color: #60a5fa;
+}
+
+:host-context(html.dark-theme) .settings-input ::ng-deep .mat-mdc-text-field-wrapper {
+  background: #0a1928;
+}
+
+:host-context(html.dark-theme) .settings-input ::ng-deep .mdc-notched-outline__leading,
+:host-context(html.dark-theme) .settings-input ::ng-deep .mdc-notched-outline__notch,
+:host-context(html.dark-theme) .settings-input ::ng-deep .mdc-notched-outline__trailing {
+  border-color: #203447;
+}
+
+:host-context(html.dark-theme) .settings-input .material-symbol {
+  color: #94a3b8;
+}
+
+:host-context(html.dark-theme) .settings-input input {
+  color: #d7e0eb;
+}
+
+:host-context(html.dark-theme) .settings-input input::placeholder,
+:host-context(html.dark-theme) .settings-input mat-label {
+  color: #94a3b8;
+}
+
+:host-context(html.dark-theme) .primary-button,
+:host-context(html.dark-theme) .primary-button.mat-mdc-unelevated-button {
+  background-color: #2563eb;
+  color: #fff;
+}
+
+:host-context(html.dark-theme) .primary-button:hover,
+:host-context(html.dark-theme) .primary-button.mat-mdc-unelevated-button:hover {
+  background-color: #1d4ed8;
+}
+
+:host-context(html.dark-theme) .primary-button.mat-mdc-unelevated-button:disabled {
+  background-color: #294a85;
+  color: #cbd5e1;
+}
+
+@media (max-width: 680px) {
+  .panel {
+    padding: 18px;
+  }
+
+  .agency-header {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .add-org-button {
+    align-self: flex-start;
+  }
+
+  .form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .full-width {
+    grid-column: auto;
+  }
+}

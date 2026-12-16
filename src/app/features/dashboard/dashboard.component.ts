@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, inject, OnInit, signal } from '@angular/core';
 import { SnackbarService } from '@app/shared/components/snackbar/snackbar.service';
+import { getErrorMessage } from '@app/shared/utils/error-message.util';
 import { FinancialChartComponent } from './components/financial-chart/financial-chart.component';
 import { InvoiceTableComponent } from './components/invoice-table/invoice-table.component';
 import { TotalRentOwedCardComponent } from './components/total-rent-owed-card/total-rent-owed-card.component';
@@ -48,7 +49,7 @@ export class DashboardComponent implements OnInit {
         this.portfolioOccupancyUnit.set('/ -- Units');
         this.portfolioOccupancyFooter.set('Occupancy unavailable');
         this.portfolioOccupancyLoading.set(false);
-        this.snackbarService.error(error?.error?.message || 'Failed to load portfolio occupancy.');
+        this.snackbarService.error(getErrorMessage(error, 'Failed to load portfolio occupancy.', 'You do not have permission to view occupancy data.'));
       },
     });
 
@@ -79,7 +80,7 @@ export class DashboardComponent implements OnInit {
       error: (error) => {
         this.totalRentOwed.set('--');
         this.totalRentOwedLoading.set(false);
-        this.snackbarService.error(error?.error?.message || 'Failed to load total rent owed.');
+        this.snackbarService.error(getErrorMessage(error, 'Failed to load total rent owed.', 'You do not have permission to view rent reports.'));
       },
     });
 
@@ -96,7 +97,7 @@ export class DashboardComponent implements OnInit {
       error: (error) => {
         this.totalRemittance.set('--');
         this.totalRemittanceLoading.set(false);
-        this.snackbarService.error(error?.error?.message || 'Failed to load total remittance.');
+        this.snackbarService.error(getErrorMessage(error, 'Failed to load total remittance.', 'You do not have permission to view remittance reports.'));
       },
     });
   }

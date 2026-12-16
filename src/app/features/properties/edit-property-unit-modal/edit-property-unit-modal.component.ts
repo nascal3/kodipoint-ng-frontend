@@ -6,6 +6,7 @@ import { MATERIAL_MODULES } from '@app/shared/material.imports';
 import { PropertyService } from '@app/features/properties/services/properties.service';
 import { PropertyCharge, PropertyItem, PropertyUnit, UnitBillingFrequency, propertyUseType } from '@app/features/properties/models/properties.models';
 import { SnackbarService } from '@app/shared/components/snackbar/snackbar.service';
+import { getErrorMessage } from '@app/shared/utils/error-message.util';
 
 @Component({
   selector: 'app-edit-property-unit-modal',
@@ -121,8 +122,9 @@ export class EditPropertyUnitModalComponent implements OnInit {
       },
       error: (error: any) => {
         console.error('Failed to update property unit:', error);
-        this.formError.set(error.error?.message || 'Could not update unit. Please check the details and try again.');
-        this.snackbarService.error(error.error?.message || 'Could not update unit. Please try again.');
+        const message = getErrorMessage(error, 'Could not update unit. Please check the details and try again.', 'You do not have permission to update property units.');
+        this.formError.set(message);
+        this.snackbarService.error(message);
         this.isSaving.set(false);
       },
     });
@@ -156,8 +158,8 @@ export class EditPropertyUnitModalComponent implements OnInit {
       },
       error: (error: unknown) => {
         console.error('Failed to load property charges for unit update:', error);
-        this.chargesError.set('Could not load this property’s charges. Retry before updating the unit.');
-        this.snackbarService.error('Could not load property charges. Please try again.');
+        this.chargesError.set(getErrorMessage(error, 'Could not load this property’s charges. Retry before updating the unit.', 'You do not have permission to view property charges.'));
+        this.snackbarService.error(getErrorMessage(error, 'Could not load property charges. Please try again.', 'You do not have permission to view property charges.'));
         this.isLoadingCharges.set(false);
       },
     });

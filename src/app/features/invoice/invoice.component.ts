@@ -9,6 +9,7 @@ import { InvoiceService } from './services/invoice.service';
 import { ReceiptService } from '../receipts/services/receipt.service';
 import type { ReceiptApiItem } from '../receipts/models/receipt.model';
 import { SnackbarService } from '@app/shared/components/snackbar/snackbar.service';
+import { getErrorMessage } from '@app/shared/utils/error-message.util';
 import type { Invoice, InvoiceDetails, InvoiceQueryParams, InvoiceSummaryResponse } from './models/invoice.model';
 import { CreateInvoiceModalComponent } from './create-invoice-modal/create-invoice-modal.component';
 import { CancelAdjustInvoiceModalComponent } from './cancel-adjust-invoice-modal/cancel-adjust-invoice-modal.component';
@@ -78,7 +79,10 @@ export class InvoiceComponent {
       .getReceiptList({ invoiceId, page: 1, limit: 100 })
       .subscribe({
         next: (response) => this.invoiceReceipts.set(response.data),
-        error: (error) => console.error('Failed to load invoice receipts', error),
+        error: (error) => {
+          console.error('Failed to load invoice receipts', error);
+          this.snackbarService.error(getErrorMessage(error, 'Could not load invoice receipts.', 'You do not have permission to view receipts.'));
+        },
       });
   }
 
@@ -95,6 +99,7 @@ export class InvoiceComponent {
       },
       error: (error) => {
         console.error('Failed to load invoice summary', error);
+        this.snackbarService.error(getErrorMessage(error, 'Could not load the invoice summary.', 'You do not have permission to view invoice reports.'));
         this.summaryLoading.set(false);
       },
     });
@@ -281,7 +286,7 @@ export class InvoiceComponent {
   resendAlert(invoiceId: string): void {
     this.invoiceService.resendAlert(invoiceId).subscribe({
       next: () => this.snackbarService.success('Invoice alert sent via SMS and email.'),
-      error: () => this.snackbarService.error('Could not resend the invoice alert. Please try again.'),
+      error: (error) => this.snackbarService.error(getErrorMessage(error, 'Could not resend the invoice alert. Please try again.', 'You do not have permission to send invoice alerts.')),
     });
   }
 

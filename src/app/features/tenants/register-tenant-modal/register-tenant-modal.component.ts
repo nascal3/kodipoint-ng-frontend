@@ -2,6 +2,7 @@ import {ChangeDetectionStrategy, Component, EventEmitter, Output, inject, signal
 import {FormControl, FormGroup, ReactiveFormsModule, Validators} from '@angular/forms';
 import {MATERIAL_MODULES} from '@app/shared/material.imports';
 import {SnackbarService} from '@app/shared/components/snackbar/snackbar.service';
+import {getErrorMessage} from '@app/shared/utils/error-message.util';
 import {CreateTenantRequest} from '../models/tenants.interface';
 import {TenantsService} from '../services/tenants.service';
 
@@ -90,8 +91,9 @@ export class RegisterTenantModalComponent {
       error: (error: any) => {
         console.error('Failed to register tenant:', error);
         this.isSubmitting.set(false);
-        this.submissionError.set(error.error?.message || 'Could not register tenant. Please check the details and try again.');
-        this.snackbarService.error(error.error?.message || 'Could not register tenant. Please try again.');
+        const message = getErrorMessage(error, 'Could not register tenant. Please check the details and try again.', 'You do not have permission to register tenants.');
+        this.submissionError.set(message);
+        this.snackbarService.error(message);
       },
     });
   }

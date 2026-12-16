@@ -5,6 +5,7 @@ import { MATERIAL_MODULES } from '@app/shared/material.imports';
 import { PropertyService } from '@app/features/properties/services/properties.service';
 import { CreatePropertyCharge, PropertyCharge } from '@app/features/properties/models/properties.models';
 import { SnackbarService } from '@app/shared/components/snackbar/snackbar.service';
+import { getErrorMessage } from '@app/shared/utils/error-message.util';
 
 @Component({
   selector: 'app-property-charges-modal',
@@ -105,7 +106,7 @@ export class PropertyChargesModalComponent implements OnInit {
       },
       error: (error) => {
         console.error('Failed to create property charge:', error);
-        this.snackbarService.error('Could not create charge. Please try again.');
+        this.snackbarService.error(getErrorMessage(error, 'Could not create charge. Please try again.', 'You do not have permission to create property charges.'));
         this.isSaving.set(false);
       },
     });
@@ -127,7 +128,7 @@ export class PropertyChargesModalComponent implements OnInit {
       },
       error: (error) => {
         console.error('Failed to update charge:', error);
-        this.snackbarService.error('Could not update charge. Please try again.');
+        this.snackbarService.error(getErrorMessage(error, 'Could not update charge. Please try again.', 'You do not have permission to update property charges.'));
         this.isSaving.set(false);
       },
     });
@@ -147,7 +148,7 @@ export class PropertyChargesModalComponent implements OnInit {
       },
       error: (error) => {
         console.error('Failed to delete charge:', error);
-        this.snackbarService.error('Could not deactivate charge. Please try again.');
+        this.snackbarService.error(getErrorMessage(error, 'Could not deactivate charge. Please try again.', 'You do not have permission to delete property charges.'));
         this.isDeleting.set(false);
         this.deletingChargeId.set('');
       },
@@ -168,7 +169,7 @@ export class PropertyChargesModalComponent implements OnInit {
       },
       error: (error) => {
         console.error('Failed to load more property charges:', error);
-        this.snackbarService.error('Could not load more property charges. Please try again.');
+        this.snackbarService.error(getErrorMessage(error, 'Could not load more property charges. Please try again.', 'You do not have permission to view property charges.'));
         this.isLoadingMore.set(false);
       },
     });
@@ -188,8 +189,9 @@ export class PropertyChargesModalComponent implements OnInit {
       },
       error: (error) => {
         console.error('Failed to load property charges:', error);
-        this.error.set('Could not load property charges. Please try again.');
-        this.snackbarService.error('Could not load property charges.');
+        const message = getErrorMessage(error, 'Could not load property charges. Please try again.', 'You do not have permission to view property charges.');
+        this.error.set(message);
+        this.snackbarService.error(message);
         this.isLoading.set(false);
       },
     });

@@ -1,4 +1,3 @@
-import { HttpErrorResponse } from '@angular/common/http';
 import { ChangeDetectionStrategy, Component, EventEmitter, Output, inject, input, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MATERIAL_MODULES } from '@app/shared/material.imports';
@@ -6,6 +5,7 @@ import { MatRadioModule } from '@angular/material/radio';
 import { City, Country, propertyUseType } from '@app/features/properties/models/properties.models';
 import { PropertyService } from '@app/features/properties/services/properties.service';
 import { SnackbarService } from '@app/shared/components/snackbar/snackbar.service';
+import { getErrorMessage } from '@app/shared/utils/error-message.util';
 import { PropertyChargesFormComponent } from '@app/features/properties/add-property-modal/property-charges-form/property-charges-form.component';
 
 @Component({
@@ -73,7 +73,7 @@ export class AddPropertyModalComponent {
       },
       error: (error) => {
         console.error('Failed to load cities:', error);
-        this.snackbarService.error('Could not load cities for this country. Please try again.');
+        this.snackbarService.error(getErrorMessage(error, 'Could not load cities for this country. Please try again.', 'You do not have permission to view cities.'));
         if (this.propertyForm.controls.countryId.value === countryId) {
           this.isLoadingCities.set(false);
         }
@@ -113,9 +113,7 @@ export class AddPropertyModalComponent {
       },
       error: (error) => {
         console.error('Failed to create property:', error);
-        const message = error instanceof HttpErrorResponse && typeof error.error?.message === 'string'
-          ? error.error.message
-          : 'Could not create property. Please check the details and try again.';
+        const message = getErrorMessage(error, 'Could not create property. Please check the details and try again.', 'You do not have permission to create properties.');
         this.propertyCreationError.set(message);
         this.snackbarService.error(message);
         this.isCreatingProperty.set(false);

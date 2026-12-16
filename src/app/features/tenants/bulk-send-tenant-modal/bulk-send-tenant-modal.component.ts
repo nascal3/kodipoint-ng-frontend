@@ -7,6 +7,7 @@ import { Subject, catchError, debounceTime, finalize, map, of } from 'rxjs';
 import { InfiniteScrollDirective } from 'ngx-infinite-scroll';
 import { MATERIAL_MODULES } from '@app/shared/material.imports';
 import { SnackbarService } from '@app/shared/components/snackbar/snackbar.service';
+import { getErrorMessage } from '@app/shared/utils/error-message.util';
 import { Tenant, TenantItem } from '../models/tenants.interface';
 import { TenantsService } from '../services/tenants.service';
 
@@ -123,8 +124,8 @@ export class BulkSendTenantModalComponent implements OnInit {
           page: response.pagination.page,
           hasNextPage: response.pagination.hasNextPage,
         })),
-        catchError(() => {
-          this.snackbarService.error('Could not load tenants. Please try again.');
+        catchError((error: unknown) => {
+          this.snackbarService.error(getErrorMessage(error, 'Could not load tenants. Please try again.', 'You do not have permission to view tenants.'));
           return of({ items: [] as TenantListItem[], page: nextPage, hasNextPage: false });
         }),
         finalize(() => this.isLoadingTenants.set(false)),
@@ -206,8 +207,8 @@ export class BulkSendTenantModalComponent implements OnInit {
             this.sent.emit();
           }
         },
-        error: () => {
-          this.snackbarService.error('Could not send the broadcast. Please try again.');
+        error: (error: unknown) => {
+          this.snackbarService.error(getErrorMessage(error, 'Could not send the broadcast. Please try again.', 'You do not have permission to send tenant messages.'));
         },
       });
   }

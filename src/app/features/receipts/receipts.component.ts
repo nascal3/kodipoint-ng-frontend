@@ -8,6 +8,7 @@ import { DATE_RANGE_DATE_PROVIDERS } from '../dashboard/components/date-range-da
 import { ReceiptService } from './services/receipt.service';
 import { BatchSendReceiptModalComponent } from './batch-send-receipt-modal/batch-send-receipt-modal.component';
 import { SnackbarService } from '@app/shared/components/snackbar/snackbar.service';
+import { getErrorMessage } from '@app/shared/utils/error-message.util';
 import type { Receipt } from './models/receipt.model';
 
 @Component({
@@ -186,7 +187,7 @@ export class ReceiptsComponent {
       error: (error) => {
         this.resendingReceipt.set(false);
         console.error('Failed to resend receipt', error);
-        this.snackbar.error('Failed to resend the receipt. Please try again.');
+        this.snackbar.error(getErrorMessage(error, 'Failed to resend the receipt. Please try again.', 'You do not have permission to resend receipts.'));
       },
     });
   }

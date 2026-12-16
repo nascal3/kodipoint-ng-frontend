@@ -9,6 +9,7 @@ import { MATERIAL_MODULES } from '@app/shared/material.imports';
 import { PropertyItem, PropertyTenant, PropertyTenantsResponse } from '@app/features/properties/models/properties.models';
 import { PropertyService } from '@app/features/properties/services/properties.service';
 import { SnackbarService } from '@app/shared/components/snackbar/snackbar.service';
+import { getErrorMessage } from '@app/shared/utils/error-message.util';
 import { ThemeService } from '@app/core/services/theme.service';
 
 interface TenantRequest {
@@ -67,8 +68,9 @@ export class PropertyTenantsModalComponent implements OnInit {
         return this.propertyService.getPropertyTenants(this.property().id, page, limit, search).pipe(
           catchError((error: unknown) => {
             console.error('Failed to load property tenants:', error);
-            this.error.set('Could not load tenants for this property. Please try again.');
-            this.snackbarService.error('Could not load property tenants.');
+            const message = getErrorMessage(error, 'Could not load tenants for this property. Please try again.', 'You do not have permission to view tenants.');
+            this.error.set(message);
+            this.snackbarService.error(message);
             this.isLoading.set(false);
             return EMPTY;
           })

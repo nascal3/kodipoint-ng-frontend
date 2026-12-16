@@ -1,6 +1,8 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { MatTabsModule } from '@angular/material/tabs';
+import { AgencySettingsComponent } from './components/agency-settings/agency-settings.component';
 import { NotificationSettingsComponent } from './components/notification-settings/notification-settings.component';
+import { MembersPermissionsSettingsComponent } from './components/members-permissions-settings/members-permissions-settings.component';
 import { ProfileSettingsComponent } from './components/profile-settings/profile-settings.component';
 
 @Component({
@@ -9,7 +11,9 @@ import { ProfileSettingsComponent } from './components/profile-settings/profile-
   imports: [
     MatTabsModule,
     ProfileSettingsComponent,
-    NotificationSettingsComponent
+    AgencySettingsComponent,
+    NotificationSettingsComponent,
+    MembersPermissionsSettingsComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './settings.component.html',

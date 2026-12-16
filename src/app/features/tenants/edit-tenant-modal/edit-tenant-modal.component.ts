@@ -2,6 +2,7 @@ import {ChangeDetectionStrategy, Component, EventEmitter, Input, Output, inject,
 import {FormControl, FormGroup, ReactiveFormsModule, Validators} from '@angular/forms';
 import {MATERIAL_MODULES} from '@app/shared/material.imports';
 import {SnackbarService} from '@app/shared/components/snackbar/snackbar.service';
+import {getErrorMessage} from '@app/shared/utils/error-message.util';
 import {Tenant, UpdateTenantRequest} from '../models/tenants.interface';
 import {TenantsService} from '../services/tenants.service';
 
@@ -106,8 +107,9 @@ export class EditTenantModalComponent {
       error: (error: any) => {
         console.error('Failed to update tenant:', error);
         this.isSubmitting.set(false);
-        this.submissionError.set(error.error?.message || 'Could not update tenant. Please check the details and try again.');
-        this.snackbarService.error(error.error?.message || 'Could not update tenant. Please try again.');
+        const message = getErrorMessage(error, 'Could not update tenant. Please check the details and try again.', 'You do not have permission to update tenants.');
+        this.submissionError.set(message);
+        this.snackbarService.error(message);
       },
     });
   }

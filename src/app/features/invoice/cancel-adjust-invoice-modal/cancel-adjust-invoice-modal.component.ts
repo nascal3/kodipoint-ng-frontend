@@ -1,11 +1,11 @@
 import { CdkTrapFocus } from '@angular/cdk/a11y';
-import { HttpErrorResponse } from '@angular/common/http';
 import { formatDate, CommonModule } from '@angular/common';
 import { ChangeDetectionStrategy, Component, inject, input, OnInit, output, signal } from '@angular/core';
 import { FormControl, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { finalize } from 'rxjs';
 import { MATERIAL_MODULES } from '@app/shared/material.imports';
 import { SnackbarService } from '@app/shared/components/snackbar/snackbar.service';
+import { getErrorMessage } from '@app/shared/utils/error-message.util';
 import type { InvoiceDetails } from '../models/invoice.model';
 import { InvoiceService } from '../services/invoice.service';
 
@@ -61,7 +61,7 @@ export class CancelAdjustInvoiceModalComponent implements OnInit {
       },
       error: (error: unknown) => {
         console.error('Failed to update invoice', error);
-        const message = this.getErrorMessage(error, 'Could not update the invoice. Please try again.');
+        const message = getErrorMessage(error, 'Could not update the invoice. Please try again.', 'You do not have permission to update this invoice.');
         this.errorMessage.set(message);
         this.snackbarService.error(message);
       },
@@ -96,7 +96,7 @@ export class CancelAdjustInvoiceModalComponent implements OnInit {
       },
       error: (error: unknown) => {
         console.error('Failed to cancel invoice', error);
-        const message = this.getErrorMessage(error, 'Could not cancel the invoice. Please try again.');
+        const message = getErrorMessage(error, 'Could not cancel the invoice. Please try again.', 'You do not have permission to cancel this invoice.');
         this.errorMessage.set(message);
         this.snackbarService.error(message);
       },
@@ -142,10 +142,4 @@ export class CancelAdjustInvoiceModalComponent implements OnInit {
     return new Date(Number(year), Number(month) - 1, Number(day));
   }
 
-  private getErrorMessage(error: unknown, fallback: string): string {
-    if (error instanceof HttpErrorResponse && typeof error.error?.message === 'string') {
-      return error.error.message;
-    }
-    return fallback;
-  }
 }

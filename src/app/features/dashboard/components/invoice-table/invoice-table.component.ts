@@ -9,6 +9,8 @@ import type { InvoiceData, InvoiceRecord, InvoiceRecordStatus } from '../../mode
 import { DATE_RANGE_DATE_PROVIDERS } from '../date-range-date-adapter';
 import { MATERIAL_MODULES } from '@app/shared/material.imports';
 import { DashboardService } from '../../services/dashboard.service';
+import { SnackbarService } from '@app/shared/components/snackbar/snackbar.service';
+import { getErrorMessage } from '@app/shared/utils/error-message.util';
 
 export type { InvoiceRecord };
 
@@ -26,6 +28,7 @@ export type { InvoiceRecord };
 })
 export class InvoiceTableComponent {
   private readonly dashboardService = inject(DashboardService);
+  private readonly snackbarService = inject(SnackbarService);
 
   readonly paginator = viewChild(MatPaginator);
   readonly sort = viewChild(MatSort);
@@ -74,6 +77,7 @@ export class InvoiceTableComponent {
       },
       error: (error) => {
         console.error('Error loading invoices:', error);
+        this.snackbarService.error(getErrorMessage(error, 'Could not load invoices. Please try again.', 'You do not have permission to view invoices.'));
         this.isLoading.set(false);
       },
     });

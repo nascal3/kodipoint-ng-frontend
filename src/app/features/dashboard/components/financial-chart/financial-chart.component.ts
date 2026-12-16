@@ -15,6 +15,8 @@ import * as echarts from 'echarts';
 import { DATE_RANGE_DATE_PROVIDERS } from '../date-range-date-adapter';
 import { MATERIAL_MODULES } from '@app/shared/material.imports';
 import { DashboardService } from '../../services/dashboard.service';
+import { SnackbarService } from '@app/shared/components/snackbar/snackbar.service';
+import { getErrorMessage } from '@app/shared/utils/error-message.util';
 
 @Component({
   selector: 'app-financial-chart',
@@ -29,6 +31,7 @@ export class FinancialChartComponent {
   private readonly destroyRef = inject(DestroyRef);
   private readonly chartContainer = viewChild<ElementRef<HTMLDivElement>>('chartContainer');
   private readonly dashboardService = inject(DashboardService);
+  private readonly snackbarService = inject(SnackbarService);
 
   private chartInstance: echarts.ECharts | null = null;
   private themeObserver: MutationObserver | null = null;
@@ -188,8 +191,9 @@ export class FinancialChartComponent {
         );
         this.isLoading.set(false);
       },
-      error: () => {
+      error: (error) => {
         this.isLoading.set(false);
+        this.snackbarService.error(getErrorMessage(error, 'Could not load financial data.', 'You do not have permission to view financial reports.'));
       },
     });
   }
