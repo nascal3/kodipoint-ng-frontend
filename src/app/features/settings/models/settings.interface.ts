@@ -48,7 +48,7 @@ export interface OrganizationResponse {
 
 export interface UpdateOrganizationRequest {
   name: string;
-  officeAddress?: string | null;
+  officeAddress: string;
   billingPhone: string;
   billingEmail: string;
   billingAddress: string;

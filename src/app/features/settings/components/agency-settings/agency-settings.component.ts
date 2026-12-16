@@ -145,9 +145,9 @@ export class AgencySettingsComponent implements OnInit {
     const raw = this.agencyForm.getRawValue();
     const payload: UpdateOrganizationRequest = {
       name: raw.name.trim(),
-      officeAddress: raw.officeAddress.trim() || null,
-      billingEmail: raw.billingEmail.trim(),
+      officeAddress: raw.officeAddress.trim(),
       billingPhone: raw.billingPhone.trim(),
+      billingEmail: raw.billingEmail.trim(),
       billingAddress: raw.billingAddress.trim(),
     };
 
