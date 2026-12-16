@@ -32,14 +32,11 @@
 
   <form class="agency-form" [formGroup]="agencyForm" (ngSubmit)="saveOrganization()" novalidate>
     <div class="form-grid">
-      <div class="field">
-        <label class="field-label" for="org-name">
-          Organization / Agency Name <span class="required-star" aria-hidden="true">*</span>
-        </label>
+      <label class="field">
         <mat-form-field class="settings-input" appearance="outline" subscriptSizing="dynamic">
-          <mat-icon class="material-symbol" matIconPrefix aria-hidden="true">domain</mat-icon>
+          <mat-label>Organization / Agency Name</mat-label>
+          <mat-icon class="material-symbol" matPrefix aria-hidden="true">domain</mat-icon>
           <input
-            id="org-name"
             matInput
             formControlName="name"
             placeholder="e.g. Acme Properties Ltd"
@@ -49,29 +46,25 @@
             <mat-error>Organization or agency name is required.</mat-error>
           }
         </mat-form-field>
-      </div>
+      </label>
 
-      <div class="field">
-        <label class="field-label" for="org-office-address">HQ / Branch Office Name</label>
+      <label class="field">
         <mat-form-field class="settings-input" appearance="outline" subscriptSizing="dynamic">
-          <mat-icon class="material-symbol" matIconPrefix aria-hidden="true">apartment</mat-icon>
+          <mat-label>HQ / Branch Office Name <small>(Optional)</small></mat-label>
+          <mat-icon class="material-symbol" matPrefix aria-hidden="true">apartment</mat-icon>
           <input
-            id="org-office-address"
             matInput
             formControlName="officeAddress"
             placeholder="e.g. 123 Kenyatta Avenue, Nairobi"
             [errorStateMatcher]="errorStateMatcher" />
         </mat-form-field>
-      </div>
+      </label>
 
-      <div class="field">
-        <label class="field-label" for="org-billing-email">
-          Official Contact Email <span class="required-star" aria-hidden="true">*</span>
-        </label>
+      <label class="field">
         <mat-form-field class="settings-input" appearance="outline" subscriptSizing="dynamic">
-          <mat-icon class="material-symbol" matIconPrefix aria-hidden="true">mail</mat-icon>
+          <mat-label>Official Contact Email</mat-label>
+          <mat-icon class="material-symbol" matPrefix aria-hidden="true">mail</mat-icon>
           <input
-            id="org-billing-email"
             matInput
             type="email"
             formControlName="billingEmail"
@@ -90,16 +83,13 @@
             <mat-error>Enter a valid email address.</mat-error>
           }
         </mat-form-field>
-      </div>
+      </label>
 
-      <div class="field">
-        <label class="field-label" for="org-billing-phone">
-          Organization Phone <span class="required-star" aria-hidden="true">*</span>
-        </label>
-        <mat-form-field class="settings-input phone-input" appearance="outline" subscriptSizing="dynamic">
-          <mat-icon class="material-symbol" matIconPrefix aria-hidden="true">call</mat-icon>
+      <label class="field">
+        <mat-form-field class="settings-input" appearance="outline" subscriptSizing="dynamic">
+          <mat-label>Organization Phone</mat-label>
+          <mat-icon class="material-symbol" matPrefix aria-hidden="true">call</mat-icon>
           <input
-            id="org-billing-phone"
             matInput
             type="tel"
             formControlName="billingPhone"
@@ -118,16 +108,13 @@
             <mat-error>Enter a valid phone number with country code (e.g. +254712345678).</mat-error>
           }
         </mat-form-field>
-      </div>
+      </label>
 
-      <div class="field full-width">
-        <label class="field-label" for="org-billing-address">
-          Physical / Billing Address <span class="required-star" aria-hidden="true">*</span>
-        </label>
+      <label class="field full-width">
         <mat-form-field class="settings-input" appearance="outline" subscriptSizing="dynamic">
-          <mat-icon class="material-symbol" matIconPrefix aria-hidden="true">location_on</mat-icon>
+          <mat-label>Physical / Billing Address</mat-label>
+          <mat-icon class="material-symbol" matPrefix aria-hidden="true">location_on</mat-icon>
           <input
-            id="org-billing-address"
             matInput
             formControlName="billingAddress"
             placeholder="P.O. Box 12345-00100, Nairobi"
@@ -143,7 +130,7 @@
         <small class="field-help">
           Appears on statutory invoices, receipts, and formal tenant lease agreements
         </small>
-      </div>
+      </label>
     </div>
 
     <div class="form-actions">

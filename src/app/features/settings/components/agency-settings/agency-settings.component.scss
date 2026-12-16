@@ -113,7 +113,7 @@
 .field {
   display: flex;
   flex-direction: column;
-  gap: 7px;
+  gap: 5px;
   min-width: 0;
 }
 
@@ -121,89 +121,54 @@
   grid-column: 1 / -1;
 }
 
-.field-label {
-  color: #253047;
-  font-size: 12px;
-  font-weight: 600;
-  line-height: 1.3;
-}
-
-.required-star {
-  color: #e11d48;
-}
-
 .settings-input {
   width: 100%;
-  --mat-form-field-container-height: 44px;
-  --mat-form-field-container-vertical-padding: 10px;
-  --mat-form-field-outlined-container-shape: 10px;
-  --mat-form-field-outlined-outline-color: #e2e4f0;
-  --mat-form-field-outlined-hover-outline-color: #c7cde0;
+  --mat-form-field-outlined-outline-color: #e2e0f2;
+  --mat-form-field-outlined-hover-outline-color: #c5c0e8;
   --mat-form-field-outlined-focus-outline-color: #4939e5;
-}
-
-.settings-input ::ng-deep .mat-mdc-text-field-wrapper {
-  background: #fafbfe;
-  border-radius: 10px;
-}
-
-.settings-input ::ng-deep .mat-mdc-form-field-flex {
-  align-items: center;
-}
-
-.settings-input ::ng-deep .mat-mdc-form-field-infix {
-  display: flex;
-  align-items: center;
-  min-height: 44px;
-  padding-top: 0;
-  padding-bottom: 0;
+  --mat-form-field-outlined-container-shape: 10px;
 }
 
 .settings-input ::ng-deep .mat-mdc-form-field-icon-prefix {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  align-self: center;
-  padding: 0 8px 0 12px;
-  color: #737589;
+  padding-left: 12px;
 }
 
-.settings-input ::ng-deep .mat-mdc-form-field-icon-prefix > .mat-icon {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 18px;
-  height: 18px;
+.settings-input .material-symbol {
+  color: #666a7d;
+  font-size: 20px;
   padding: 0;
-  margin: 0;
-  font-size: 18px;
-  line-height: 1;
 }
 
-.settings-input ::ng-deep .mat-mdc-form-field-text-prefix {
-  display: inline-flex;
-  align-items: center;
-  align-self: center;
-  padding: 0 8px 0 0;
+.settings-input mat-label {
+  color: #535365;
+  font-size: 12px;
+  font-weight: 500;
 }
 
 .settings-input input {
-  font-size: 13px;
-  line-height: 1.4;
+  color: #4c5262;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 12px;
 }
 
-.country-code {
-  color: #253047;
-  font-size: 12px;
-  font-weight: 600;
-  letter-spacing: 0.02em;
-  line-height: 1;
+.settings-input input::placeholder {
+  color: #686b7b;
+}
+
+.settings-input ::ng-deep .mat-mdc-text-field-wrapper {
+  background: #fff;
+}
+
+.settings-input ::ng-deep .mdc-notched-outline__leading,
+.settings-input ::ng-deep .mdc-notched-outline__notch,
+.settings-input ::ng-deep .mdc-notched-outline__trailing {
+  border-color: #e5e4f4;
 }
 
 .field-help {
   margin-top: -1px;
-  color: #737589;
-  font-size: 11px;
+  color: #7b7d8c;
+  font-size: 9px;
   line-height: 1.4;
 }
 
@@ -305,20 +270,14 @@
   background: #162c42;
 }
 
-:host-context(html.dark-theme) .field-label {
-  color: #e2e8f0;
-}
-
-:host-context(html.dark-theme) .required-star {
-  color: #fb7185;
-}
-
 :host-context(html.dark-theme) .settings-input {
   --mat-form-field-outlined-outline-color: #294056;
   --mat-form-field-outlined-hover-outline-color: #47627b;
   --mat-form-field-outlined-focus-outline-color: #60a5fa;
   --mat-form-field-outlined-input-text-color: #e2e8f0;
+  --mat-form-field-outlined-label-text-color: #94a3b8;
   --mdc-outlined-text-field-input-text-color: #e2e8f0;
+  --mdc-outlined-text-field-label-text-color: #94a3b8;
   --mdc-outlined-text-field-outline-color: #294056;
   --mdc-outlined-text-field-hover-outline-color: #47627b;
   --mdc-outlined-text-field-focus-outline-color: #60a5fa;
@@ -334,22 +293,17 @@
   border-color: #203447;
 }
 
-:host-context(html.dark-theme) .settings-input ::ng-deep .mat-mdc-form-field-icon-prefix,
-:host-context(html.dark-theme) .phone-prefix,
 :host-context(html.dark-theme) .settings-input .material-symbol {
   color: #94a3b8;
 }
 
-:host-context(html.dark-theme) .country-code {
-  color: #e2e8f0;
-}
-
 :host-context(html.dark-theme) .settings-input input {
-  color: #e2e8f0;
+  color: #d7e0eb;
 }
 
-:host-context(html.dark-theme) .settings-input input::placeholder {
-  color: #64748b;
+:host-context(html.dark-theme) .settings-input input::placeholder,
+:host-context(html.dark-theme) .settings-input mat-label {
+  color: #94a3b8;
 }
 
 :host-context(html.dark-theme) .primary-button,
