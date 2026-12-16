@@ -1,7 +1,6 @@
 import { CdkTrapFocus } from '@angular/cdk/a11y';
 import { DatePipe, DecimalPipe, formatDate } from '@angular/common';
 import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, Injector, OnInit, afterNextRender, computed, inject, output, signal, viewChild } from '@angular/core';
-import { HttpErrorResponse } from '@angular/common/http';
 import { AbstractControl, FormArray, FormControl, FormGroup, ReactiveFormsModule, ValidationErrors, Validators } from '@angular/forms';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { EMPTY, Subject, catchError, debounceTime, distinctUntilChanged, filter, finalize, map, merge, of, startWith, switchMap, tap, timer } from 'rxjs';
@@ -9,6 +8,7 @@ import { NgxMatSelectSearchModule } from 'ngx-mat-select-search';
 import { MATERIAL_MODULES } from '@app/shared/material.imports';
 import { TenantsService } from '@app/features/tenants/services/tenants.service';
 import { SnackbarService } from '@app/shared/components/snackbar/snackbar.service';
+import { getErrorMessage } from '@app/shared/utils/error-message.util';
 import type { Tenant, TenantSearchResult, Tenancy } from '@app/features/tenants/models/tenants.interface';
 import type { CreateInvoiceLineItem, CreateInvoiceRequest, CreateInvoiceResponse, InvoiceDeliveryChannel, InvoicePreview } from '../models/invoice.model';
 import { InvoiceService } from '../services/invoice.service';
@@ -128,7 +128,7 @@ export class CreateInvoiceModalComponent implements OnInit {
           catchError((error: unknown) => {
             console.error('Failed to load tenants:', error);
             this.tenants.set([]);
-            this.tenantsError.set(this.errorMessage(error, 'Could not load tenants. Please try again.'));
+            this.tenantsError.set(getErrorMessage(error, 'Could not load tenants. Please try again.', 'You do not have permission to view tenants.'));
             this.snackbarService.error(this.tenantsError());
             this.isLoadingTenants.set(false);
             return EMPTY;
@@ -180,7 +180,7 @@ export class CreateInvoiceModalComponent implements OnInit {
             return request ? this.invoiceService.previewInvoice(request) : of(null);
           }),
           catchError((error: unknown) => {
-            this.previewError.set(this.errorMessage(error, 'Could not load the invoice preview. Please try again.'));
+            this.previewError.set(getErrorMessage(error, 'Could not load the invoice preview. Please try again.', 'You do not have permission to preview invoices.'));
             return of(null);
           }),
         );
@@ -232,7 +232,7 @@ export class CreateInvoiceModalComponent implements OnInit {
       error: (error) => {
         if (this.tenantIdControl.value !== tenantId) return;
         console.error('Failed to load tenant details:', error);
-        this.snackbarService.error('Failed to load tenant details. Please try again.');
+        this.snackbarService.error(getErrorMessage(error, 'Failed to load tenant details. Please try again.', 'You do not have permission to view tenant details.'));
       },
     });
   }
@@ -332,11 +332,11 @@ export class CreateInvoiceModalComponent implements OnInit {
       error: (error: unknown) => {
         const invoice = this.createdInvoice();
         if (invoice) {
-          const reason = this.errorMessage(error, 'Could not queue delivery. Please try again.');
+          const reason = getErrorMessage(error, 'Could not queue delivery. Please try again.', 'You do not have permission to send this invoice.');
           this.submitError.set(`Invoice #${invoice.invoiceNumber} was created. ${reason}`);
         } else {
           fields.forEach((field) => field.enable({ emitEvent: false }));
-          this.submitError.set(this.errorMessage(error, 'Could not create the invoice. Please try again.'));
+          this.submitError.set(getErrorMessage(error, 'Could not create the invoice. Please try again.', 'You do not have permission to create invoices.'));
         }
       },
     });
@@ -457,10 +457,4 @@ export class CreateInvoiceModalComponent implements OnInit {
     return selectedDate < issueDateOnly ? { dueDateBeforeIssueDate: true } : null;
   }
 
-  private errorMessage(error: unknown, fallback: string): string {
-    if (error instanceof HttpErrorResponse && typeof error.error?.message === 'string') {
-      return error.error.message;
-    }
-    return fallback;
-  }
 }

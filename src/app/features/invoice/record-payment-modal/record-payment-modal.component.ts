@@ -1,11 +1,11 @@
 import { CdkTrapFocus } from '@angular/cdk/a11y';
 import { CommonModule, formatDate } from '@angular/common';
-import { HttpErrorResponse } from '@angular/common/http';
 import { ChangeDetectionStrategy, Component, inject, input, OnInit, output, signal } from '@angular/core';
 import { FormControl, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { forkJoin, finalize } from 'rxjs';
 import { MATERIAL_MODULES } from '@app/shared/material.imports';
 import { SnackbarService } from '@app/shared/components/snackbar/snackbar.service';
+import { getErrorMessage } from '@app/shared/utils/error-message.util';
 import { ReceiptService } from '@app/features/receipts/services/receipt.service';
 import type { CreatePaymentReceipt, InvoiceDetails, PaymentMethod } from '../models/invoice.model';
 import { InvoiceService } from '../services/invoice.service';
@@ -75,9 +75,7 @@ export class RecordPaymentModalComponent implements OnInit {
       },
       error: (error: unknown) => {
         console.error('Failed to record payment', error);
-        const message = error instanceof HttpErrorResponse && typeof error.error?.message === 'string'
-          ? error.error.message
-          : 'Could not record the payment. Please try again.';
+        const message = getErrorMessage(error, 'Could not record the payment. Please try again.', 'You do not have permission to record payments.');
         this.errorMessage.set(message);
         this.snackbarService.error(message);
       },
@@ -104,7 +102,7 @@ export class RecordPaymentModalComponent implements OnInit {
       next: () => this.snackbarService.success('Receipt sent to the tenant by email and SMS.'),
       error: (error: unknown) => {
         console.error('Failed to send receipt copies', error);
-        this.snackbarService.error('Receipt was recorded, but sending it by email/SMS failed.');
+        this.snackbarService.error(getErrorMessage(error, 'Receipt was recorded, but sending it by email/SMS failed.', 'You do not have permission to send receipts.'));
       },
     });
   }

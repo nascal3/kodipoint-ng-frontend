@@ -7,6 +7,7 @@ import { MATERIAL_MODULES } from '@app/shared/material.imports';
 import { PropertyService } from '@app/features/properties/services/properties.service';
 import { PropertyCharge, UnitBillingFrequency, UnitStatus, propertyUseType } from '@app/features/properties/models/properties.models';
 import { SnackbarService } from '@app/shared/components/snackbar/snackbar.service';
+import { getErrorMessage } from '@app/shared/utils/error-message.util';
 
 @Component({
   selector: 'app-add-property-unit-modal',
@@ -120,8 +121,9 @@ export class AddPropertyUnitModalComponent implements OnInit {
       },
       error: (error: any) => {
         console.error('Failed to create property unit:', error);
-        this.formError.set(error.error?.message || 'Could not create unit. Please check the details and try again.');
-        this.snackbarService.error( (error.error?.message || 'Could not create unit. Please try again.'));
+        const message = getErrorMessage(error, 'Could not create unit. Please check the details and try again.', 'You do not have permission to create property units.');
+        this.formError.set(message);
+        this.snackbarService.error(message);
         this.isSaving.set(false);
       },
     });
@@ -151,8 +153,8 @@ export class AddPropertyUnitModalComponent implements OnInit {
       },
       error: (error: unknown) => {
         console.error('Failed to load property charges for unit creation:', error);
-        this.chargesError.set('Could not load this property’s charges. Retry before creating the unit.');
-        this.snackbarService.error('Could not load property charges. Please try again.');
+        this.chargesError.set(getErrorMessage(error, 'Could not load this property’s charges. Retry before creating the unit.', 'You do not have permission to view property charges.'));
+        this.snackbarService.error(getErrorMessage(error, 'Could not load property charges. Please try again.', 'You do not have permission to view property charges.'));
         this.isLoadingCharges.set(false);
       },
     });

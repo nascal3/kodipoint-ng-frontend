@@ -3,6 +3,7 @@ import { FormArray, FormControl, FormGroup, ReactiveFormsModule, Validators } fr
 import { MATERIAL_MODULES } from '@app/shared/material.imports';
 import { PropertyService } from '@app/features/properties/services/properties.service';
 import { SnackbarService } from '@app/shared/components/snackbar/snackbar.service';
+import { getErrorMessage } from '@app/shared/utils/error-message.util';
 
 type PropertyChargeForm = FormGroup<{
   name: FormControl<string>;
@@ -73,8 +74,9 @@ export class PropertyChargesFormComponent {
       },
       error: (error) => {
         console.error('Failed to create property charges:', error);
-        this.submissionError.set('Could not create property charges. Please check the details and try again.');
-        this.snackbarService.error('Could not create property charges. Please check the details and try again.');
+        const message = getErrorMessage(error, 'Could not create property charges. Please check the details and try again.', 'You do not have permission to create property charges.');
+        this.submissionError.set(message);
+        this.snackbarService.error(message);
         this.setSubmitting(false);
       },
     });

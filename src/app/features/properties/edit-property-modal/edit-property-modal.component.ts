@@ -5,6 +5,7 @@ import { MatRadioModule } from '@angular/material/radio';
 import { City, Country, PropertyItem, propertyUseType } from '@app/features/properties/models/properties.models';
 import { PropertyService } from '@app/features/properties/services/properties.service';
 import { SnackbarService } from '@app/shared/components/snackbar/snackbar.service';
+import { getErrorMessage } from '@app/shared/utils/error-message.util';
 
 @Component({
   selector: 'app-edit-property-modal',
@@ -109,7 +110,7 @@ export class EditPropertyModalComponent {
       },
       error: (error) => {
         console.error('Failed to load cities:', error);
-        this.snackbarService.error('Could not load cities for this country. Please try again.');
+        this.snackbarService.error(getErrorMessage(error, 'Could not load cities for this country. Please try again.', 'You do not have permission to view cities.'));
         if (this.propertyForm.controls.countryId.value === countryId) {
           this.isLoadingCities.set(false);
         }
@@ -150,7 +151,7 @@ export class EditPropertyModalComponent {
       error: (error: any) => {
         console.error('Failed to delete property:', error);
         this.isDeletingProperty.set(false);
-        const message = error?.error?.message || 'Could not delete property. Please try again.';
+        const message = getErrorMessage(error, 'Could not delete property. Please try again.', 'You do not have permission to delete properties.');
         this.propertyUpdateError.set(message);
         this.snackbarService.error(message);
       },
@@ -178,8 +179,9 @@ export class EditPropertyModalComponent {
       },
       error: (error: any) => {
         console.error('Failed to update property:', error);
-        this.propertyUpdateError.set(error.error?.message || 'Could not update property. Please check the details and try again.');
-        this.snackbarService.error(error.error?.message || 'Could not update property. Please check the details and try again.');
+        const message = getErrorMessage(error, 'Could not update property. Please check the details and try again.', 'You do not have permission to update properties.');
+        this.propertyUpdateError.set(message);
+        this.snackbarService.error(message);
         this.isUpdatingProperty.set(false);
       },
     });

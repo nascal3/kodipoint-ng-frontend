@@ -6,6 +6,7 @@ import { Subject, debounceTime, distinctUntilChanged } from 'rxjs';
 import { finalize } from 'rxjs/operators';
 import { MATERIAL_MODULES } from '@app/shared/material.imports';
 import { SnackbarService } from '@app/shared/components/snackbar/snackbar.service';
+import { getErrorMessage } from '@app/shared/utils/error-message.util';
 import { InfiniteScrollDirective } from 'ngx-infinite-scroll';
 import { DATE_RANGE_DATE_PROVIDERS } from '@app/features/dashboard/components/date-range-date-adapter';
 import type { Receipt, ReceiptDeliveryChannel } from '../models/receipt.model';
@@ -173,7 +174,7 @@ export class BatchSendReceiptModalComponent {
       },
       error: (error) => {
         console.error('Failed to queue receipt deliveries', error);
-        this.snackbarService.error('Could not queue the selected receipts. Please try again.');
+        this.snackbarService.error(getErrorMessage(error, 'Could not queue the selected receipts. Please try again.', 'You do not have permission to send receipts.'));
       },
     });
   }
@@ -229,7 +230,7 @@ export class BatchSendReceiptModalComponent {
         console.error('Failed to load receipts', error);
         this.receipts.set([]);
         this.hasMoreReceipts.set(false);
-        this.snackbarService.error('Could not load receipts. Please try again.');
+        this.snackbarService.error(getErrorMessage(error, 'Could not load receipts. Please try again.', 'You do not have permission to view receipts.'));
       },
     });
   }
