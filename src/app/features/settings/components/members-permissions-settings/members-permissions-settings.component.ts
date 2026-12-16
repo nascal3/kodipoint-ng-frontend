@@ -32,6 +32,7 @@ export class MembersPermissionsSettingsComponent implements OnInit {
 
   readonly search = signal('');
   readonly members = signal<OrganizationMember[]>([]);
+  readonly displayedColumns = ['member', 'phone', 'createdAt', 'status', 'permissions'];
   readonly isLoading = signal(false);
   readonly hasError = signal(false);
   readonly pagination = signal({
