@@ -1,4 +1,12 @@
-import { ChangeDetectionStrategy, Component, computed, inject, OnInit, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  effect,
+  inject,
+  OnInit,
+  signal,
+} from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import {
   AbstractControl,
@@ -70,6 +78,20 @@ export class AgencySettingsComponent implements OnInit {
     return !!status && status !== 'ACTIVE';
   });
 
+  readonly canEditOrganization = computed(() => {
+    const org = this.organization();
+    const user = this.settingsService.userProfile();
+    return !!org && !!user && org.ownerId === user.id;
+  });
+
+  private readonly organizationFormAccess = effect(() => {
+    if (this.canEditOrganization()) {
+      this.agencyForm.enable({ emitEvent: false });
+    } else {
+      this.agencyForm.disable({ emitEvent: false });
+    }
+  });
+
   readonly agencyForm = new FormGroup({
     name: new FormControl('', {
       nonNullable: true,
@@ -96,6 +118,11 @@ export class AgencySettingsComponent implements OnInit {
     this.agencyForm.controls.billingPhone.valueChanges.subscribe((value) => {
       this.phoneValue.set(value);
     });
+    if (!this.settingsService.userProfile()) {
+      this.settingsService.loadUserProfile().subscribe({
+        error: () => {},
+      });
+    }
     this.loadOrganization();
   }
 
@@ -138,7 +165,7 @@ export class AgencySettingsComponent implements OnInit {
     this.submitted.set(true);
     this.agencyForm.markAllAsTouched();
 
-    if (this.agencyForm.invalid || this.isSaving() || this.isLoading()) {
+    if (!this.canEditOrganization() || this.agencyForm.invalid || this.isSaving() || this.isLoading()) {
       return;
     }
 

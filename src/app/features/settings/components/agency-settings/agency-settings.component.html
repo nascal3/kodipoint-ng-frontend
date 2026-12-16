@@ -133,28 +133,30 @@
       </label>
     </div>
 
-    <div class="form-actions">
-      <button
-        mat-stroked-button
-        type="button"
-        class="reset-button"
-        [disabled]="isSaving() || isLoading()"
-        (click)="resetForm()">
-        Reset
-      </button>
+    @if (canEditOrganization()) {
+      <div class="form-actions">
+        <button
+          mat-stroked-button
+          type="button"
+          class="reset-button"
+          [disabled]="isSaving() || isLoading()"
+          (click)="resetForm()">
+          Reset
+        </button>
 
-      <button
-        mat-flat-button
-        type="submit"
-        class="primary-button"
-        [disabled]="isSaving() || isLoading()">
-        @if (isSaving()) {
-          <mat-spinner diameter="16" aria-hidden="true" />
-        } @else {
-          <mat-icon class="material-symbol" aria-hidden="true">save</mat-icon>
-        }
-        <span>{{ isSaving() ? 'Saving...' : 'Save Organization' }}</span>
-      </button>
-    </div>
+        <button
+          mat-flat-button
+          type="submit"
+          class="primary-button"
+          [disabled]="isSaving() || isLoading()">
+          @if (isSaving()) {
+            <mat-spinner diameter="16" aria-hidden="true" />
+          } @else {
+            <mat-icon class="material-symbol" aria-hidden="true">save</mat-icon>
+          }
+          <span>{{ isSaving() ? '' : 'Save Organization' }}</span>
+        </button>
+      </div>
+    }
   </form>
 </section>
