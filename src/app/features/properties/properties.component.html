@@ -15,6 +15,11 @@
           <span class="skeleton-placeholder kpi-skeleton kpi-detail-skeleton" aria-hidden="true"></span>
           <span class="visually-hidden">Loading projected rent</span>
         </div>
+      } @else if (projectedRentAccessDenied()) {
+        <div class="kpi-access-denied" role="alert">
+          <mat-icon class="kpi-access-denied-icon">lock</mat-icon>
+          <span>No permission to view this data</span>
+        </div>
       } @else {
         <div class="kpi-main-val">
           <span class="currency-prefix">{{ projectedRent().currency }}</span>
@@ -44,6 +49,11 @@
           <span class="skeleton-placeholder kpi-skeleton kpi-progress-skeleton" aria-hidden="true"></span>
           <span class="skeleton-placeholder kpi-skeleton kpi-vacancy-skeleton" aria-hidden="true"></span>
           <span class="visually-hidden">Loading portfolio occupancy</span>
+        </div>
+      } @else if (occupancyKpiAccessDenied()) {
+        <div class="kpi-access-denied" role="alert">
+          <mat-icon class="kpi-access-denied-icon">lock</mat-icon>
+          <span>No permission to view this data</span>
         </div>
       } @else {
         <div class="kpi-flex-row">
@@ -80,6 +90,11 @@
           <span class="skeleton-placeholder kpi-skeleton kpi-progress-skeleton" aria-hidden="true"></span>
           <span class="skeleton-placeholder kpi-skeleton kpi-detail-skeleton" aria-hidden="true"></span>
           <span class="visually-hidden">Loading collected and owed amounts</span>
+        </div>
+      } @else if (collectedVsOwedAccessDenied()) {
+        <div class="kpi-access-denied" role="alert">
+          <mat-icon class="kpi-access-denied-icon">lock</mat-icon>
+          <span>No permission to view this data</span>
         </div>
       } @else {
         <div class="kpi-split-stats">
@@ -187,7 +202,10 @@
         </mat-button-toggle>
       </mat-button-toggle-group>
 
-      <button type="button" mat-raised-button class="btn-add-property" color="primary" (click)="openAddPropertyModal()">
+      <button type="button" mat-raised-button class="btn-add-property" color="primary"
+              [disabled]="!canWriteProperties()"
+              [matTooltip]="canWriteProperties() ? '' : 'You do not have permission to create properties'"
+              (click)="openAddPropertyModal()">
         <mat-icon class="add-icon">add</mat-icon>
         <span>Add Property</span>
       </button>
@@ -232,6 +250,17 @@
           </div>
         </div>
       }
+    } @else if (propertiesAccessDenied()) {
+      <div class="properties-access-denied" role="alert">
+        <div class="access-denied-icon-bubble">
+          <mat-icon class="access-denied-icon">lock</mat-icon>
+        </div>
+        <h3 class="access-denied-title">You don't have permission to view properties</h3>
+        <p class="access-denied-message">
+          Your account doesn't have the required access to view the properties catalog.
+          Contact your organization administrator if you believe this is a mistake.
+        </p>
+      </div>
     } @else {
       @for (property of properties(); track property.id) {
         <div class="property-card">
@@ -403,6 +432,8 @@
         </p>
 
         <button type="button" mat-raised-button class="btn-launch-wizard" color="primary"
+                [disabled]="!canWriteProperties()"
+                [matTooltip]="canWriteProperties() ? '' : 'You do not have permission to create properties'"
                 (click)="openAddPropertyModal()">
           <mat-icon class="add-icon">play_arrow</mat-icon>
           <span>LAUNCH PROPERTY SETUP</span>
