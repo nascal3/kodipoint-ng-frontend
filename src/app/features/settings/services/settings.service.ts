@@ -96,6 +96,10 @@ export class SettingsService {
     return this.http.patch<unknown>(`${this.apiUrl}/organizations/members/${memberId}/permissions`, { permissions });
   }
 
+  updateOrganizationMemberStatus(memberId: string, status: 'ACTIVE' | 'INACTIVE'): Observable<unknown> {
+    return this.http.patch<unknown>(`${this.apiUrl}/organizations/members/${memberId}/status`, { status });
+  }
+
   deleteOrganizationMember(memberId: string): Observable<unknown> {
     return this.http.delete<unknown>(`${this.apiUrl}/organizations/members/${memberId}`);
   }

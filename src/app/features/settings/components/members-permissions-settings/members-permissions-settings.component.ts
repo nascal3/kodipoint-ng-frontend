@@ -4,6 +4,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatDialog } from '@angular/material/dialog';
 import { PageEvent } from '@angular/material/paginator';
+import { MatSlideToggleChange } from '@angular/material/slide-toggle';
 import { EMPTY, Subject, catchError, finalize, switchMap, timer } from 'rxjs';
 import { MATERIAL_MODULES } from '@app/shared/material.imports';
 import { PermissionsService } from '@app/core/services/permissions.service';
@@ -44,6 +45,7 @@ export class MembersPermissionsSettingsComponent implements OnInit {
     return this.canManageMembers() ? [...columns, 'remove'] : columns;
   });
   readonly removingMemberId = signal<string | null>(null);
+  readonly updatingMemberId = signal<string | null>(null);
   readonly isLoading = signal(false);
   readonly hasError = signal(false);
   readonly canManageMembers = computed(() => {
@@ -227,6 +229,45 @@ export class MembersPermissionsSettingsComponent implements OnInit {
             },
           });
       });
+  }
+
+  onMemberStatusChange(member: OrganizationMember, event: MatSlideToggleChange): void {
+    const status = event.checked ? 'ACTIVE' : 'INACTIVE';
+    if (status === member.status) {
+      return;
+    }
+
+    this.updatingMemberId.set(member.id);
+    this.settingsService
+      .updateOrganizationMemberStatus(member.id, status)
+      .pipe(
+        finalize(() => this.updatingMemberId.set(null)),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe({
+        next: () => {
+          this.members.update((members) =>
+            members.map((current) => (current.id === member.id ? { ...current, status } : current)),
+          );
+          this.snackbarService.success(`${this.memberName(member)} is now ${status.toLowerCase()}.`);
+        },
+        error: (error: unknown) => {
+          event.source.checked = member.status === 'ACTIVE';
+          const message =
+            error instanceof HttpErrorResponse && typeof error.error?.message === 'string'
+              ? error.error.message
+              : `Failed to update ${this.memberName(member)}'s status.`;
+          this.snackbarService.error(message);
+        },
+      });
+  }
+
+  memberStatusAction(member: OrganizationMember): string {
+    return member.status === 'ACTIVE' ? 'Deactivate' : 'Activate';
+  }
+
+  memberStatusIcon(member: OrganizationMember): string {
+    return member.status === 'ACTIVE' ? 'person_off' : 'person_add';
   }
 
   retry(): void {
