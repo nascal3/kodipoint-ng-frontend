@@ -114,6 +114,16 @@
   padding-bottom: 8px;
 }
 
+.member-search:has(.mdc-text-field--disabled) {
+  --mdc-outlined-text-field-disabled-input-text-color: #5d7285;
+  --mdc-outlined-text-field-disabled-input-text-placeholder-color: #5d7285;
+  --mdc-outlined-text-field-disabled-outline-color: #22303f;
+  --mdc-outlined-text-field-disabled-hover-outline-color: #2a3e52;
+  --mdc-outlined-text-field-disabled-focus-outline-color: #2a3e52;
+  --mat-form-field-leading-icon-color: #5d7285;
+  --mat-form-field-trailing-icon-color: #5d7285;
+}
+
 .range-label {
   color: #8b9db0;
   font-size: 11px;
@@ -401,6 +411,16 @@
 
 :host-context(html:not(.dark-theme)) .member-search input::placeholder {
   color: #747589;
+}
+
+:host-context(html:not(.dark-theme)) .member-search:has(.mdc-text-field--disabled) {
+  --mdc-outlined-text-field-disabled-input-text-color: #9aa1b2;
+  --mdc-outlined-text-field-disabled-input-text-placeholder-color: #9aa1b2;
+  --mdc-outlined-text-field-disabled-outline-color: #e2e5ee;
+  --mdc-outlined-text-field-disabled-hover-outline-color: #d9deea;
+  --mdc-outlined-text-field-disabled-focus-outline-color: #d9deea;
+  --mat-form-field-leading-icon-color: #9aa1b2;
+  --mat-form-field-trailing-icon-color: #9aa1b2;
 }
 
 :host-context(html:not(.dark-theme)) .range-label,

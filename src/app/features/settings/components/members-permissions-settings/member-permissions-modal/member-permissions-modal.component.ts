@@ -4,6 +4,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
 import { EMPTY, catchError, finalize } from 'rxjs';
 import { MATERIAL_MODULES } from '@app/shared/material.imports';
+import { PermissionsService } from '@app/core/services/permissions.service';
 import { SnackbarService } from '@app/shared/components/snackbar/snackbar.service';
 import { OrganizationMember, OrganizationPermission } from '../../../models/settings.interface';
 import { SettingsService } from '../../../services/settings.service';
@@ -20,6 +21,7 @@ import { groupOrganizationPermissions } from '../permission-groups';
 export class MemberPermissionsModalComponent implements OnInit {
   readonly data = inject<{ member: OrganizationMember }>(MAT_DIALOG_DATA);
   private readonly settingsService = inject(SettingsService);
+  private readonly permissionsService = inject(PermissionsService);
   private readonly snackbarService = inject(SnackbarService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly dialogRef = inject(MatDialogRef<MemberPermissionsModalComponent, string[]>);
@@ -31,6 +33,7 @@ export class MemberPermissionsModalComponent implements OnInit {
   readonly isLoading = signal(true);
   readonly hasError = signal(false);
   readonly isSaving = signal(false);
+  readonly canManageMembers = computed(() => this.permissionsService.hasPermission('members:manage'));
   readonly selectedCount = computed(() => this.selectedPermissions().length);
   readonly hasChanges = computed(() => {
     const current = this.selectedPermissions();

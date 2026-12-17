@@ -6,6 +6,7 @@ import { MatDialog } from '@angular/material/dialog';
 import { PageEvent } from '@angular/material/paginator';
 import { EMPTY, Subject, catchError, finalize, switchMap, timer } from 'rxjs';
 import { MATERIAL_MODULES } from '@app/shared/material.imports';
+import { PermissionsService } from '@app/core/services/permissions.service';
 import { SnackbarService } from '@app/shared/components/snackbar/snackbar.service';
 import { OrganizationMember, OrganizationMembersResponse } from '../../models/settings.interface';
 import { SettingsService } from '../../services/settings.service';
@@ -29,6 +30,7 @@ interface MembersQuery {
 })
 export class MembersPermissionsSettingsComponent implements OnInit {
   private readonly settingsService = inject(SettingsService);
+  private readonly permissionsService = inject(PermissionsService);
   private readonly snackbarService = inject(SnackbarService);
   private readonly dialog = inject(MatDialog);
   private readonly destroyRef = inject(DestroyRef);
@@ -39,7 +41,8 @@ export class MembersPermissionsSettingsComponent implements OnInit {
   readonly displayedColumns = ['member', 'phone', 'createdAt', 'status', 'permissions'];
   readonly isLoading = signal(false);
   readonly hasError = signal(false);
-  readonly accessDenied = signal(false);
+  readonly canManageMembers = computed(() => this.permissionsService.hasPermission('members:manage'));
+  readonly canReadMembers = computed(() => this.permissionsService.hasPermission('members:read'));
   readonly pagination = signal({
     page: 1,
     limit: 10,
@@ -59,17 +62,19 @@ export class MembersPermissionsSettingsComponent implements OnInit {
   });
 
   ngOnInit(): void {
+    this.permissionsService.loadPermissions().subscribe({
+      error: (error) => console.error('Failed to load permissions:', error),
+    });
+
     this.requests
       .pipe(
         switchMap(({ search, page, limit, debounce }) => {
           this.isLoading.set(true);
           this.hasError.set(false);
-          this.accessDenied.set(false);
           return timer(debounce ? 300 : 0).pipe(
             switchMap(() => this.settingsService.getOrganizationMembers(search, page, limit)),
             catchError((error: unknown) => {
               const forbidden = error instanceof HttpErrorResponse && error.status === 403;
-              this.accessDenied.set(forbidden);
               this.hasError.set(!forbidden);
               this.members.set([]);
               const message =
