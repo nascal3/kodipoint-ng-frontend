@@ -1,6 +1,6 @@
 import { computed, inject, Injectable, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Observable, shareReplay, tap } from 'rxjs';
+import { Observable, finalize, shareReplay, tap } from 'rxjs';
 import { environment } from '../../../environments/environment';
 
 export interface MyPermissionsResponse {
@@ -29,10 +29,18 @@ export class PermissionsService {
         .get<MyPermissionsResponse>(`${this.apiUrl}/organizations/members/me`)
         .pipe(
           tap((response) => this.permissionsSignal.set(response.permissions ?? [])),
+          finalize(() => {
+            this.loadRequest$ = null;
+          }),
           shareReplay(1),
         );
     }
     return this.loadRequest$;
+  }
+
+  resetPermissions(): void {
+    this.loadRequest$ = null;
+    this.permissionsSignal.set(null);
   }
 
   hasPermission(permission: string): boolean {
