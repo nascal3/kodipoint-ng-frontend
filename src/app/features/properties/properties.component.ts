@@ -14,7 +14,8 @@ import { AddPropertyUnitModalComponent } from '@app/features/properties/add-prop
 import { PropertyUnitsModalComponent } from '@app/features/properties/property-units-modal/property-units-modal.component';
 import { PropertyTenantsModalComponent } from '@app/features/properties/property-tenants-modal/property-tenants-modal.component';
 import { SnackbarService } from '@app/shared/components/snackbar/snackbar.service';
-import { getErrorMessage } from '@app/shared/utils/error-message.util';
+import { PermissionsService } from '@app/core/services/permissions.service';
+import { getErrorMessage, isForbiddenError } from '@app/shared/utils/error-message.util';
 
 @Component({
   selector: 'app-properties',
@@ -39,6 +40,7 @@ export class PropertiesComponent implements OnInit {
   private readonly propertyService = inject(PropertyService);
   private readonly dashboardService = inject(DashboardService);
   private readonly snackbarService = inject(SnackbarService);
+  private readonly permissionsService = inject(PermissionsService);
   private readonly destroyRef = inject(DestroyRef);
   @ViewChild(PropertyUnitsModalComponent) private readonly unitsModal?: PropertyUnitsModalComponent;
   private readonly propertyFiltersChanged = new Subject<void>();
@@ -51,6 +53,7 @@ export class PropertiesComponent implements OnInit {
     valuation: '--',
   });
   readonly projectedRentLoading = signal(true);
+  readonly projectedRentAccessDenied = signal(false);
 
   readonly occupancyKpi = signal({
     percentage: '--',
@@ -59,6 +62,7 @@ export class PropertiesComponent implements OnInit {
     vacantText: '--',
   });
   readonly occupancyKpiLoading = signal(true);
+  readonly occupancyKpiAccessDenied = signal(false);
 
   readonly collectedVsOwed = signal({
     collectedLabel: 'Collected (--%)',
@@ -71,6 +75,7 @@ export class PropertiesComponent implements OnInit {
     owedPercent: 0
   });
   readonly collectedVsOwedLoading = signal(true);
+  readonly collectedVsOwedAccessDenied = signal(false);
 
   readonly tenantAvatars = signal([
     'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100&auto=format&fit=crop&q=80',
@@ -102,6 +107,7 @@ export class PropertiesComponent implements OnInit {
   };
 
   readonly properties = signal<PropertyItem[]>([]);
+  readonly propertiesAccessDenied = signal(false);
   readonly isLoadingProperties = signal(true);
   readonly isLoadingMore = signal(false);
   readonly propertyLoadingSkeletons = [0, 1, 2, 3, 4, 5];
@@ -121,6 +127,7 @@ export class PropertiesComponent implements OnInit {
   readonly searchQuery = signal('');
   readonly currentView = signal<'grid' | 'list'>('grid');
   readonly countries = signal<Country[]>([]);
+  readonly canWriteProperties = this.permissionsService.canWriteProperties;
 
   readonly statuses = [
     { code: 'ACTIVE', label: 'Active' },
@@ -130,6 +137,9 @@ export class PropertiesComponent implements OnInit {
   ];
 
   ngOnInit(): void {
+    this.permissionsService.loadPermissions().subscribe({
+      error: (error) => console.error('Failed to load permissions:', error),
+    });
     this.watchPropertyFilters();
     this.watchKpiRefresh();
     this.loadCountries();
@@ -308,6 +318,7 @@ export class PropertiesComponent implements OnInit {
     this.propertyService.getProperties(nextPage, 10, 'DESC', filters).pipe(
       catchError((error: unknown) => {
         console.error('Failed to load more properties:', error);
+        this.propertiesAccessDenied.set(isForbiddenError(error));
         this.snackbarService.error(getErrorMessage(error, 'Could not load more properties. Please try again.', 'You do not have permission to view properties.'));
         this.isLoadingMore.set(false);
         return EMPTY;
@@ -331,6 +342,7 @@ export class PropertiesComponent implements OnInit {
         return this.propertyService.getProperties(1, 10, 'DESC', filters).pipe(
           catchError((error: unknown) => {
             console.error('Failed to load properties data:', error);
+            this.propertiesAccessDenied.set(isForbiddenError(error));
             this.snackbarService.error(getErrorMessage(error, 'Could not load properties. Please try again.', 'You do not have permission to view properties.'));
             this.isLoadingProperties.set(false);
             return EMPTY;
@@ -339,6 +351,7 @@ export class PropertiesComponent implements OnInit {
       }),
       takeUntilDestroyed(this.destroyRef)
     ).subscribe((response) => {
+      this.propertiesAccessDenied.set(false);
       this.properties.set(response.data);
       this.currentPage.set(1);
       this.hasNextPage.set(response.pagination.hasNextPage);
@@ -385,6 +398,8 @@ export class PropertiesComponent implements OnInit {
   }
 
   private loadProjectedRent(): void {
+    this.projectedRentLoading.set(true);
+    this.projectedRentAccessDenied.set(false);
     this.propertyService.getProjectedRent(1, 10, 'DESC').subscribe({
       next: (response) => {
         const summary = response.summary;
@@ -400,6 +415,7 @@ export class PropertiesComponent implements OnInit {
       },
       error: (error) => {
         console.error('Failed to load projected rent data:', error);
+        this.projectedRentAccessDenied.set(isForbiddenError(error));
         this.projectedRentLoading.set(false);
         this.snackbarService.error(getErrorMessage(error, 'Could not load projected rent data.', 'You do not have permission to view rent reports.'));
       },
@@ -407,6 +423,8 @@ export class PropertiesComponent implements OnInit {
   }
 
   private loadOccupancyData(): void {
+    this.occupancyKpiLoading.set(true);
+    this.occupancyKpiAccessDenied.set(false);
     this.dashboardService.getPortfolioOccupancy().subscribe({
       next: (response) => {
         const { occupancyPercentage, totalUnits, vacantUnits, occupiedUnits} = response;
@@ -420,7 +438,8 @@ export class PropertiesComponent implements OnInit {
         this.occupancyKpiLoading.set(false);
       },
       error: (error) => {
-        console.error('Failed to load projected rent data:', error);
+        console.error('Failed to load portfolio occupancy data:', error);
+        this.occupancyKpiAccessDenied.set(isForbiddenError(error));
         this.occupancyKpiLoading.set(false);
         this.snackbarService.error(getErrorMessage(error, 'Could not load portfolio occupancy data.', 'You do not have permission to view occupancy data.'));
       },
@@ -428,6 +447,8 @@ export class PropertiesComponent implements OnInit {
   }
 
   private loadTotalRentOwed(): void {
+    this.collectedVsOwedLoading.set(true);
+    this.collectedVsOwedAccessDenied.set(false);
     const fromDate = new Date();
     fromDate.setMonth(fromDate.getMonth() - 1);
     const toDate = new Date();
@@ -460,7 +481,8 @@ export class PropertiesComponent implements OnInit {
         this.collectedVsOwedLoading.set(false);
       },
       error: (error) => {
-        console.error('Failed to load total rent owed data:', error);
+        console.error('Failed to load rent collection data:', error);
+        this.collectedVsOwedAccessDenied.set(isForbiddenError(error));
         this.collectedVsOwedLoading.set(false);
         this.snackbarService.error(getErrorMessage(error, 'Could not load rent collection data.', 'You do not have permission to view rent reports.'));
       },

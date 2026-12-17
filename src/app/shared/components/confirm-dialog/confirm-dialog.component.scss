@@ -1,0 +1,67 @@
+:host {
+  display: block;
+  min-width: 0;
+  color: #e7edf5;
+}
+
+.confirm-dialog {
+  padding: 20px 24px;
+}
+
+.confirm-header h2 {
+  margin: 0;
+  color: #f3f6fb;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.confirm-message {
+  margin: 12px 0 0;
+  color: #aebccd;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.confirm-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 20px;
+}
+
+.cancel-button.mat-mdc-outlined-button {
+  border-color: #2b4055;
+  color: #deebfa;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.confirm-button.mat-mdc-unelevated-button {
+  min-height: 36px;
+  border-radius: 10px;
+  background: #2563eb;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.confirm-button-danger.mat-mdc-unelevated-button {
+  background: #dc2626;
+}
+
+:host-context(html:not(.dark-theme)) {
+  color: #253047;
+}
+
+:host-context(html:not(.dark-theme)) .confirm-header h2 {
+  color: #253047;
+}
+
+:host-context(html:not(.dark-theme)) .confirm-message {
+  color: #55576a;
+}
+
+:host-context(html:not(.dark-theme)) .cancel-button.mat-mdc-outlined-button {
+  border-color: #d9deea;
+  color: #344054;
+}

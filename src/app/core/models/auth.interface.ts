@@ -20,6 +20,7 @@ export interface User {
 
 export interface SignupResponse {
   user: User;
+  organizationId: string;
   accessToken: string;
 }
 
@@ -37,7 +38,29 @@ export interface LoginRequest {
   password: string;
 }
 
-export interface LoginResponse {
+export interface EligibleOrganization {
+  id: string;
+  name: string;
+}
+
+export interface AuthSessionResponse {
   user: User;
+  organizationId: string;
   accessToken: string;
 }
+
+export interface OrganizationSelectionResponse {
+  user: User;
+  requiresOrganizationSelection: true;
+  organizations: EligibleOrganization[];
+  selectionToken: string;
+}
+
+export type LoginResponse = AuthSessionResponse | OrganizationSelectionResponse;
+
+export interface SelectOrganizationRequest {
+  selectionToken: string;
+  organizationId: string;
+}
+
+export type SelectOrganizationResponse = AuthSessionResponse;

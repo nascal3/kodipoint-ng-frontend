@@ -9,7 +9,8 @@ import { InvoiceService } from './services/invoice.service';
 import { ReceiptService } from '../receipts/services/receipt.service';
 import type { ReceiptApiItem } from '../receipts/models/receipt.model';
 import { SnackbarService } from '@app/shared/components/snackbar/snackbar.service';
-import { getErrorMessage } from '@app/shared/utils/error-message.util';
+import { PermissionsService } from '@app/core/services/permissions.service';
+import { getErrorMessage, isForbiddenError } from '@app/shared/utils/error-message.util';
 import type { Invoice, InvoiceDetails, InvoiceQueryParams, InvoiceSummaryResponse } from './models/invoice.model';
 import { CreateInvoiceModalComponent } from './create-invoice-modal/create-invoice-modal.component';
 import { CancelAdjustInvoiceModalComponent } from './cancel-adjust-invoice-modal/cancel-adjust-invoice-modal.component';
@@ -37,6 +38,7 @@ export class InvoiceComponent {
   private readonly invoiceService = inject(InvoiceService);
   private readonly receiptService = inject(ReceiptService);
   private readonly snackbarService = inject(SnackbarService);
+  private readonly permissionsService = inject(PermissionsService);
   private readonly route = inject(ActivatedRoute);
   private readonly searchInput$ = new Subject<string>();
 
@@ -45,11 +47,22 @@ export class InvoiceComponent {
   readonly invoicesLoading = this.invoiceService.getInvoicesLoading;
   readonly invoiceSummary = signal<InvoiceSummaryResponse['summary'] | null>(null);
   readonly summaryLoading = signal(true);
+  readonly summaryAccessDenied = signal(false);
 
   readonly page = signal(1);
   readonly pageSize = signal(10);
 
+  readonly canReadInvoices = computed(() => this.permissionsService.hasPermission('invoices:read'));
+  readonly canWriteInvoices = computed(() => this.permissionsService.hasPermission('invoices:write'));
+  readonly canWriteDocuments = computed(() => this.permissionsService.hasPermission('documents:write'));
+  readonly canReadDocuments = computed(() => this.permissionsService.hasPermission('documents:read'));
+  readonly canWriteReceipts = computed(() => this.permissionsService.hasPermission('receipts:write'));
+
   constructor() {
+    this.permissionsService.loadPermissions().subscribe({
+      error: (error) => console.error('Failed to load permissions:', error),
+    });
+
     const invoiceSearch = this.route.snapshot.queryParamMap.get('search');
     if (invoiceSearch) {
       this.searchQuery.set(invoiceSearch);
@@ -92,6 +105,7 @@ export class InvoiceComponent {
     const toDate = new Date(now.getFullYear(), now.getMonth() + 1, 0);
 
     this.summaryLoading.set(true);
+    this.summaryAccessDenied.set(false);
     this.invoiceService.getInvoiceSummary(fromDate, toDate).subscribe({
       next: (response) => {
         this.invoiceSummary.set(response.summary);
@@ -100,6 +114,7 @@ export class InvoiceComponent {
       error: (error) => {
         console.error('Failed to load invoice summary', error);
         this.snackbarService.error(getErrorMessage(error, 'Could not load the invoice summary.', 'You do not have permission to view invoice reports.'));
+        this.summaryAccessDenied.set(isForbiddenError(error));
         this.summaryLoading.set(false);
       },
     });

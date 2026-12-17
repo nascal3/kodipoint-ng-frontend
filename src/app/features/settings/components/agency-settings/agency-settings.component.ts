@@ -21,6 +21,7 @@ import { finalize } from 'rxjs';
 import parsePhoneNumber from 'libphonenumber-js/max';
 import { ErrorStateMatcher, MATERIAL_MODULES } from '@app/shared/material.imports';
 import { SnackbarService } from '@app/shared/components/snackbar/snackbar.service';
+import { PermissionsService } from '@app/core/services/permissions.service';
 import { SettingsService } from '../../services/settings.service';
 import {
   OrganizationResponse,
@@ -57,6 +58,7 @@ function billingPhoneValidator(control: AbstractControl): { phoneNumber: true } 
 export class AgencySettingsComponent implements OnInit {
   private readonly settingsService = inject(SettingsService);
   private readonly snackbarService = inject(SnackbarService);
+  private readonly permissionsService = inject(PermissionsService);
 
   readonly organization = signal<OrganizationResponse | null>(null);
   readonly isLoading = signal(false);
@@ -78,19 +80,9 @@ export class AgencySettingsComponent implements OnInit {
     return !!status && status !== 'ACTIVE';
   });
 
-  readonly canEditOrganization = computed(() => {
-    const org = this.organization();
-    const user = this.settingsService.userProfile();
-    return !!org && !!user && org.ownerId === user.id;
-  });
-
-  private readonly organizationFormAccess = effect(() => {
-    if (this.canEditOrganization()) {
-      this.agencyForm.enable({ emitEvent: false });
-    } else {
-      this.agencyForm.disable({ emitEvent: false });
-    }
-  });
+  readonly canManageOrganizations = computed(() =>
+    this.permissionsService.hasPermission('organizations:manage'),
+  );
 
   readonly agencyForm = new FormGroup({
     name: new FormControl('', {
@@ -114,7 +106,18 @@ export class AgencySettingsComponent implements OnInit {
     }),
   });
 
+  private readonly organizationFormAccess = effect(() => {
+    if (this.canManageOrganizations()) {
+      this.agencyForm.enable({ emitEvent: false });
+    } else {
+      this.agencyForm.disable({ emitEvent: false });
+    }
+  });
+
   ngOnInit(): void {
+    this.permissionsService.loadPermissions().subscribe({
+      error: (error) => console.error('Failed to load permissions:', error),
+    });
     this.agencyForm.controls.billingPhone.valueChanges.subscribe((value) => {
       this.phoneValue.set(value);
     });
@@ -165,7 +168,7 @@ export class AgencySettingsComponent implements OnInit {
     this.submitted.set(true);
     this.agencyForm.markAllAsTouched();
 
-    if (!this.canEditOrganization() || this.agencyForm.invalid || this.isSaving() || this.isLoading()) {
+    if (this.agencyForm.invalid || this.isSaving() || this.isLoading()) {
       return;
     }
 

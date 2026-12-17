@@ -61,6 +61,19 @@ export class LoginComponent {
     this.authService.signin(this.loginForm.getRawValue())
       .subscribe({
         next: (response) => {
+          if ('requiresOrganizationSelection' in response) {
+            this.isSubmitting.set(false);
+            this.userService.setUser(response.user);
+            void this.router.navigate(['/organization-select'], {
+              state: {
+                selectionToken: response.selectionToken,
+                organizations: response.organizations,
+                user: response.user,
+              },
+            });
+            return;
+          }
+
           if (!response?.accessToken) {
             this.signInMessage.set('The login response did not include an access token.');
             this.isSubmitting.set(false);

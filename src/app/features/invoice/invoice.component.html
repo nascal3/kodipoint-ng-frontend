@@ -16,6 +16,11 @@
             <span class="skeleton-placeholder kpi-skeleton kpi-detail-skeleton" aria-hidden="true"></span>
             <span class="visually-hidden">Loading total invoiced</span>
           </div>
+        } @else if (summaryAccessDenied()) {
+          <div class="kpi-access-denied" role="alert">
+            <mat-icon class="kpi-access-denied-icon">lock</mat-icon>
+            <span>No permission to view this data</span>
+          </div>
         } @else {
           <div class="kpi-main-val">
             <span class="currency-prefix default">{{ invoiceSummary()?.currency ?? '--' }}</span>
@@ -38,6 +43,11 @@
             <span class="skeleton-placeholder kpi-skeleton kpi-progress-skeleton" aria-hidden="true"></span>
             <span class="skeleton-placeholder kpi-skeleton kpi-detail-skeleton" aria-hidden="true"></span>
             <span class="visually-hidden">Loading collected amount</span>
+          </div>
+        } @else if (summaryAccessDenied()) {
+          <div class="kpi-access-denied" role="alert">
+            <mat-icon class="kpi-access-denied-icon">lock</mat-icon>
+            <span>No permission to view this data</span>
           </div>
         } @else {
           <div class="kpi-main-val">
@@ -68,6 +78,11 @@
             <span class="skeleton-placeholder kpi-skeleton kpi-detail-skeleton" aria-hidden="true"></span>
             <span class="visually-hidden">Loading unpaid amount</span>
           </div>
+        } @else if (summaryAccessDenied()) {
+          <div class="kpi-access-denied" role="alert">
+            <mat-icon class="kpi-access-denied-icon">lock</mat-icon>
+            <span>No permission to view this data</span>
+          </div>
         } @else {
           <div class="kpi-main-val">
             <span class="currency-prefix">{{ invoiceSummary()?.currency ?? '--' }}</span>
@@ -93,11 +108,21 @@
         <mat-icon class="operations-icon">bolt</mat-icon>
       </div>
       <div class="operations-buttons">
-        <button mat-button class="operation-btn primary" (click)="createInvoice()">
+        <button
+          mat-button
+          class="operation-btn primary"
+          [disabled]="!canWriteInvoices()"
+          [matTooltip]="canWriteInvoices() ? '' : 'You do not have permission to create invoices'"
+          (click)="createInvoice()">
           <mat-icon>post_add</mat-icon>
           <span>Create Invoice</span>
         </button>
-        <button mat-button class="operation-btn secondary" (click)="batchSend()">
+        <button
+          mat-button
+          class="operation-btn secondary"
+          [disabled]="!canWriteDocuments()"
+          [matTooltip]="canWriteDocuments() ? '' : 'You do not have permission to send invoices'"
+          (click)="batchSend()">
           <mat-icon>send</mat-icon>
           <span>Batch Send</span>
         </button>
@@ -124,9 +149,11 @@
             <input matInput placeholder="Search Tenant or Invoice Nos" [ngModel]="searchQuery()" (ngModelChange)="onSearchChange($event)" />
           </mat-form-field>
 
-          <button mat-icon-button class="refresh-button" aria-label="Refresh payments" matTooltip="Refresh Table" (click)="refreshTableData()">
-            <mat-icon>refresh</mat-icon>
-          </button>
+          @if (canReadInvoices()) {
+            <button mat-icon-button class="refresh-button" aria-label="Refresh payments" matTooltip="Refresh Table" (click)="refreshTableData()">
+              <mat-icon>refresh</mat-icon>
+            </button>
+          }
         </div>
       </div>
 
@@ -247,8 +274,15 @@
               [class.selected-row]="selectedInvoice()?.id === row.id"></tr>
           <tr *matNoDataRow class="mat-row empty-row">
             <td class="mat-cell empty-cell" [attr.colspan]="displayedColumns.length">
-              <mat-icon class="empty-icon">receipt_long</mat-icon>
-              <span class="empty-text">No invoices found</span>
+              @if (!canReadInvoices()) {
+                <div class="table-message" role="alert">
+                  <mat-icon aria-hidden="true">lock</mat-icon>
+                  <span>You don't have permission to view invoices.</span>
+                </div>
+              } @else {
+                <mat-icon class="empty-icon">receipt_long</mat-icon>
+                <span class="empty-text">No invoices found</span>
+              }
             </td>
           </tr>
         </table>
@@ -386,11 +420,21 @@
           <mat-divider class="divider"></mat-divider>
 
           <div class="action-buttons">
-            <button mat-stroked-button class="action-btn secondary" (click)="resendAlert(selectedInvoice()!.id)">
+            <button
+              mat-stroked-button
+              class="action-btn secondary"
+              [disabled]="!canWriteInvoices()"
+              [matTooltip]="canWriteInvoices() ? '' : 'You do not have permission to send invoice alerts'"
+              (click)="resendAlert(selectedInvoice()!.id)">
               <mat-icon>notifications</mat-icon>
               <span>Resend Alert</span>
             </button>
-            <button mat-stroked-button class="action-btn secondary" (click)="exportPDF(selectedInvoice()!)">
+            <button
+              mat-stroked-button
+              class="action-btn secondary"
+              [disabled]="!canReadDocuments()"
+              [matTooltip]="canReadDocuments() ? '' : 'You do not have permission to download invoices'"
+              (click)="exportPDF(selectedInvoice()!)">
               <mat-icon>picture_as_pdf</mat-icon>
               <span>PDF Download</span>
             </button>
@@ -398,8 +442,9 @@
               mat-stroked-button
               class="action-btn primary"
               (click)="recordPayment(selectedInvoice()!.id)"
-              [class.disabled]="['draft', 'paid', 'cancelled'].includes(selectedInvoice()!.status)"
-              [disabled]="['draft', 'paid', 'cancelled'].includes(selectedInvoice()!.status)"
+              [disabled]="!canWriteReceipts() || ['draft', 'paid', 'cancelled'].includes(selectedInvoice()!.status)"
+              [class.disabled]="!canWriteReceipts() || ['draft', 'paid', 'cancelled'].includes(selectedInvoice()!.status)"
+              [matTooltip]="canWriteReceipts() ? '' : 'You do not have permission to record payments'"
             >
               <mat-icon>payments</mat-icon>
               <span>Record Payment / Receipt</span>
@@ -408,8 +453,9 @@
               mat-stroked-button
               class="action-btn danger"
               (click)="cancelOrAdjust(selectedInvoice()!.id)"
-              [class.disabled]="['partially_paid', 'paid', 'cancelled'].includes(selectedInvoice()!.status)"
-              [disabled]="['partially_paid', 'paid', 'cancelled'].includes(selectedInvoice()!.status)"
+              [disabled]="!canWriteInvoices() || ['partially_paid', 'paid', 'cancelled'].includes(selectedInvoice()!.status)"
+              [class.disabled]="!canWriteInvoices() || ['partially_paid', 'paid', 'cancelled'].includes(selectedInvoice()!.status)"
+              [matTooltip]="canWriteInvoices() ? '' : 'You do not have permission to modify invoices'"
             >
               <mat-icon>cancel</mat-icon>
               <span>Cancel or Adjust Invoice</span>

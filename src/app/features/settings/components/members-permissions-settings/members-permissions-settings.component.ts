@@ -4,13 +4,17 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatDialog } from '@angular/material/dialog';
 import { PageEvent } from '@angular/material/paginator';
+import { MatSlideToggleChange } from '@angular/material/slide-toggle';
 import { EMPTY, Subject, catchError, finalize, switchMap, timer } from 'rxjs';
 import { MATERIAL_MODULES } from '@app/shared/material.imports';
+import { PermissionsService } from '@app/core/services/permissions.service';
+import { UserService } from '@app/core/services/user.service';
 import { SnackbarService } from '@app/shared/components/snackbar/snackbar.service';
 import { OrganizationMember, OrganizationMembersResponse } from '../../models/settings.interface';
 import { SettingsService } from '../../services/settings.service';
 import { MemberPermissionsModalComponent } from './member-permissions-modal/member-permissions-modal.component';
 import { AddOrganizationMemberModalComponent } from './add-organization-member-modal/add-organization-member-modal.component';
+import { ConfirmDialogComponent, ConfirmDialogData } from '@app/shared/components/confirm-dialog/confirm-dialog.component';
 
 interface MembersQuery {
   search: string;
@@ -29,6 +33,8 @@ interface MembersQuery {
 })
 export class MembersPermissionsSettingsComponent implements OnInit {
   private readonly settingsService = inject(SettingsService);
+  private readonly permissionsService = inject(PermissionsService);
+  private readonly userService = inject(UserService);
   private readonly snackbarService = inject(SnackbarService);
   private readonly dialog = inject(MatDialog);
   private readonly destroyRef = inject(DestroyRef);
@@ -36,10 +42,19 @@ export class MembersPermissionsSettingsComponent implements OnInit {
 
   readonly search = signal('');
   readonly members = signal<OrganizationMember[]>([]);
-  readonly displayedColumns = ['member', 'phone', 'createdAt', 'status', 'permissions'];
+  readonly displayedColumns = computed(() => {
+    const columns = ['member', 'phone', 'createdAt', 'status', 'permissions'];
+    return this.canManageMembers() ? [...columns, 'remove'] : columns;
+  });
+  readonly removingMemberId = signal<string | null>(null);
+  readonly updatingMemberId = signal<string | null>(null);
   readonly isLoading = signal(false);
   readonly hasError = signal(false);
-  readonly accessDenied = signal(false);
+  readonly canManageMembers = computed(() => {
+    const permissions = this.permissionsService.permissions();
+    return permissions !== null && permissions.includes('members:manage');
+  });
+  readonly canReadMembers = computed(() => this.permissionsService.hasPermission('members:read'));
   readonly pagination = signal({
     page: 1,
     limit: 10,
@@ -59,17 +74,19 @@ export class MembersPermissionsSettingsComponent implements OnInit {
   });
 
   ngOnInit(): void {
+    this.permissionsService.loadPermissions().subscribe({
+      error: (error) => console.error('Failed to load permissions:', error),
+    });
+
     this.requests
       .pipe(
         switchMap(({ search, page, limit, debounce }) => {
           this.isLoading.set(true);
           this.hasError.set(false);
-          this.accessDenied.set(false);
           return timer(debounce ? 300 : 0).pipe(
             switchMap(() => this.settingsService.getOrganizationMembers(search, page, limit)),
             catchError((error: unknown) => {
               const forbidden = error instanceof HttpErrorResponse && error.status === 403;
-              this.accessDenied.set(forbidden);
               this.hasError.set(!forbidden);
               this.members.set([]);
               const message =
@@ -166,8 +183,102 @@ export class MembersPermissionsSettingsComponent implements OnInit {
       });
   }
 
+  removeMember(member: OrganizationMember): void {
+    const data: ConfirmDialogData = {
+      title: 'Remove Member?',
+      message: `Are you sure you want to remove ${this.memberName(member)} from the organization? This action cannot be undone.`,
+      confirmLabel: 'Remove',
+      danger: true,
+    };
+
+    this.dialog
+      .open<ConfirmDialogComponent, ConfirmDialogData, boolean>(ConfirmDialogComponent, {
+        data,
+        panelClass: 'confirm-dialog',
+        width: '440px',
+        maxWidth: 'calc(100vw - 24px)',
+        autoFocus: false,
+      })
+      .afterClosed()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((confirmed) => {
+        if (confirmed !== true) {
+          return;
+        }
+
+        this.removingMemberId.set(member.id);
+        this.settingsService
+          .deleteOrganizationMember(member.id)
+          .pipe(
+            finalize(() => this.removingMemberId.set(null)),
+            takeUntilDestroyed(this.destroyRef),
+          )
+          .subscribe({
+            next: () => {
+              this.members.update((members) => members.filter((current) => current.id !== member.id));
+              this.pagination.update((pagination) => ({
+                ...pagination,
+                total: Math.max(0, pagination.total - 1),
+              }));
+              this.snackbarService.success(`${this.memberName(member)} was removed from the organization.`);
+            },
+            error: (error: unknown) => {
+              const message =
+                error instanceof HttpErrorResponse && typeof error.error?.message === 'string'
+                  ? error.error.message
+                  : 'Failed to remove the member.';
+              this.snackbarService.error(message);
+            },
+          });
+      });
+  }
+
+  onMemberStatusChange(member: OrganizationMember, event: MatSlideToggleChange): void {
+    const status = event.checked ? 'ACTIVE' : 'INACTIVE';
+    if (status === member.status) {
+      return;
+    }
+
+    this.updatingMemberId.set(member.id);
+    this.settingsService
+      .updateOrganizationMemberStatus(member.id, status)
+      .pipe(
+        finalize(() => this.updatingMemberId.set(null)),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe({
+        next: () => {
+          this.members.update((members) =>
+            members.map((current) => (current.id === member.id ? { ...current, status } : current)),
+          );
+          this.snackbarService.success(`${this.memberName(member)} is now ${status.toLowerCase()}.`);
+        },
+        error: (error: unknown) => {
+          event.source.checked = member.status === 'ACTIVE';
+          const message =
+            error instanceof HttpErrorResponse && typeof error.error?.message === 'string'
+              ? error.error.message
+              : `Failed to update ${this.memberName(member)}'s status.`;
+          this.snackbarService.error(message);
+        },
+      });
+  }
+
+  memberStatusAction(member: OrganizationMember): string {
+    return member.status === 'ACTIVE' ? 'Deactivate' : 'Activate';
+  }
+
+  memberStatusIcon(member: OrganizationMember): string {
+    return member.status === 'ACTIVE' ? 'person_off' : 'person_add';
+  }
+
   retry(): void {
     this.loadMembers(this.pagination().page, this.pagination().limit);
+  }
+
+  isCurrentUser(member: OrganizationMember): boolean {
+    const userId = this.userService.user()?.id;
+    return !!userId && member.userId === userId;
   }
 
   memberName(member: OrganizationMember): string {

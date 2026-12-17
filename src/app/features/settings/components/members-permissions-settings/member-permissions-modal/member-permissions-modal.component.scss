@@ -407,6 +407,13 @@
   padding: 0 13px;
 }
 
+.save-button.mat-mdc-unelevated-button:disabled {
+  background: #1c2d3f;
+  color: #5f7186;
+  cursor: not-allowed;
+  opacity: 1;
+}
+
 :host-context(html:not(.dark-theme)) {
   color: #344054;
 }
@@ -545,6 +552,13 @@
 
 :host-context(html:not(.dark-theme)) .dialog-error > .material-symbol {
   color: #8a91a1;
+}
+
+:host-context(html:not(.dark-theme)) .save-button.mat-mdc-unelevated-button:disabled {
+  background: #e4e7ec;
+  color: #98a2b3;
+  cursor: not-allowed;
+  opacity: 1;
 }
 
 @media (max-width: 580px) {

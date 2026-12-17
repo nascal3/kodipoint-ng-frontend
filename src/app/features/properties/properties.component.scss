@@ -231,6 +231,26 @@
   height: 38px;
 }
 
+.kpi-access-denied {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  color: #94a3b8;
+  font-size: 12.5px;
+  font-weight: 600;
+  text-align: center;
+}
+
+.kpi-access-denied-icon {
+  font-size: 24px;
+  width: 24px;
+  height: 24px;
+  color: #f59e0b;
+}
+
 .visually-hidden {
   position: absolute;
   width: 1px;
@@ -262,6 +282,14 @@
   .kpi-loading-content {
     --skeleton-base: #223247;
     --skeleton-highlight: #304459;
+  }
+
+  .kpi-access-denied {
+    color: #9aabbd;
+
+    .kpi-access-denied-icon {
+      color: #fbbf24;
+    }
   }
 
   .currency-prefix,
@@ -498,6 +526,16 @@
   }
 }
 
+:host-context(html.dark-theme) .btn-add-property:disabled,
+:host-context(html.dark-theme) .btn-launch-wizard:disabled {
+  background-color: #26384a !important;
+  color: #9aabbd !important;
+  opacity: 1;
+  cursor: not-allowed;
+  --mdc-protected-button-disabled-container-color: #26384a;
+  --mdc-protected-button-disabled-label-text-color: #9aabbd;
+}
+
 /* --- Properties Grid --- */
 .properties-grid {
   display: grid;
@@ -730,6 +768,54 @@
   to {
     background-position: -200% 0;
   }
+}
+
+.properties-access-denied {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: 320px;
+  padding: 48px 24px;
+  background: #ffffff;
+  border: 1px solid #eef2f6;
+  border-radius: 14px;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+  text-align: center;
+}
+
+.access-denied-icon-bubble {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #fef3c7;
+  color: #d97706;
+
+  .access-denied-icon {
+    font-size: 28px;
+    width: 28px;
+    height: 28px;
+  }
+}
+
+.access-denied-title {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.access-denied-message {
+  margin: 0;
+  max-width: 420px;
+  font-size: 13.5px;
+  line-height: 1.6;
+  color: #64748b;
 }
 
 .load-more-btn {
@@ -1178,6 +1264,25 @@
 }
 
 :host-context(html.dark-theme) .properties-grid {
+  .properties-access-denied {
+    background: #162333;
+    border-color: #223247;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.16);
+  }
+
+  .access-denied-icon-bubble {
+    background: rgba(217, 119, 6, 0.16);
+    color: #fbbf24;
+  }
+
+  .access-denied-title {
+    color: #f1f5f9;
+  }
+
+  .access-denied-message {
+    color: #93a2b7;
+  }
+
   .property-skeleton {
     --skeleton-base: #223247;
     --skeleton-highlight: #304459;

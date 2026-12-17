@@ -225,6 +225,26 @@
   }
 }
 
+.record-payment-button:disabled,
+.batch-send-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.record-payment-button:disabled,
+.record-payment-button:disabled:hover {
+  border-color: #e2e8f0 !important;
+  background: #f1f5f9 !important;
+  color: #94a3b8 !important;
+}
+
+.batch-send-button:disabled,
+.batch-send-button:disabled:hover {
+  border-color: #e2e8f0;
+  background: #f8fafc;
+  color: #94a3b8;
+}
+
 .table-scroll {
   overflow-x: auto;
   overscroll-behavior-x: contain;
@@ -445,6 +465,49 @@
   text-align: center;
   color: #64748b;
   font-size: 13px;
+}
+
+.table-access-denied {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: 280px;
+  padding: 48px 24px;
+  text-align: center;
+}
+
+.access-denied-icon-bubble {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #fef3c7;
+  color: #d97706;
+
+  .access-denied-icon {
+    font-size: 28px;
+    width: 28px;
+    height: 28px;
+  }
+}
+
+.access-denied-title {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.access-denied-message {
+  margin: 0;
+  max-width: 420px;
+  font-size: 13.5px;
+  line-height: 1.6;
+  color: #64748b;
 }
 
 .table-pagination {
@@ -805,6 +868,22 @@
   }
 }
 
+.action-btn:disabled,
+.action-btn:disabled:hover {
+  cursor: not-allowed;
+  opacity: 0.6;
+  border-color: #e2e8f0;
+  background: #f1f5f9;
+  color: #94a3b8;
+
+  &.primary,
+  &.secondary {
+    border-color: #e2e8f0;
+    background: #f1f5f9;
+    color: #94a3b8;
+  }
+}
+
 .empty-inspector {
   min-height: 290px;
   align-items: center;
@@ -908,6 +987,21 @@
   }
 }
 
+:host-context(html.dark-theme) .record-payment-button:disabled,
+:host-context(html.dark-theme) .batch-send-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+  border-color: #1d2b40 !important;
+  background: #14243a !important;
+  color: #536274 !important;
+
+  &:hover {
+    border-color: #1d2b40 !important;
+    background: #14243a !important;
+    color: #536274 !important;
+  }
+}
+
 :host-context(html.dark-theme) .receipt-search {
   --mat-form-field-outlined-outline-color: #294056;
   --mat-form-field-outlined-hover-outline-color: #47627b;
@@ -972,6 +1066,40 @@
   ::ng-deep .mat-date-range-input-separator {
     color: #e2e8f0;
   }
+}
+
+:host-context(html.dark-theme) .receipt-search.mat-form-field-disabled,
+:host-context(html.dark-theme) .date-filter-field.mat-form-field-disabled {
+  --mat-form-field-outlined-disabled-input-text-color: #536274;
+  --mat-form-field-outlined-disabled-label-text-color: #536274;
+  --mat-form-field-outlined-disabled-outline-color: #1d2b40;
+  --mat-form-field-outlined-disabled-hover-outline-color: #1d2b40;
+  --mat-form-field-outlined-disabled-focus-outline-color: #1d2b40;
+
+  ::ng-deep input:disabled {
+    color: #536274;
+    -webkit-text-fill-color: #536274;
+  }
+
+  ::ng-deep .mat-mdc-form-field-icon-prefix > .mat-icon {
+    color: #536274;
+  }
+
+  ::ng-deep .mat-datepicker-toggle {
+    color: #536274;
+  }
+
+  ::ng-deep .mat-datepicker-toggle:hover {
+    color: #536274;
+  }
+
+  ::ng-deep .mat-date-range-input-separator {
+    color: #536274;
+  }
+}
+
+:host-context(html.dark-theme) .date-filter-field.mat-form-field-disabled .calendar-icon {
+  color: #536274;
 }
 
 :host-context(html.dark-theme) .calendar-icon {
@@ -1101,6 +1229,19 @@
 }
 
 :host-context(html.dark-theme) .empty-table-cell {
+  color: #8492a8;
+}
+
+:host-context(html.dark-theme) .access-denied-icon-bubble {
+  background: rgba(245, 158, 11, 0.16);
+  color: #fbbf24;
+}
+
+:host-context(html.dark-theme) .access-denied-title {
+  color: #f1f5f9;
+}
+
+:host-context(html.dark-theme) .access-denied-message {
   color: #8492a8;
 }
 
@@ -1240,6 +1381,22 @@
   .action-btn.primary {
     background: #3b82f6;
     border-color: #3b82f6;
+  }
+
+  .action-btn:disabled,
+  .action-btn:disabled:hover {
+    cursor: not-allowed;
+    opacity: 0.6;
+    border-color: #1d2b40;
+    background: #14243a;
+    color: #536274;
+
+    &.primary,
+    &.secondary {
+      border-color: #1d2b40;
+      background: #14243a;
+      color: #536274;
+    }
   }
 }
 

@@ -6,6 +6,7 @@ import { FormsModule } from '@angular/forms';
 import { debounceTime, finalize, skip, Subject } from 'rxjs';
 import { MATERIAL_MODULES } from '@app/shared/material.imports';
 import { SnackbarService } from '@app/shared/components/snackbar/snackbar.service';
+import { PermissionsService } from '@app/core/services/permissions.service';
 import { getErrorMessage } from '@app/shared/utils/error-message.util';
 import { TenantsService } from './services/tenants.service';
 import { TenantItem, Tenant, Tenancy } from './models/tenants.interface';
@@ -40,6 +41,7 @@ export class TenantsComponent implements OnInit {
   private readonly destroyRef = inject(DestroyRef);
   private readonly tenantsService = inject(TenantsService);
   private readonly snackbarService = inject(SnackbarService);
+  private readonly permissionsService = inject(PermissionsService);
   private readonly route = inject(ActivatedRoute);
   private readonly searchChanges = new Subject<string>();
   readonly tenants = signal<TenantItem[]>([]);
@@ -94,6 +96,12 @@ export class TenantsComponent implements OnInit {
   });
   readonly unassignDateFilter = (date: Date | null): boolean => this.isUnassignDateAllowed(date);
 
+  readonly canReadTenants = computed(() => this.permissionsService.hasPermission('tenants:read'));
+  readonly canWriteTenants = computed(() => this.permissionsService.hasPermission('tenants:write'));
+  readonly canReadReports = computed(() => this.permissionsService.hasPermission('reports:read'));
+  readonly canReadTenancies = computed(() => this.permissionsService.hasPermission('tenancies:read'));
+  readonly canWriteTenancies = computed(() => this.permissionsService.hasPermission('tenancies:write'));
+  readonly canWriteDocuments = computed(() => this.permissionsService.hasPermission('documents:write'));
   readonly statusOptions = ['All', 'ACTIVE', 'NOTICE', 'ENDED'];
 
   displayedColumns: string[] = [
@@ -224,6 +232,9 @@ export class TenantsComponent implements OnInit {
   }
 
   ngOnInit(): void {
+    this.permissionsService.loadPermissions().subscribe({
+      error: (error) => console.error('Failed to load permissions:', error),
+    });
     const initialSearch = this.route.snapshot.queryParamMap.get('search') ?? '';
     if (initialSearch) {
       this.searchQuery.set(initialSearch);

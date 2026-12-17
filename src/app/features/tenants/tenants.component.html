@@ -17,6 +17,11 @@
           <span class="skeleton-placeholder kpi-skeleton kpi-detail-skeleton" aria-hidden="true"></span>
           <span class="visually-hidden">Loading active leasehold rate</span>
         </div>
+      } @else if (!canReadReports()) {
+        <div class="kpi-access-denied" role="alert">
+          <mat-icon class="kpi-access-denied-icon">lock</mat-icon>
+          <span>No permission to view this data</span>
+        </div>
       } @else {
         <div class="kpi-flex-row">
           <span class="amount-val">{{ activeLeaseholdRate().percentage }}</span>
@@ -41,6 +46,11 @@
           <span class="skeleton-placeholder kpi-skeleton kpi-amount-skeleton" aria-hidden="true"></span>
           <span class="skeleton-placeholder kpi-skeleton kpi-detail-skeleton" aria-hidden="true"></span>
           <span class="visually-hidden">Loading new tenants count</span>
+        </div>
+      } @else if (!canReadTenancies()) {
+        <div class="kpi-access-denied" role="alert">
+          <mat-icon class="kpi-access-denied-icon">lock</mat-icon>
+          <span>No permission to view this data</span>
         </div>
       } @else {
         <div class="kpi-main-val">
@@ -68,6 +78,11 @@
           </div>
           <span class="skeleton-placeholder kpi-skeleton kpi-detail-skeleton" aria-hidden="true"></span>
           <span class="visually-hidden">Loading expiring leases count</span>
+        </div>
+      } @else if (!canReadTenancies()) {
+        <div class="kpi-access-denied" role="alert">
+          <mat-icon class="kpi-access-denied-icon">lock</mat-icon>
+          <span>No permission to view this data</span>
         </div>
       } @else {
         <div class="kpi-flex-row">
@@ -133,13 +148,16 @@
           mat-icon-button
           class="download-btn"
           aria-label="Download CSV"
-          matTooltip="Download CSV"
+          [matTooltip]="canReadTenants() ? 'Download CSV' : 'You do not have permission to view tenants'"
+          [disabled]="!canReadTenants()"
         >
           <mat-icon>download</mat-icon>
         </button>
 
         <div class="tenant-actions">
-          <button mat-raised-button class="register-btn" color="primary" (click)="openTenantRegistration()">
+          <button mat-raised-button class="register-btn" color="primary" [disabled]="!canWriteTenants()"
+                  [matTooltip]="canWriteTenants() ? '' : 'You do not have permission to register tenants'"
+                  (click)="openTenantRegistration()">
             <mat-icon class="btn-icon">person_add</mat-icon>
             Register New Tenant
           </button>
@@ -147,8 +165,9 @@
             mat-stroked-button
             type="button"
             class="bulk-send-btn"
-            matTooltip="Send SMS or emails to multiple tenants"
+            [matTooltip]="canReadTenancies() ? 'Send SMS or emails to multiple tenants' : 'You do not have permission to view tenancy data'"
             aria-label="Send SMS or emails to multiple tenants"
+            [disabled]="!canReadTenancies()"
             (click)="isBulkSendOpen.set(true)"
           >
             <mat-icon class="btn-icon">send</mat-icon>
@@ -231,11 +250,15 @@
               <button mat-icon-button class="action-btn" aria-label="View tenant documents" matTooltip="View tenant documents" (click)="openTenantDocuments(tenant)">
                 <mat-icon>receipt_long</mat-icon>
               </button>
-              <button mat-icon-button class="action-btn" aria-label="Message tenant" matTooltip="Message tenant"
+              <button mat-icon-button class="action-btn" aria-label="Message tenant"
+                      [matTooltip]="canWriteDocuments() ? 'Message tenant' : 'You do not have permission to send tenant messages'"
+                      [disabled]="!canWriteDocuments()"
                       (click)="openTenantMessage(tenant)">
                 <mat-icon>sms</mat-icon>
               </button>
-              <button mat-icon-button class="action-btn" aria-label="Edit tenant" matTooltip="Edit tenant"
+              <button mat-icon-button class="action-btn" aria-label="Edit tenant"
+                      [matTooltip]="canWriteTenants() ? 'Edit tenant' : 'You do not have permission to update tenants'"
+                      [disabled]="!canWriteTenants()"
                       (click)="openTenantEdit(tenant.tenant)">
                 <mat-icon>edit</mat-icon>
               </button>
@@ -315,6 +338,8 @@
                               <button
                                 type="button"
                                 class="end-lease-button"
+                                [disabled]="!canWriteTenancies()"
+                                [matTooltip]="canWriteTenancies() ? '' : 'You do not have permission to manage leases'"
                                 (click)="openUnassignConfirmation(tenancy, tenant.name); $event.stopPropagation()"
                               >
                                 <mat-icon>person_remove</mat-icon>
@@ -348,7 +373,12 @@
           ></tr>
           <tr *matNoDataRow>
             <td class="mat-cell table-message-cell" [attr.colspan]="displayedColumns.length">
-              @if (hasLoadError()) {
+              @if (!canReadTenants()) {
+                <div class="table-message" role="alert">
+                  <mat-icon aria-hidden="true">lock</mat-icon>
+                  <span>You don't have permission to view tenants.</span>
+                </div>
+              } @else if (hasLoadError()) {
                 <div class="table-message" role="alert">
                   <span>Unable to load tenants.</span>
                   <button mat-button color="primary" (click)="loadTenants()">Try again</button>

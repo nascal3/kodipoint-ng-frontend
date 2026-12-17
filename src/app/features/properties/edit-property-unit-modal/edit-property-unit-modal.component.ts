@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, EventEmitter, OnInit, Output, inject, input, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, EventEmitter, OnInit, Output, computed, inject, input, signal } from '@angular/core';
 import { FormControl, FormGroup, FormRecord, ReactiveFormsModule, Validators } from '@angular/forms';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { EMPTY, expand, reduce } from 'rxjs';
@@ -6,6 +6,7 @@ import { MATERIAL_MODULES } from '@app/shared/material.imports';
 import { PropertyService } from '@app/features/properties/services/properties.service';
 import { PropertyCharge, PropertyItem, PropertyUnit, UnitBillingFrequency, propertyUseType } from '@app/features/properties/models/properties.models';
 import { SnackbarService } from '@app/shared/components/snackbar/snackbar.service';
+import { PermissionsService } from '@app/core/services/permissions.service';
 import { getErrorMessage } from '@app/shared/utils/error-message.util';
 
 @Component({
@@ -19,6 +20,7 @@ import { getErrorMessage } from '@app/shared/utils/error-message.util';
 export class EditPropertyUnitModalComponent implements OnInit {
   private readonly propertyService = inject(PropertyService);
   private readonly snackbarService = inject(SnackbarService);
+  private readonly permissionsService = inject(PermissionsService);
   private readonly destroyRef = inject(DestroyRef);
 
   @Output() readonly closed = new EventEmitter<void>();
@@ -33,6 +35,7 @@ export class EditPropertyUnitModalComponent implements OnInit {
   readonly chargesError = signal('');
   readonly isSaving = signal(false);
   readonly formError = signal('');
+  readonly canWriteCharges = computed(() => this.permissionsService.hasPermission('property_charges:write'));
   readonly billingFrequencies: { value: UnitBillingFrequency; label: string }[] = [
     { value: 'MONTHLY', label: 'Monthly' },
     { value: 'QUARTERLY', label: 'Quarterly' },
@@ -48,6 +51,9 @@ export class EditPropertyUnitModalComponent implements OnInit {
   });
 
   ngOnInit(): void {
+    this.permissionsService.loadPermissions().subscribe({
+      error: (error) => console.error('Failed to load permissions:', error),
+    });
     const unit = this.unit();
     this.unitForm.patchValue({
       unitNumber: unit.unitNumber,

@@ -27,12 +27,26 @@
         </p>
       </div>
       <div class="header-actions">
-        <button matButton="filled" type="button" class="primary-action" (click)="addUnitRequested.emit()">
+        <button
+          matButton="filled"
+          type="button"
+          class="primary-action"
+          [disabled]="!canWriteUnits()"
+          [matTooltip]="canWriteUnits() ? '' : 'You do not have permission to manage units'"
+          (click)="addUnitRequested.emit()"
+        >
           <mat-icon>add</mat-icon>
           Add Unit
         </button>
         @if (units().length) {
-          <button matButton="outlined" type="button" class="secondary-action" (click)="exportUnits()" [disabled]="isLoading()">
+          <button
+            matButton="outlined"
+            type="button"
+            class="secondary-action"
+            (click)="exportUnits()"
+            [disabled]="isLoading() || !canReadUnits()"
+            [matTooltip]="canReadUnits() ? '' : 'You do not have permission to view property units'"
+          >
             <mat-icon>download</mat-icon>
             Export
           </button>
@@ -136,7 +150,14 @@
           <strong>{{ hasActiveFilters() ? 'No matching units found' : 'No units found' }}</strong>
           <span>{{ hasActiveFilters() ? 'Try adjusting your filters.' : 'This property does not have any units yet.' }}</span>
           @if (!hasActiveFilters()) {
-            <button matButton="filled" type="button" class="primary-action" (click)="addUnitRequested.emit()">
+            <button
+              matButton="filled"
+              type="button"
+              class="primary-action"
+              [disabled]="!canWriteUnits()"
+              [matTooltip]="canWriteUnits() ? '' : 'You do not have permission to manage units'"
+              (click)="addUnitRequested.emit()"
+            >
               <mat-icon>add</mat-icon>
               Add Unit
             </button>
@@ -247,6 +268,8 @@
                     matButton="filled"
                     type="button"
                     class="unassign-button"
+                    [disabled]="!canManageTenancies()"
+                    [matTooltip]="canManageTenancies() ? '' : 'You do not have permission to manage leases'"
                     (click)="openUnassignConfirmation(unit)"
                   >
                     <mat-icon>person_remove</mat-icon>
@@ -266,6 +289,8 @@
                     matButton="filled"
                     type="button"
                     class="unassign-button"
+                    [disabled]="!canManageTenancies()"
+                    [matTooltip]="canManageTenancies() ? '' : 'You do not have permission to manage leases'"
                     (click)="openUnassignConfirmation(unit)"
                   >
                     <mat-icon>person_remove</mat-icon>
@@ -285,7 +310,8 @@
                     matButton="filled"
                     type="button"
                     class="assign-button"
-                    [disabled]="property().status !== 'ACTIVE'"
+                    [disabled]="property().status !== 'ACTIVE' || !canManageTenancies()"
+                    [matTooltip]="canManageTenancies() ? '' : 'You do not have permission to manage leases'"
                     (click)="openAssignTenant(unit)"
                   >
                     <mat-icon>person_add</mat-icon>
@@ -297,7 +323,8 @@
                   type="button"
                   class="row-action"
                   aria-label="Edit unit"
-                  matTooltip="Edit unit"
+                  [matTooltip]="canWriteUnits() ? 'Edit unit' : 'You do not have permission to manage units'"
+                  [disabled]="!canWriteUnits()"
                   (click)="openEditUnit(unit)"
                 >
                   <mat-icon>edit</mat-icon>

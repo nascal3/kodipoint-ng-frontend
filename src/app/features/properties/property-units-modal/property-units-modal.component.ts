@@ -8,6 +8,7 @@ import { MATERIAL_MODULES } from '@app/shared/material.imports';
 import { PropertyItem, PropertyUnit, propertyUseType } from '@app/features/properties/models/properties.models';
 import { PropertyService } from '@app/features/properties/services/properties.service';
 import { SnackbarService } from '@app/shared/components/snackbar/snackbar.service';
+import { PermissionsService } from '@app/core/services/permissions.service';
 import { getErrorMessage } from '@app/shared/utils/error-message.util';
 import { AssignTenantModalComponent } from '@app/features/properties/assign-tenant-modal/assign-tenant-modal.component';
 import { EditPropertyUnitModalComponent } from '@app/features/properties/edit-property-unit-modal/edit-property-unit-modal.component';
@@ -31,6 +32,7 @@ export class PropertyUnitsModalComponent implements OnInit, OnDestroy {
   private readonly propertyService = inject(PropertyService);
   private readonly tenantsService = inject(TenantsService);
   private readonly snackbarService = inject(SnackbarService);
+  private readonly permissionsService = inject(PermissionsService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly document = inject(DOCUMENT);
   private readonly unitRequests = new Subject<UnitRequest>();
@@ -74,6 +76,9 @@ export class PropertyUnitsModalComponent implements OnInit, OnDestroy {
   readonly hasActiveFilters = computed(() =>
     Boolean(this.selectedStatus() || this.selectedPropertyUseType() || this.unitNumberQuery().trim())
   );
+  readonly canWriteUnits = computed(() => this.permissionsService.hasPermission('property_units:write'));
+  readonly canReadUnits = computed(() => this.permissionsService.hasPermission('property_units:read'));
+  readonly canManageTenancies = computed(() => this.permissionsService.hasPermission('tenancies:write'));
   readonly displayedColumns = [
     'unitNumber',
     'bedrooms',
@@ -113,6 +118,9 @@ export class PropertyUnitsModalComponent implements OnInit, OnDestroy {
   readonly unassignDateFilter = (date: Date | null): boolean => this.isUnassignDateAllowed(date);
 
   ngOnInit(): void {
+    this.permissionsService.loadPermissions().subscribe({
+      error: (error) => console.error('Failed to load permissions:', error),
+    });
     this.lockPageScroll();
 
     this.unitRequests.pipe(

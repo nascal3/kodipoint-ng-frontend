@@ -1,10 +1,12 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
+import { PermissionsService } from './permissions.service';
 
 @Injectable({
   providedIn: 'root'
 })
 export class AuthTokenService {
   private readonly TOKEN_KEY = 'access_token';
+  private readonly permissionsService = inject(PermissionsService);
 
   constructor() {}
 
@@ -14,10 +16,12 @@ export class AuthTokenService {
 
   setToken(token: string): void {
     localStorage.setItem(this.TOKEN_KEY, token);
+    this.permissionsService.resetPermissions();
   }
 
   removeToken(): void {
     localStorage.removeItem(this.TOKEN_KEY);
+    this.permissionsService.resetPermissions();
   }
 
   hasToken(): boolean {

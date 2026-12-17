@@ -33,10 +33,12 @@
             <h3 id="assigned-permissions-title">Assigned Permissions</h3>
             <span class="assigned-count">{{ selectedCount() }} assigned</span>
           </div>
-          <div class="bulk-actions">
-            <button mat-stroked-button type="button" [disabled]="isLoading()" (click)="selectAll()">Select All</button>
-            <button mat-stroked-button class="clear-button" type="button" [disabled]="isLoading()" (click)="clearAll()">Clear All</button>
-          </div>
+          @if (canManageMembers()) {
+            <div class="bulk-actions">
+              <button mat-stroked-button type="button" [disabled]="isLoading()" (click)="selectAll()">Select All</button>
+              <button mat-stroked-button class="clear-button" type="button" [disabled]="isLoading()" (click)="clearAll()">Clear All</button>
+            </div>
+          }
         </div>
 
         <div class="assigned-list" aria-live="polite">
@@ -44,11 +46,13 @@
             <button
               class="permission-chip"
               type="button"
-              [disabled]="isSaving()"
+              [disabled]="isSaving() || !canManageMembers()"
               [attr.aria-label]="'Remove ' + permission"
               (click)="removePermission(permission)">
               <span>{{ permission }}</span>
-              <mat-icon class="material-symbol" aria-hidden="true">close</mat-icon>
+              <mat-icon class="material-symbol" aria-hidden="true">
+                {{ !canManageMembers() ? 'lock' : 'close' }}
+              </mat-icon>
             </button>
           } @empty {
             <span class="empty-assigned">No permissions assigned</span>
@@ -61,30 +65,32 @@
         <input matInput type="search" placeholder="Filter permissions..." [value]="search()" (input)="onSearchInput($event)" />
       </mat-form-field>
 
-      <div class="add-permission-row">
-        <mat-form-field class="permission-select" appearance="outline" subscriptSizing="dynamic">
-          <mat-select
-            aria-label="Choose a permission to add"
-            placeholder="Select a permission"
-            [value]="permissionToAdd()"
-            (selectionChange)="permissionToAdd.set($event.value)">
-            @for (permission of permissions(); track permission.key) {
-              <mat-option [value]="permission.key" [disabled]="isAssigned(permission.key)">
-                {{ permission.key }}
-              </mat-option>
-            }
-          </mat-select>
-        </mat-form-field>
-        <button
-          mat-flat-button
-          class="add-button"
-          type="button"
-          [disabled]="!permissionToAdd() || isLoading() || isSaving()"
-          (click)="addPermission()">
-          <mat-icon class="material-symbol" aria-hidden="true">add</mat-icon>
-          Add
-        </button>
-      </div>
+      @if (canManageMembers()) {
+        <div class="add-permission-row">
+          <mat-form-field class="permission-select" appearance="outline" subscriptSizing="dynamic">
+            <mat-select
+              aria-label="Choose a permission to add"
+              placeholder="Select a permission"
+              [value]="permissionToAdd()"
+              (selectionChange)="permissionToAdd.set($event.value)">
+              @for (permission of permissions(); track permission.key) {
+                <mat-option [value]="permission.key" [disabled]="isAssigned(permission.key)">
+                  {{ permission.key }}
+                </mat-option>
+              }
+            </mat-select>
+          </mat-form-field>
+          <button
+            mat-flat-button
+            class="add-button"
+            type="button"
+            [disabled]="!permissionToAdd() || isLoading() || isSaving()"
+            (click)="addPermission()">
+            <mat-icon class="material-symbol" aria-hidden="true">add</mat-icon>
+            Add
+          </button>
+        </div>
+      }
 
       <div class="permission-groups">
         @for (group of filteredGroups(); track group.title) {
@@ -94,7 +100,7 @@
               @for (permission of group.permissions; track permission.key) {
                 <mat-checkbox
                   [checked]="isAssigned(permission.key)"
-                  [disabled]="isLoading() || isSaving()"
+                  [disabled]="isLoading() || isSaving() || !canManageMembers()"
                   [matTooltip]="permission.description"
                   (change)="togglePermission(permission.key, $event.checked)">
                   <span class="permission-key">{{ permission.key }}</span>
@@ -110,22 +116,27 @@
   }
 
   <footer class="dialog-footer">
-    <p>Changes take effect when saved.</p>
+    @if (canManageMembers()) {
+      <p>Changes take effect when saved.</p>
+    }
+
     <div class="footer-actions">
       <button mat-stroked-button type="button" [disabled]="isSaving()" mat-dialog-close>Cancel</button>
-      <button
-        mat-flat-button
-        class="save-button"
-        type="button"
-        [disabled]="isLoading() || hasError() || isSaving() || !hasChanges()"
-        (click)="save()">
-        @if (isSaving()) {
-          <mat-spinner diameter="16" aria-label="Saving permissions" />
-        } @else {
-          <mat-icon class="material-symbol" aria-hidden="true">save</mat-icon>
-        }
-        Save Permissions
-      </button>
+      @if (canManageMembers()) {
+        <button
+          mat-flat-button
+          class="save-button"
+          type="button"
+          [disabled]="isLoading() || hasError() || isSaving() || !hasChanges()"
+          (click)="save()">
+          @if (isSaving()) {
+            <mat-spinner diameter="16" aria-label="Saving permissions" />
+          } @else {
+            <mat-icon class="material-symbol" aria-hidden="true">save</mat-icon>
+          }
+          {{ isSaving() ? '' : 'Save Permissions' }}
+        </button>
+      }
     </div>
   </footer>
 </section>

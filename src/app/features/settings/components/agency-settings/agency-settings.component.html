@@ -16,14 +16,16 @@
       </p>
     </div>
 
-    <button
-      mat-stroked-button
-      type="button"
-      class="add-org-button"
-      (click)="onAddNewOrganization()">
-      <mat-icon class="material-symbol" aria-hidden="true">add_business</mat-icon>
-      <span>Add New Organization</span>
-    </button>
+    @if (canManageOrganizations()) {
+      <button
+        mat-stroked-button
+        type="button"
+        class="add-org-button"
+        (click)="onAddNewOrganization()">
+        <mat-icon class="material-symbol" aria-hidden="true">add_business</mat-icon>
+        <span>Add New Organization</span>
+      </button>
+    }
   </header>
 
   @if (isLoading()) {
@@ -133,7 +135,7 @@
       </label>
     </div>
 
-    @if (canEditOrganization()) {
+    @if (canManageOrganizations()) {
       <div class="form-actions">
         <button
           mat-stroked-button

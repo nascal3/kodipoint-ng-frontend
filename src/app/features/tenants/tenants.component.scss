@@ -128,6 +128,26 @@
   }
 }
 
+.kpi-access-denied {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  color: #94a3b8;
+  font-size: 12.5px;
+  font-weight: 600;
+  text-align: center;
+}
+
+.kpi-access-denied-icon {
+  font-size: 24px;
+  width: 24px;
+  height: 24px;
+  color: #f59e0b;
+}
+
 .kpi-skeleton {
   display: block;
 }
@@ -204,6 +224,14 @@
   .kpi-loading-content {
     --skeleton-base: #223247;
     --skeleton-highlight: #304459;
+  }
+
+  .kpi-access-denied {
+    color: #9aabbd;
+
+    .kpi-access-denied-icon {
+      color: #fbbf24;
+    }
   }
 
   .amount-val,
@@ -945,6 +973,39 @@
   --mdc-outlined-button-label-text-color: #e2e8f0;
 }
 
+:host-context(html.dark-theme) .register-btn:disabled,
+:host-context(html.dark-theme) .bulk-send-btn:disabled,
+:host-context(html.dark-theme) .download-btn:disabled {
+  background-color: #26384a !important;
+  color: #9aabbd !important;
+  opacity: 1;
+  cursor: not-allowed;
+}
+
+:host-context(html.dark-theme) .download-btn:disabled {
+  border-color: #42566a;
+  --mat-icon-button-disabled-icon-color: #9aabbd;
+}
+
+:host-context(html.dark-theme) .register-btn:disabled {
+  --mdc-protected-button-disabled-container-color: #26384a;
+  --mdc-protected-button-disabled-label-text-color: #9aabbd;
+}
+
+:host-context(html.dark-theme) .bulk-send-btn:disabled {
+  border-color: #42566a;
+  --mdc-outlined-button-disabled-outline-color: #42566a;
+  --mdc-outlined-button-disabled-label-text-color: #9aabbd;
+  --mdc-outlined-button-label-text-color: #9aabbd;
+}
+
+.download-btn:disabled,
+.register-btn:disabled,
+.bulk-send-btn:disabled,
+.action-btn:disabled {
+  cursor: not-allowed;
+}
+
 .table-scroll {
   position: relative;
   overflow-x: auto;
@@ -1335,6 +1396,17 @@
 
 .end-lease-button:hover {
   background: #e0a800;
+}
+
+.end-lease-button:disabled {
+  background: #cbd5e1;
+  color: #64748b;
+  cursor: not-allowed;
+}
+
+:host-context(html.dark-theme) .end-lease-button:disabled {
+  background: #26384a;
+  color: #9aabbd;
 }
 
 .unassign-confirm-backdrop {
