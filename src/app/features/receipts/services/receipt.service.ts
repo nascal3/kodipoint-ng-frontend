@@ -3,7 +3,7 @@ import { Injectable, inject, signal } from '@angular/core';
 import { Observable, forkJoin, map, of, shareReplay } from 'rxjs';
 import { environment } from '../../../../environments/environment';
 import { SnackbarService } from '@app/shared/components/snackbar/snackbar.service';
-import { getErrorMessage } from '@app/shared/utils/error-message.util';
+import { getErrorMessage, isForbiddenError } from '@app/shared/utils/error-message.util';
 import type {
   BulkSendReceiptsResponse,
   Receipt,

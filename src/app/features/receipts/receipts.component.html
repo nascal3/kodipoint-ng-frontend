@@ -3,11 +3,22 @@
   <!-- Toolbar section with record payment button -->
   <section class="receipts-toolbar" aria-label="Filter payment receipts">
     <div class="toolbar-spacer"></div>
-    <button mat-flat-button class="record-payment-button" routerLink="/invoice">
+    <button
+      mat-flat-button
+      class="record-payment-button"
+      routerLink="/invoice"
+      [disabled]="!canWriteReceipts()"
+      [matTooltip]="canWriteReceipts() ? '' : 'You do not have permission to record payments'">
       <mat-icon>add</mat-icon>
       <span>Record Payment</span>
     </button>
-    <button mat-button class="batch-send-button" type="button" (click)="batchSend()">
+    <button
+      mat-button
+      class="batch-send-button"
+      type="button"
+      [disabled]="!canWriteDocuments()"
+      [matTooltip]="canWriteDocuments() ? '' : 'You do not have permission to send receipts'"
+      (click)="batchSend()">
       <mat-icon>send</mat-icon>
       <span>Batch Send</span>
     </button>
@@ -24,6 +35,7 @@
           <input
             matInput
             placeholder="Search Tenant or Receipt Nos"
+            [disabled]="!canReadReceipts()"
             [ngModel]="searchQuery()"
             (ngModelChange)="onSearchChange($event)"
             aria-label="Search payments by tenant or receipt number">
@@ -32,6 +44,7 @@
           <mat-date-range-input [rangePicker]="datePicker" [max]="maxDate">
             <input
               matStartDate
+              [disabled]="!canReadReceipts()"
               [value]="dateRangeStart()"
               (dateChange)="updateDateRangeStart($event.value)"
               placeholder="Start date"
@@ -39,107 +52,125 @@
               readonly>
             <input
               matEndDate
+              [disabled]="!canReadReceipts()"
               [value]="dateRangeEnd()"
               (dateChange)="updateDateRangeEnd($event.value)"
               placeholder="End date"
               aria-label="End date"
               readonly>
           </mat-date-range-input>
-          <mat-datepicker-toggle matIconPrefix [for]="datePicker">
+          <mat-datepicker-toggle matIconPrefix [for]="datePicker" [disabled]="!canReadReceipts()">
             <mat-icon matDatepickerToggleIcon class="calendar-icon">calendar_today</mat-icon>
           </mat-datepicker-toggle>
           <mat-date-range-picker #datePicker />
         </mat-form-field>
-        <button mat-icon-button class="refresh-button" aria-label="Refresh payments" matTooltip="Refresh Table" (click)="refreshTableData()">
-          <mat-icon>refresh</mat-icon>
-        </button>
+        @if (canReadReceipts()) {
+          <button mat-icon-button class="refresh-button" aria-label="Refresh payments" matTooltip="Refresh Table" (click)="refreshTableData()">
+            <mat-icon>refresh</mat-icon>
+          </button>
+        }
       </header>
 
       <!-- Scrollable table container with payment receipts data -->
       <div class="table-scroll">
-        <table mat-table [dataSource]="filteredReceipts()" class="transactions-table">
-          <ng-container matColumnDef="receipt">
-            <th mat-header-cell *matHeaderCellDef>Receipt No</th>
-            <td mat-cell *matCellDef="let receipt">
-              <span class="receipt-number">{{ receipt.receiptNumber.replace(/^#/, '') }}</span>
-            </td>
-          </ng-container>
+        @if (!canReadReceipts()) {
+          <div class="table-access-denied" role="alert">
+            <div class="access-denied-icon-bubble">
+              <mat-icon class="access-denied-icon">lock</mat-icon>
+            </div>
+            <h3 class="access-denied-title">You don't have permission to view receipts</h3>
+            <p class="access-denied-message">
+              Your account doesn't have the required access to view payment receipts.
+              Contact your organization administrator if you believe this is a mistake.
+            </p>
+          </div>
+        } @else {
+          <table mat-table [dataSource]="filteredReceipts()" class="transactions-table">
+            <ng-container matColumnDef="receipt">
+              <th mat-header-cell *matHeaderCellDef>Receipt No</th>
+              <td mat-cell *matCellDef="let receipt">
+                <span class="receipt-number">{{ receipt.receiptNumber.replace(/^#/, '') }}</span>
+              </td>
+            </ng-container>
 
-          <ng-container matColumnDef="tenant">
-            <th mat-header-cell *matHeaderCellDef>Tenant &amp; Unit</th>
-            <td mat-cell *matCellDef="let receipt">
-              <div class="tenant-cell">
-                <span class="tenant-avatar">{{ receipt.initials }}</span>
-                <span class="tenant-description">
-                  <strong>{{ receipt.tenant }}</strong>
-                  <span>{{ receipt.unit }} · {{ receipt.property }}</span>
+            <ng-container matColumnDef="tenant">
+              <th mat-header-cell *matHeaderCellDef>Tenant &amp; Unit</th>
+              <td mat-cell *matCellDef="let receipt">
+                <div class="tenant-cell">
+                  <span class="tenant-avatar">{{ receipt.initials }}</span>
+                  <span class="tenant-description">
+                    <strong>{{ receipt.tenant }}</strong>
+                    <span>{{ receipt.unit }} · {{ receipt.property }}</span>
+                  </span>
+                </div>
+              </td>
+            </ng-container>
+
+            <ng-container matColumnDef="channel">
+              <th mat-header-cell *matHeaderCellDef>Channel</th>
+              <td mat-cell *matCellDef="let receipt">
+                <span class="channel-badge" [class.channel-mpesa]="receipt.channel === 'M-Pesa'">{{ receipt.channel }}</span>
+                <span class="channel-reference">{{ receipt.transactionReference }}</span>
+              </td>
+            </ng-container>
+
+            <ng-container matColumnDef="timestamp">
+              <th mat-header-cell *matHeaderCellDef>Date &amp; Time</th>
+              <td mat-cell *matCellDef="let receipt">{{ receipt.timestamp | date: 'MMM dd, hh:mm a' }}</td>
+            </ng-container>
+
+            <ng-container matColumnDef="amount">
+              <th mat-header-cell *matHeaderCellDef>Amount</th>
+              <td mat-cell *matCellDef="let receipt" class="amount-cell">{{ formatCurrency(receipt.amount) }}</td>
+            </ng-container>
+
+            <ng-container matColumnDef="allocation">
+              <th mat-header-cell *matHeaderCellDef>Allocation</th>
+              <td mat-cell *matCellDef="let receipt">
+                <span class="allocation-badge" [class.partial]="receipt.allocationStatus === 'partial'">
+                  <span class="allocation-dot"></span>
+                  {{ receipt.allocationStatus === 'partial' ? 'Partially Paid' : 'Allocated' }}
                 </span>
-              </div>
-            </td>
-          </ng-container>
+                @if (receipt.outstandingBalance > 0) {
+                  <span class="outstanding-balance">KES {{ receipt.outstandingBalance | number: '1.0-0' }} Bal</span>
+                }
+              </td>
+            </ng-container>
 
-          <ng-container matColumnDef="channel">
-            <th mat-header-cell *matHeaderCellDef>Channel</th>
-            <td mat-cell *matCellDef="let receipt">
-              <span class="channel-badge" [class.channel-mpesa]="receipt.channel === 'M-Pesa'">{{ receipt.channel }}</span>
-              <span class="channel-reference">{{ receipt.transactionReference }}</span>
-            </td>
-          </ng-container>
-
-          <ng-container matColumnDef="timestamp">
-            <th mat-header-cell *matHeaderCellDef>Date &amp; Time</th>
-            <td mat-cell *matCellDef="let receipt">{{ receipt.timestamp | date: 'MMM dd, hh:mm a' }}</td>
-          </ng-container>
-
-          <ng-container matColumnDef="amount">
-            <th mat-header-cell *matHeaderCellDef>Amount</th>
-            <td mat-cell *matCellDef="let receipt" class="amount-cell">{{ formatCurrency(receipt.amount) }}</td>
-          </ng-container>
-
-          <ng-container matColumnDef="allocation">
-            <th mat-header-cell *matHeaderCellDef>Allocation</th>
-            <td mat-cell *matCellDef="let receipt">
-              <span class="allocation-badge" [class.partial]="receipt.allocationStatus === 'partial'">
-                <span class="allocation-dot"></span>
-                {{ receipt.allocationStatus === 'partial' ? 'Partially Paid' : 'Allocated' }}
-              </span>
-              @if (receipt.outstandingBalance > 0) {
-                <span class="outstanding-balance">KES {{ receipt.outstandingBalance | number: '1.0-0' }} Bal</span>
-              }
-            </td>
-          </ng-container>
-
-          <!-- Table header row -->
-          <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
-          <!-- Data rows with click selection and keyboard navigation -->
-          <tr
-            mat-row
-            *matRowDef="let row; columns: displayedColumns"
-            (click)="selectReceipt(row)"
-            [class.selected-row]="selectedReceipt()?.id === row.id"
-            [attr.aria-selected]="selectedReceipt()?.id === row.id"
-            tabindex="0"
-            (keydown.enter)="selectReceipt(row)">
-          </tr>
-          <!-- Empty state row when no results match filters -->
-          <tr class="mat-row" *matNoDataRow>
-            <td class="empty-table-cell" [attr.colspan]="displayedColumns.length">No payment receipts match your filters.</td>
-          </tr>
-        </table>
+            <!-- Table header row -->
+            <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+            <!-- Data rows with click selection and keyboard navigation -->
+            <tr
+              mat-row
+              *matRowDef="let row; columns: displayedColumns"
+              (click)="selectReceipt(row)"
+              [class.selected-row]="selectedReceipt()?.id === row.id"
+              [attr.aria-selected]="selectedReceipt()?.id === row.id"
+              tabindex="0"
+              (keydown.enter)="selectReceipt(row)">
+            </tr>
+            <!-- Empty state row when no results match filters -->
+            <tr class="mat-row" *matNoDataRow>
+              <td class="empty-table-cell" [attr.colspan]="displayedColumns.length">No payment receipts match your filters.</td>
+            </tr>
+          </table>
+        }
       </div>
 
       <!-- Pagination controls for table -->
-      <div class="table-pagination">
-        <mat-paginator
-          [length]="pagination()?.total ?? 0"
-          [pageIndex]="page() - 1"
-          [pageSize]="pageSize()"
-          [pageSizeOptions]="[5, 10, 25]"
-          [showFirstLastButtons]="true"
-          (page)="onPageChange($event)"
-          aria-label="Payment receipts pagination">
-        </mat-paginator>
-      </div>
+      @if (canReadReceipts()) {
+        <div class="table-pagination">
+          <mat-paginator
+            [length]="pagination()?.total ?? 0"
+            [pageIndex]="page() - 1"
+            [pageSize]="pageSize()"
+            [pageSizeOptions]="[5, 10, 25]"
+            [showFirstLastButtons]="true"
+            (page)="onPageChange($event)"
+            aria-label="Payment receipts pagination">
+          </mat-paginator>
+        </div>
+      }
     </section>
 
     <!-- Receipt inspector sidebar - shows details of selected payment -->
@@ -222,15 +253,21 @@
 
         <!-- Action buttons: download PDF and resend receipt -->
         <footer class="action-buttons inspector-actions">
-          <button mat-flat-button class="action-btn primary" type="button" (click)="downloadReceiptPdf()">
+          <button
+            mat-flat-button
+            class="action-btn primary"
+            type="button"
+            [disabled]="!canReadDocuments()"
+            [matTooltip]="canReadDocuments() ? 'Download receipt PDF' : 'You do not have permission to download receipts'"
+            (click)="downloadReceiptPdf()">
             <mat-icon>picture_as_pdf</mat-icon> Download PDF
           </button>
           <button
             mat-stroked-button
             class="action-btn secondary"
             type="button"
-            [matTooltip]="'Resend receipt to ' + receipt.tenant"
-            [disabled]="resendingReceipt()"
+            [matTooltip]="canWriteDocuments() ? 'Resend receipt to ' + receipt.tenant : 'You do not have permission to resend receipts'"
+            [disabled]="resendingReceipt() || !canWriteDocuments()"
             (click)="resendReceiptPdf()">
             <mat-icon>send</mat-icon> {{ resendingReceipt() ? 'Resending…' : 'Resend Receipt' }}
           </button>

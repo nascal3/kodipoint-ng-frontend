@@ -8,6 +8,7 @@ import { DATE_RANGE_DATE_PROVIDERS } from '../dashboard/components/date-range-da
 import { ReceiptService } from './services/receipt.service';
 import { BatchSendReceiptModalComponent } from './batch-send-receipt-modal/batch-send-receipt-modal.component';
 import { SnackbarService } from '@app/shared/components/snackbar/snackbar.service';
+import { PermissionsService } from '@app/core/services/permissions.service';
 import { getErrorMessage } from '@app/shared/utils/error-message.util';
 import type { Receipt } from './models/receipt.model';
 
@@ -29,6 +30,7 @@ import type { Receipt } from './models/receipt.model';
 export class ReceiptsComponent {
   private readonly receiptService = inject(ReceiptService);
   private readonly snackbar = inject(SnackbarService);
+  private readonly permissionsService = inject(PermissionsService);
   private readonly route = inject(ActivatedRoute);
 
   readonly receipts = this.receiptService.getReceipts;
@@ -43,6 +45,10 @@ export class ReceiptsComponent {
   readonly page = signal(1);
   readonly pageSize = signal(10);
   readonly resendingReceipt = signal(false);
+  readonly canReadReceipts = computed(() => this.permissionsService.hasPermission('receipts:read'));
+  readonly canWriteReceipts = computed(() => this.permissionsService.hasPermission('receipts:write'));
+  readonly canWriteDocuments = computed(() => this.permissionsService.hasPermission('documents:write'));
+  readonly canReadDocuments = computed(() => this.permissionsService.hasPermission('documents:read'));
   readonly isBatchSendModalOpen = signal(false);
   private readonly linkedSearch = signal<string | null>(null);
   private searchDebounce: ReturnType<typeof setTimeout> | null = null;
@@ -78,6 +84,10 @@ export class ReceiptsComponent {
   });
 
   constructor() {
+    this.permissionsService.loadPermissions().subscribe({
+      error: (error) => console.error('Failed to load permissions:', error),
+    });
+
     const search = this.route.snapshot.queryParamMap.get('search');
     if (search) {
       this.linkedSearch.set(search);
