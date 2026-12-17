@@ -368,6 +368,10 @@
   color: #f87171 !important;
 }
 
+:host-context(html.dark-theme) .remove-member-button.mat-mdc-icon-button:disabled {
+  color: #5d7285 !important;
+}
+
 .visually-hidden {
   position: absolute;
   width: 1px;
@@ -570,6 +574,10 @@
 
 :host-context(html:not(.dark-theme)) .remove-member-button.mat-mdc-icon-button:hover:not(:disabled) {
   color: #b91c1c;
+}
+
+:host-context(html:not(.dark-theme)) .remove-member-button.mat-mdc-icon-button:disabled {
+  color: #c4cad4;
 }
 
 :host-context(html:not(.dark-theme)) .members-paginator {

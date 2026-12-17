@@ -134,7 +134,7 @@
                   [attr.aria-label]="memberStatusAction(member) + ' ' + memberName(member)">
                   <mat-slide-toggle
                     [checked]="member.status === 'ACTIVE'"
-                    [disabled]="updatingMemberId() === member.id"
+                    [disabled]="updatingMemberId() === member.id || isCurrentUser(member)"
                     [attr.aria-label]="memberStatusAction(member) + ' ' + memberName(member)"
                     (change)="onMemberStatusChange(member, $event)">
                   </mat-slide-toggle>
@@ -143,7 +143,7 @@
                   mat-icon-button
                   type="button"
                   class="remove-member-button"
-                  [disabled]="removingMemberId() === member.id"
+                  [disabled]="removingMemberId() === member.id || isCurrentUser(member)"
                   [matTooltip]="'Remove ' + memberName(member) + ' from the organization'"
                   [attr.aria-label]="'Remove ' + memberName(member) + ' from the organization'"
                   (click)="removeMember(member)">

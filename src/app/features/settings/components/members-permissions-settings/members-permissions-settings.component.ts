@@ -8,6 +8,7 @@ import { MatSlideToggleChange } from '@angular/material/slide-toggle';
 import { EMPTY, Subject, catchError, finalize, switchMap, timer } from 'rxjs';
 import { MATERIAL_MODULES } from '@app/shared/material.imports';
 import { PermissionsService } from '@app/core/services/permissions.service';
+import { UserService } from '@app/core/services/user.service';
 import { SnackbarService } from '@app/shared/components/snackbar/snackbar.service';
 import { OrganizationMember, OrganizationMembersResponse } from '../../models/settings.interface';
 import { SettingsService } from '../../services/settings.service';
@@ -33,6 +34,7 @@ interface MembersQuery {
 export class MembersPermissionsSettingsComponent implements OnInit {
   private readonly settingsService = inject(SettingsService);
   private readonly permissionsService = inject(PermissionsService);
+  private readonly userService = inject(UserService);
   private readonly snackbarService = inject(SnackbarService);
   private readonly dialog = inject(MatDialog);
   private readonly destroyRef = inject(DestroyRef);
@@ -272,6 +274,11 @@ export class MembersPermissionsSettingsComponent implements OnInit {
 
   retry(): void {
     this.loadMembers(this.pagination().page, this.pagination().limit);
+  }
+
+  isCurrentUser(member: OrganizationMember): boolean {
+    const userId = this.userService.user()?.id;
+    return !!userId && member.userId === userId;
   }
 
   memberName(member: OrganizationMember): string {
