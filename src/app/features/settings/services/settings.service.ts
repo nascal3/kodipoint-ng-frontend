@@ -95,4 +95,8 @@ export class SettingsService {
   updateOrganizationMemberPermissions(memberId: string, permissions: string[]): Observable<unknown> {
     return this.http.patch<unknown>(`${this.apiUrl}/organizations/members/${memberId}/permissions`, { permissions });
   }
+
+  deleteOrganizationMember(memberId: string): Observable<unknown> {
+    return this.http.delete<unknown>(`${this.apiUrl}/organizations/members/${memberId}`);
+  }
 }

@@ -12,6 +12,7 @@ import { OrganizationMember, OrganizationMembersResponse } from '../../models/se
 import { SettingsService } from '../../services/settings.service';
 import { MemberPermissionsModalComponent } from './member-permissions-modal/member-permissions-modal.component';
 import { AddOrganizationMemberModalComponent } from './add-organization-member-modal/add-organization-member-modal.component';
+import { ConfirmDialogComponent, ConfirmDialogData } from '@app/shared/components/confirm-dialog/confirm-dialog.component';
 
 interface MembersQuery {
   search: string;
@@ -38,10 +39,17 @@ export class MembersPermissionsSettingsComponent implements OnInit {
 
   readonly search = signal('');
   readonly members = signal<OrganizationMember[]>([]);
-  readonly displayedColumns = ['member', 'phone', 'createdAt', 'status', 'permissions'];
+  readonly displayedColumns = computed(() => {
+    const columns = ['member', 'phone', 'createdAt', 'status', 'permissions'];
+    return this.canManageMembers() ? [...columns, 'remove'] : columns;
+  });
+  readonly removingMemberId = signal<string | null>(null);
   readonly isLoading = signal(false);
   readonly hasError = signal(false);
-  readonly canManageMembers = computed(() => this.permissionsService.hasPermission('members:manage'));
+  readonly canManageMembers = computed(() => {
+    const permissions = this.permissionsService.permissions();
+    return permissions !== null && permissions.includes('members:manage');
+  });
   readonly canReadMembers = computed(() => this.permissionsService.hasPermission('members:read'));
   readonly pagination = signal({
     page: 1,
@@ -168,6 +176,56 @@ export class MembersPermissionsSettingsComponent implements OnInit {
           this.search.set('');
           this.loadMembers(1, this.pagination().limit);
         }
+      });
+  }
+
+  removeMember(member: OrganizationMember): void {
+    const data: ConfirmDialogData = {
+      title: 'Remove Member?',
+      message: `Are you sure you want to remove ${this.memberName(member)} from the organization? This action cannot be undone.`,
+      confirmLabel: 'Remove',
+      danger: true,
+    };
+
+    this.dialog
+      .open<ConfirmDialogComponent, ConfirmDialogData, boolean>(ConfirmDialogComponent, {
+        data,
+        panelClass: 'confirm-dialog',
+        width: '440px',
+        maxWidth: 'calc(100vw - 24px)',
+        autoFocus: false,
+      })
+      .afterClosed()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((confirmed) => {
+        if (confirmed !== true) {
+          return;
+        }
+
+        this.removingMemberId.set(member.id);
+        this.settingsService
+          .deleteOrganizationMember(member.id)
+          .pipe(
+            finalize(() => this.removingMemberId.set(null)),
+            takeUntilDestroyed(this.destroyRef),
+          )
+          .subscribe({
+            next: () => {
+              this.members.update((members) => members.filter((current) => current.id !== member.id));
+              this.pagination.update((pagination) => ({
+                ...pagination,
+                total: Math.max(0, pagination.total - 1),
+              }));
+              this.snackbarService.success(`${this.memberName(member)} was removed from the organization.`);
+            },
+            error: (error: unknown) => {
+              const message =
+                error instanceof HttpErrorResponse && typeof error.error?.message === 'string'
+                  ? error.error.message
+                  : 'Failed to remove the member.';
+              this.snackbarService.error(message);
+            },
+          });
       });
   }
 

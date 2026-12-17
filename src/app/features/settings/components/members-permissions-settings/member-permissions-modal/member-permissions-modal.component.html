@@ -129,8 +129,8 @@
           <mat-spinner diameter="16" aria-label="Saving permissions" />
         } @else {
           <mat-icon class="material-symbol" aria-hidden="true">save</mat-icon>
-          Save Permissions
         }
+        {{ isSaving() ? '' : 'Save Permissions' }}
       </button>
     </div>
   </footer>

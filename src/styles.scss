@@ -49,7 +49,8 @@ app-property-charges-modal .mat-mdc-form-field.description-field .mdc-text-field
 }
 
 .member-permissions-modal .mat-mdc-dialog-surface,
-.add-organization-member-modal .mat-mdc-dialog-surface {
+.add-organization-member-modal .mat-mdc-dialog-surface,
+.confirm-dialog .mat-mdc-dialog-surface {
   overflow: hidden;
   padding: 0;
   border: 1px solid #1c3043;
@@ -58,7 +59,8 @@ app-property-charges-modal .mat-mdc-form-field.description-field .mdc-text-field
 }
 
 html:not(.dark-theme) .member-permissions-modal .mat-mdc-dialog-surface,
-html:not(.dark-theme) .add-organization-member-modal .mat-mdc-dialog-surface {
+html:not(.dark-theme) .add-organization-member-modal .mat-mdc-dialog-surface,
+html:not(.dark-theme) .confirm-dialog .mat-mdc-dialog-surface {
   border-color: #e2e8f0;
   background: #fff;
 }
