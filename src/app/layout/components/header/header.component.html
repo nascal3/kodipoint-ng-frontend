@@ -7,6 +7,12 @@
     </nav>
   </div>
 
+  @if (organizationName()) {
+    <div class="header-center">
+      <span class="organization-name">{{ organizationName() }}</span>
+    </div>
+  }
+
   <div class="header-actions">
     <button mat-icon-button class="notification-btn" aria-label="Notifications" type="button">
       <mat-icon class="material-symbol">notifications</mat-icon>

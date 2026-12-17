@@ -4,6 +4,7 @@
 }
 
 .app-header {
+  position: relative;
   background-color: #ffffff;
   color: #0f172a;
   border-bottom: 1px solid #e2e8f0;
@@ -37,6 +38,25 @@
 .breadcrumb-current {
   color: #4f46e5;
   font-weight: 600;
+}
+
+.header-center {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  max-width: 40%;
+}
+
+.organization-name {
+  font-size: 16px;
+  font-weight: 600;
+  color: #0f172a;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-transform: capitalize;
 }
 
 .header-actions {
