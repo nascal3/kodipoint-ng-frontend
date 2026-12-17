@@ -100,6 +100,8 @@ export class TenantsComponent implements OnInit {
   readonly canWriteTenants = computed(() => this.permissionsService.hasPermission('tenants:write'));
   readonly canReadReports = computed(() => this.permissionsService.hasPermission('reports:read'));
   readonly canReadTenancies = computed(() => this.permissionsService.hasPermission('tenancies:read'));
+  readonly canWriteTenancies = computed(() => this.permissionsService.hasPermission('tenancies:write'));
+  readonly canWriteDocuments = computed(() => this.permissionsService.hasPermission('documents:write'));
   readonly statusOptions = ['All', 'ACTIVE', 'NOTICE', 'ENDED'];
 
   displayedColumns: string[] = [

@@ -148,14 +148,16 @@
           mat-icon-button
           class="download-btn"
           aria-label="Download CSV"
-          matTooltip="Download CSV"
-          [disabled]="!canReadTenancies()"
+          [matTooltip]="canReadTenants() ? 'Download CSV' : 'You do not have permission to view tenants'"
+          [disabled]="!canReadTenants()"
         >
           <mat-icon>download</mat-icon>
         </button>
 
         <div class="tenant-actions">
-          <button mat-raised-button class="register-btn" color="primary" [disabled]="!canWriteTenants()" (click)="openTenantRegistration()">
+          <button mat-raised-button class="register-btn" color="primary" [disabled]="!canWriteTenants()"
+                  [matTooltip]="canWriteTenants() ? '' : 'You do not have permission to register tenants'"
+                  (click)="openTenantRegistration()">
             <mat-icon class="btn-icon">person_add</mat-icon>
             Register New Tenant
           </button>
@@ -163,7 +165,7 @@
             mat-stroked-button
             type="button"
             class="bulk-send-btn"
-            matTooltip="Send SMS or emails to multiple tenants"
+            [matTooltip]="canReadTenancies() ? 'Send SMS or emails to multiple tenants' : 'You do not have permission to view tenancy data'"
             aria-label="Send SMS or emails to multiple tenants"
             [disabled]="!canReadTenancies()"
             (click)="isBulkSendOpen.set(true)"
@@ -248,11 +250,15 @@
               <button mat-icon-button class="action-btn" aria-label="View tenant documents" matTooltip="View tenant documents" (click)="openTenantDocuments(tenant)">
                 <mat-icon>receipt_long</mat-icon>
               </button>
-              <button mat-icon-button class="action-btn" aria-label="Message tenant" matTooltip="Message tenant"
+              <button mat-icon-button class="action-btn" aria-label="Message tenant"
+                      [matTooltip]="canWriteDocuments() ? 'Message tenant' : 'You do not have permission to send tenant messages'"
+                      [disabled]="!canWriteDocuments()"
                       (click)="openTenantMessage(tenant)">
                 <mat-icon>sms</mat-icon>
               </button>
-              <button mat-icon-button class="action-btn" aria-label="Edit tenant" matTooltip="Edit tenant"
+              <button mat-icon-button class="action-btn" aria-label="Edit tenant"
+                      [matTooltip]="canWriteTenants() ? 'Edit tenant' : 'You do not have permission to update tenants'"
+                      [disabled]="!canWriteTenants()"
                       (click)="openTenantEdit(tenant.tenant)">
                 <mat-icon>edit</mat-icon>
               </button>
@@ -332,6 +338,8 @@
                               <button
                                 type="button"
                                 class="end-lease-button"
+                                [disabled]="!canWriteTenancies()"
+                                [matTooltip]="canWriteTenancies() ? '' : 'You do not have permission to manage leases'"
                                 (click)="openUnassignConfirmation(tenancy, tenant.name); $event.stopPropagation()"
                               >
                                 <mat-icon>person_remove</mat-icon>
