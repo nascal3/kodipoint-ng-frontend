@@ -116,22 +116,27 @@
   }
 
   <footer class="dialog-footer">
-    <p>Changes take effect when saved.</p>
+    @if (canManageMembers()) {
+      <p>Changes take effect when saved.</p>
+    }
+
     <div class="footer-actions">
       <button mat-stroked-button type="button" [disabled]="isSaving()" mat-dialog-close>Cancel</button>
-      <button
-        mat-flat-button
-        class="save-button"
-        type="button"
-        [disabled]="isLoading() || hasError() || isSaving() || !hasChanges() || !canManageMembers()"
-        (click)="save()">
-        @if (isSaving()) {
-          <mat-spinner diameter="16" aria-label="Saving permissions" />
-        } @else {
-          <mat-icon class="material-symbol" aria-hidden="true">save</mat-icon>
-        }
-        {{ isSaving() ? '' : 'Save Permissions' }}
-      </button>
+      @if (canManageMembers()) {
+        <button
+          mat-flat-button
+          class="save-button"
+          type="button"
+          [disabled]="isLoading() || hasError() || isSaving() || !hasChanges()"
+          (click)="save()">
+          @if (isSaving()) {
+            <mat-spinner diameter="16" aria-label="Saving permissions" />
+          } @else {
+            <mat-icon class="material-symbol" aria-hidden="true">save</mat-icon>
+          }
+          {{ isSaving() ? '' : 'Save Permissions' }}
+        </button>
+      }
     </div>
   </footer>
 </section>
