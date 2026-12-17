@@ -19,6 +19,11 @@ export const routes: Routes = [
     loadComponent: () => import('./features/auth/forgot-password/forgot-password.component').then(m => m.ForgotPasswordComponent),
   },
   {
+    path: 'organization-select',
+    loadComponent: () => import('./features/auth/organization-select/organization-select.component').then(m => m.OrganizationSelectComponent),
+    canActivate: [publicGuard]
+  },
+  {
     path: 'auth/callback',
     loadComponent: () => import('./features/auth/auth-callback/auth-callback.component').then(m => m.AuthCallbackComponent),
   },

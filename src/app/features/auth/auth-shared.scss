@@ -232,6 +232,8 @@
   --mat-button-filled-container-color: #3425d6;
   --mat-button-filled-container-shape: 24px;
   --mat-button-filled-label-text-color: #fff;
+  --mat-button-filled-disabled-container-color: #e4e2ff;
+  --mat-button-filled-disabled-label-text-color: #8b89a8;
   --mat-button-filled-label-text-font: 'Plus Jakarta Sans', sans-serif;
   --mat-button-filled-label-text-size: 12px;
   --mat-button-filled-label-text-weight: 500;
@@ -429,6 +431,12 @@
 
 :host-context(html.dark-theme) .submit-button {
   --mat-button-filled-container-color: #2563eb;
+  --mat-button-filled-disabled-container-color: #1d3042;
+  --mat-button-filled-disabled-label-text-color: #94a3b8;
+}
+
+:host-context(html.dark-theme) .submit-button .material-symbol {
+  color: #fff;
 }
 
 :host-context(html.dark-theme) .form-message {

@@ -6,7 +6,9 @@ import {
   SignupRequest,
   SignupResponse,
   LoginRequest,
-  LoginResponse
+  LoginResponse,
+  SelectOrganizationRequest,
+  SelectOrganizationResponse
 } from '../models/auth.interface';
 
 @Injectable({
@@ -23,6 +25,10 @@ export class AuthService {
 
   signin(data: LoginRequest): Observable<LoginResponse> {
     return this.http.post<LoginResponse>(`${this.apiUrl}/auth/login`, data);
+  }
+
+  selectOrganization(data: SelectOrganizationRequest): Observable<SelectOrganizationResponse> {
+    return this.http.post<SelectOrganizationResponse>(`${this.apiUrl}/auth/select-organization`, data);
   }
 
   googleLogin(): void {
