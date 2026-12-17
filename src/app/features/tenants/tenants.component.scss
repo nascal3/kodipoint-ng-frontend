@@ -973,6 +973,32 @@
   --mdc-outlined-button-label-text-color: #e2e8f0;
 }
 
+:host-context(html.dark-theme) .register-btn:disabled,
+:host-context(html.dark-theme) .bulk-send-btn:disabled,
+:host-context(html.dark-theme) .download-btn:disabled {
+  background-color: #26384a !important;
+  color: #9aabbd !important;
+  opacity: 1;
+  cursor: not-allowed;
+}
+
+:host-context(html.dark-theme) .download-btn:disabled {
+  border-color: #42566a;
+  --mat-icon-button-disabled-icon-color: #9aabbd;
+}
+
+:host-context(html.dark-theme) .register-btn:disabled {
+  --mdc-protected-button-disabled-container-color: #26384a;
+  --mdc-protected-button-disabled-label-text-color: #9aabbd;
+}
+
+:host-context(html.dark-theme) .bulk-send-btn:disabled {
+  border-color: #42566a;
+  --mdc-outlined-button-disabled-outline-color: #42566a;
+  --mdc-outlined-button-disabled-label-text-color: #9aabbd;
+  --mdc-outlined-button-label-text-color: #9aabbd;
+}
+
 .table-scroll {
   position: relative;
   overflow-x: auto;

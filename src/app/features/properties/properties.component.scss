@@ -526,6 +526,16 @@
   }
 }
 
+:host-context(html.dark-theme) .btn-add-property:disabled,
+:host-context(html.dark-theme) .btn-launch-wizard:disabled {
+  background-color: #26384a !important;
+  color: #9aabbd !important;
+  opacity: 1;
+  cursor: not-allowed;
+  --mdc-protected-button-disabled-container-color: #26384a;
+  --mdc-protected-button-disabled-label-text-color: #9aabbd;
+}
+
 /* --- Properties Grid --- */
 .properties-grid {
   display: grid;
