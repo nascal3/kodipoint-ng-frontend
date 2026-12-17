@@ -1,0 +1,21 @@
+<section class="confirm-dialog" aria-labelledby="confirm-dialog-title">
+  <header class="confirm-header">
+    <h2 id="confirm-dialog-title">{{ title }}</h2>
+  </header>
+
+  <p class="confirm-message">{{ message }}</p>
+
+  <footer class="confirm-actions">
+    <button mat-stroked-button type="button" class="cancel-button" (click)="cancel()">
+      {{ cancelLabel }}
+    </button>
+    <button
+      mat-flat-button
+      type="button"
+      class="confirm-button"
+      [class.confirm-button-danger]="danger"
+      (click)="confirm()">
+      {{ confirmLabel }}
+    </button>
+  </footer>
+</section>
