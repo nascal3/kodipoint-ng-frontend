@@ -128,6 +128,26 @@
   }
 }
 
+.kpi-access-denied {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  color: #94a3b8;
+  font-size: 12.5px;
+  font-weight: 600;
+  text-align: center;
+}
+
+.kpi-access-denied-icon {
+  font-size: 24px;
+  width: 24px;
+  height: 24px;
+  color: #f59e0b;
+}
+
 .kpi-skeleton {
   display: block;
 }
@@ -204,6 +224,14 @@
   .kpi-loading-content {
     --skeleton-base: #223247;
     --skeleton-highlight: #304459;
+  }
+
+  .kpi-access-denied {
+    color: #9aabbd;
+
+    .kpi-access-denied-icon {
+      color: #fbbf24;
+    }
   }
 
   .amount-val,
