@@ -1,0 +1,67 @@
+<main class="auth-page select-org-page">
+  <section class="auth-card select-org-card" aria-labelledby="select-org-title">
+    <a class="brand" href="/" aria-label="Kodipoint home">
+      <img src="/kodipoint_logo.webp" alt="KodiPoint Logo" width="1248" height="832">
+      <span class="brand-name">
+        Kodi<span>Point</span>
+      </span>
+    </a>
+
+    <header class="auth-heading select-org-heading">
+      <h1 id="select-org-title">Choose an organization</h1>
+      <p>Select the organization you want to manage.</p>
+    </header>
+
+    <div class="org-list" role="radiogroup" aria-label="Organizations">
+      @for (organization of organizations(); track organization.id) {
+        <button
+          type="button"
+          class="org-option"
+          [class.selected]="selectedOrganizationId() === organization.id"
+          [attr.aria-checked]="selectedOrganizationId() === organization.id"
+          role="radio"
+          (click)="selectOrganization(organization)"
+        >
+          <mat-icon class="material-symbol org-icon">business</mat-icon>
+          <span class="org-name">{{ organization.name }}</span>
+          @if (selectedOrganizationId() === organization.id) {
+            <mat-icon class="material-symbol org-check">check_circle</mat-icon>
+          }
+        </button>
+      }
+    </div>
+
+    <p class="form-message" role="alert" aria-live="polite">{{ errorMessage() }}</p>
+
+    <button
+      matButton="filled"
+      class="submit-button"
+      type="button"
+      [disabled]="!selectedOrganizationId() || isSubmitting()"
+      (click)="continue()"
+    >
+      <span class="submit-button-content">
+        @if (isSubmitting()) {
+          <mat-spinner diameter="20" aria-label="Continuing"></mat-spinner>
+        } @else {
+          <span>Continue</span>
+          <mat-icon class="material-symbol mat-icon-white">arrow_forward</mat-icon>
+        }
+      </span>
+    </button>
+
+    <div class="card-footer">
+      <span>Signed in as {{ userEmail() }}</span>
+      <a routerLink="/login">Use a different account</a>
+    </div>
+  </section>
+
+  <footer class="auth-footer select-org-footer">
+    <nav class="footer-links" aria-label="Support links">
+      <span aria-hidden="true">•</span>
+      <a href="#" (click)="$event.preventDefault()">Privacy Policy</a>
+      <span aria-hidden="true">•</span>
+      <a href="#" (click)="$event.preventDefault()">Help Center</a>
+    </nav>
+  </footer>
+</main>

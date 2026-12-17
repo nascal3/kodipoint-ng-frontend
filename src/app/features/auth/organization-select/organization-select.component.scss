@@ -1,0 +1,105 @@
+@use '../auth-shared';
+
+.select-org-card {
+  width: min(100%, 480px);
+}
+
+.select-org-heading p {
+  max-width: 380px;
+}
+
+.org-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.org-option {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 52px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  border: 1px solid #e3e1ff;
+  border-radius: 14px;
+  background: #fff;
+  color: #171d30;
+  font: 600 14px 'Plus Jakarta Sans', sans-serif;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.org-option:hover {
+  border-color: #b9b7ff;
+  background: #fbfaff;
+}
+
+.org-option.selected {
+  border-color: #3425d6;
+  background: #f4f3ff;
+}
+
+.org-icon {
+  flex: none;
+}
+
+.org-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.org-check {
+  flex: none;
+  color: #3425d6;
+}
+
+.select-org-card .form-message {
+  margin: 12px 0 0;
+}
+
+.select-org-card .submit-button {
+  margin-top: 18px;
+}
+
+.select-org-card .card-footer {
+  margin-top: 24px;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.select-org-footer {
+  gap: 19px;
+}
+
+@media (max-width: 520px) {
+  .select-org-card {
+    padding: 42px 24px 30px;
+    border-radius: 18px;
+  }
+}
+
+:host-context(html.dark-theme) .org-option {
+  background: #0a1928;
+  border-color: #203447;
+  color: #cbd5e1;
+}
+
+:host-context(html.dark-theme) .org-option:hover {
+  background: #1d3042;
+  border-color: #294056;
+}
+
+:host-context(html.dark-theme) .org-option.selected {
+  background: #16283c;
+  border-color: #2563eb;
+}
+
+:host-context(html.dark-theme) .org-check {
+  color: #93c5fd;
+}
