@@ -14,12 +14,26 @@
         <mat-icon matPrefix class="search-icon">search</mat-icon>
         <input
           matInput
+          #searchField
           type="text"
           class="search-input"
-          placeholder="Search tenant or invoice..."
+          placeholder="Search Tenant or Invoice"
           (input)="applyFilter($event)"
           aria-label="Search tenant or invoice"
         />
+        @if (searchInputValue()) {
+          <button
+            mat-icon-button
+            matSuffix
+            type="button"
+            class="clear-search-btn"
+            aria-label="Clear search"
+            title="Clear search"
+            (click)="clearSearch(searchField)"
+          >
+            <mat-icon class="clear-search-icon">close</mat-icon>
+          </button>
+        }
       </mat-form-field>
 
       <mat-form-field

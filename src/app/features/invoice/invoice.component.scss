@@ -630,6 +630,24 @@
   color: #94a3b8;
 }
 
+.search-field .clear-search-btn {
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  margin-right: 10px;
+}
+
+.search-field .clear-search-icon {
+  width: 18px;
+  height: 18px;
+  color: #64748b;
+  font-size: 18px;
+}
+
+:host-context(html.dark-theme) .search-field .clear-search-icon {
+  color: #8492a8;
+}
+
 .filter-field {
   width: 185px;
   flex: 0 0 185px;

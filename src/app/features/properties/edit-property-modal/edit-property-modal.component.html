@@ -137,9 +137,16 @@
 
         @if (property()?.status !== 'ARCHIVED') {
         <div class="form-field full-width description-field">
-          <mat-form-field class="auth-input" appearance="outline" subscriptSizing="dynamic">
+          <mat-form-field class="auth-input notes-field" appearance="outline" subscriptSizing="dynamic">
             <mat-label>Property Description</mat-label>
-            <textarea matInput id="property-description" formControlName="description" rows="3" placeholder="Add details about this property"></textarea>
+            <textarea
+              matInput
+              id="property-description"
+              formControlName="description"
+              rows="3"
+              placeholder="Add details about this property"
+              aria-label="Property Description"
+            ></textarea>
           </mat-form-field>
         </div>
         }

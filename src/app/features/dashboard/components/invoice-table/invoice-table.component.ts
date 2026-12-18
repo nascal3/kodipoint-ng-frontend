@@ -46,6 +46,7 @@ export class InvoiceTableComponent {
   protected readonly pageSize = signal(10);
   private readonly searchInput$ = new Subject<string>();
   private searchTerm = '';
+  readonly searchInputValue = signal('');
 
   constructor() {
     this.loadInvoices();
@@ -244,7 +245,14 @@ export class InvoiceTableComponent {
 
   applyFilter(event: Event): void {
     const filterValue = (event.target as HTMLInputElement).value;
+    this.searchInputValue.set(filterValue);
     this.searchInput$.next(filterValue);
+  }
+
+  clearSearch(input: HTMLInputElement): void {
+    input.value = '';
+    this.searchInputValue.set('');
+    this.searchInput$.next('');
   }
 
   onDateRangeChange(range: DateRange<Date> | null): void {

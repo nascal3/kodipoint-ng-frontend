@@ -125,11 +125,24 @@
           <input
             matInput
             type="text"
-            placeholder="Filter unit number..."
+            placeholder="Filter Unit Number"
             aria-label="Search by unit number"
             [ngModel]="unitNumberQuery()"
             (ngModelChange)="onUnitNumberChange($event)"
           />
+          @if (unitNumberQuery()) {
+            <button
+              mat-icon-button
+              matSuffix
+              type="button"
+              class="unit-clear-search-btn"
+              aria-label="Clear search"
+              title="Clear search"
+              (click)="onUnitNumberChange('')"
+            >
+              <mat-icon class="unit-clear-search-icon">close</mat-icon>
+            </button>
+          }
         </mat-form-field>
       </div>
 

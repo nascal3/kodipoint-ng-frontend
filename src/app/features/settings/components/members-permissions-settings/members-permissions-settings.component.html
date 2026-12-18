@@ -30,7 +30,7 @@
         <mat-icon class="material-symbol" matPrefix aria-hidden="true">search</mat-icon>
         <input
           matInput
-          type="search"
+          type="text"
           aria-label="Filter members by name or phone number"
           placeholder="Filter by Member Name or Phone Number"
           [value]="search()"
@@ -42,7 +42,7 @@
             type="button"
             aria-label="Clear member search"
             (click)="clearSearch()">
-            <mat-icon class="material-symbol" aria-hidden="true">close</mat-icon>
+            <mat-icon class="material-symbol" aria-hidden="true">clear</mat-icon>
           </button>
         }
       </mat-form-field>

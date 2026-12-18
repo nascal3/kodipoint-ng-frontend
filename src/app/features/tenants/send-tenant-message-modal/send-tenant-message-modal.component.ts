@@ -43,8 +43,8 @@ export class SendTenantMessageModalComponent {
 
   ngOnInit(): void {
     this.messageForm.patchValue({
-      subject: `Tenant Notice - ${this.tenant.premises} ${this.tenant.unit}`,
-      content: `Dear ${this.tenant.name},\n\nWe would like to share an important update regarding your tenancy at ${this.tenant.premises}, ${this.tenant.unit}. Please contact the property management team if you have any questions.\n\nThank you,\nKodiPoint`,
+      subject: `Tenant Notice - ${this.tenant.premises}, ${this.tenant.unit.toUpperCase()}`,
+      content: `Dear ${this.tenant.name},\n\nWe would like to share an important update regarding your tenancy at ${this.tenant.premises}, ${this.tenant.unit.toUpperCase()}. Please contact the property management team if you have any questions.\n\nThank you,\nKodiPoint`,
     });
   }
 
@@ -63,15 +63,15 @@ export class SendTenantMessageModalComponent {
   insertTemplate(template: 'payment' | 'maintenance' | 'receipt'): void {
     const templates = {
       payment: {
-        subject: `Payment Reminder - ${this.tenant.premises} ${this.tenant.unit}`,
-        content: `Dear ${this.tenant.name},\n\nThis is a friendly reminder regarding your rent payment for ${this.tenant.unit} at ${this.tenant.premises}. Please contact us if you have already made your payment.\n\nThank you,\nKodiPoint`,
+        subject: `Payment Reminder - ${this.tenant.premises}, ${this.tenant.unit.toUpperCase()}`,
+        content: `Dear ${this.tenant.name},\n\nThis is a friendly reminder regarding your rent payment for ${this.tenant.unit.toUpperCase()} at ${this.tenant.premises}. Please contact us if you have already made your payment.\n\nThank you,\nKodiPoint`,
       },
       maintenance: {
-        subject: `Maintenance Notice - ${this.tenant.premises} ${this.tenant.unit}`,
+        subject: `Maintenance Notice - ${this.tenant.premises}, ${this.tenant.unit.toUpperCase()}`,
         content: `Dear ${this.tenant.name},\n\nPlease be advised of scheduled maintenance at ${this.tenant.premises}. We will share any further details with you as they become available.\n\nThank you,\nKodiPoint`,
       },
       receipt: {
-        subject: `Receipt Notification - ${this.tenant.premises} ${this.tenant.unit}`,
+        subject: `Receipt Notification - ${this.tenant.premises}, ${this.tenant.unit.toUpperCase()}`,
         content: `Dear ${this.tenant.name},\n\nYour payment has been received. Thank you for your payment. Please contact the property management team if you need a copy of your receipt.\n\nThank you,\nKodiPoint`,
       },
     } as const;

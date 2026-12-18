@@ -1037,6 +1037,24 @@
   color: #94a3b8;
 }
 
+.receipt-search .clear-search-btn {
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  margin-right: 10px;
+}
+
+.receipt-search .clear-search-icon {
+  width: 18px;
+  height: 18px;
+  color: #64748b;
+  font-size: 18px;
+}
+
+:host-context(html.dark-theme) .receipt-search .clear-search-icon {
+  color: #8492a8;
+}
+
 :host-context(html.dark-theme) .date-filter-field {
   --mat-form-field-outlined-outline-color: #294056;
   --mat-form-field-outlined-hover-outline-color: #47627b;

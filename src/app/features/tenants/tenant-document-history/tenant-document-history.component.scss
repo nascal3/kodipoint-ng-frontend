@@ -225,6 +225,20 @@
   }
 }
 
+.documents-clear-search-btn {
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  margin-right: 10px;
+}
+
+.documents-clear-search-icon {
+  width: 18px;
+  height: 18px;
+  color: var(--documents-muted);
+  font-size: 18px;
+}
+
 // ─── Dark theme: filter fields ───────────────────────────────────────────────
 
 :host-context(html.dark-theme) .documents-date-field {

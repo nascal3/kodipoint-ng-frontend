@@ -93,6 +93,11 @@ export class BatchSendReceiptModalComponent {
     }
   }
 
+  clearSearch(): void {
+    this.searchQuery.set('');
+    this.searchInput$.next('');
+  }
+
   updateDateRangeStart(date: Date | null): void {
     if (date) {
       this.dateRangeStart.set(date);

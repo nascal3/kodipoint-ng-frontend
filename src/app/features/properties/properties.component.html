@@ -146,6 +146,19 @@
           [ngModel]="searchQuery()"
           (ngModelChange)="onSearchQueryChange($event)"
         />
+        @if (searchQuery()) {
+          <button
+            mat-icon-button
+            matSuffix
+            type="button"
+            class="clear-search-btn"
+            aria-label="Clear search"
+            title="Clear search"
+            (click)="onSearchQueryChange('')"
+          >
+            <mat-icon class="clear-search-icon">close</mat-icon>
+          </button>
+        }
       </mat-form-field>
 
       <div class="dropdown-wrapper">
