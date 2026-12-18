@@ -407,6 +407,20 @@
   opacity: 0.85;
 }
 
+.unit-clear-search-btn {
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  margin-right: 10px;
+}
+
+.unit-clear-search-icon {
+  width: 18px;
+  height: 18px;
+  color: var(--units-muted);
+  font-size: 18px;
+}
+
 .unit-filter-field ::ng-deep .mat-mdc-select-value,
 .unit-filter-field ::ng-deep .mat-mdc-select-arrow {
   color: var(--units-text);

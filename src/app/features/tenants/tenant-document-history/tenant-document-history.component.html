@@ -60,6 +60,19 @@
             [ngModel]="documentNumberFilter()"
             (ngModelChange)="onDocumentNumberChange($event)"
           />
+          @if (documentNumberFilter()) {
+            <button
+              mat-icon-button
+              matSuffix
+              type="button"
+              class="documents-clear-search-btn"
+              aria-label="Clear search"
+              title="Clear search"
+              (click)="onDocumentNumberChange('')"
+            >
+              <mat-icon class="documents-clear-search-icon">close</mat-icon>
+            </button>
+          }
         </mat-form-field>
       </div>
     </header>

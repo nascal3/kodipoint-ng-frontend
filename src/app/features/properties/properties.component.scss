@@ -379,6 +379,20 @@
     width: 22px;
     height: 22px;
   }
+
+  .clear-search-btn {
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    margin-right: 10px;
+  }
+
+  .clear-search-icon {
+    font-size: 18px;
+    width: 18px;
+    height: 18px;
+    color: #94a3b8;
+  }
 }
 
 .dropdown-wrapper {
@@ -464,6 +478,10 @@
 }
 
 :host-context(html.dark-theme) .search-icon {
+  color: #8492a8;
+}
+
+:host-context(html.dark-theme) .clear-search-icon {
   color: #8492a8;
 }
 

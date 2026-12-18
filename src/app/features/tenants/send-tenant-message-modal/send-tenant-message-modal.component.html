@@ -85,9 +85,13 @@
         </div>
 
         <div class="content-heading">
-          <label class="field-label" for="tenant-message-content">Message Content <span class="required-mark">*</span></label>
+          <label class="field-label" for="tenant-message-content">
+            Message Content <span class="required-mark">*</span>
+          </label>
           @if (messageForm.controls.sendSms.value) {
-            <span class="character-count">{{ messageForm.controls.content.value.length }} chars ({{ smsSegments }} SMS {{ smsSegments === 1 ? 'segment' : 'segments' }})</span>
+            <span class="character-count">
+              {{ messageForm.controls.content.value.length }} chars ({{ smsSegments }} SMS {{ smsSegments === 1 ? 'segment' : 'segments' }})
+            </span>
           }
         </div>
         <textarea
@@ -111,7 +115,6 @@
             <ng-container>
               <span class="send-button-content">
                 <mat-spinner diameter="18"></mat-spinner>
-                <span>Sending...</span>
               </span>
             </ng-container>
           } @else {

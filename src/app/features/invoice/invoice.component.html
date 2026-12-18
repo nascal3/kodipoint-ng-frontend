@@ -146,7 +146,20 @@
           </mat-form-field>
           <mat-form-field appearance="outline" class="search-field">
             <mat-icon matPrefix>search</mat-icon>
-            <input matInput placeholder="Search Tenant or Invoice Nos" [ngModel]="searchQuery()" (ngModelChange)="onSearchChange($event)" />
+            <input matInput placeholder="Search Tenant or Invoice Number" [ngModel]="searchQuery()" (ngModelChange)="onSearchChange($event)" />
+            @if (searchQuery()) {
+              <button
+                mat-icon-button
+                matSuffix
+                type="button"
+                class="clear-search-btn"
+                aria-label="Clear search"
+                title="Clear search"
+                (click)="onSearchChange('')"
+              >
+                <mat-icon class="clear-search-icon">close</mat-icon>
+              </button>
+            }
           </mat-form-field>
 
           @if (canReadInvoices()) {

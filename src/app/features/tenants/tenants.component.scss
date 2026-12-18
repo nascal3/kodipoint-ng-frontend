@@ -731,7 +731,8 @@
 
 :host-context(html.dark-theme) .ledger-select-label,
 :host-context(html.dark-theme) .ledger-filter-icon,
-:host-context(html.dark-theme) .search-icon {
+:host-context(html.dark-theme) .search-icon,
+:host-context(html.dark-theme) .clear-search-icon {
   color: #8492a8;
 }
 
@@ -858,6 +859,20 @@
   color: #64748b;
   font-size: 22px;
   text-align: center;
+}
+
+.clear-search-btn {
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  margin-right: 10px;
+}
+
+.clear-search-icon {
+  width: 18px;
+  height: 18px;
+  color: #64748b;
+  font-size: 18px;
 }
 
 .search-shortcut {
