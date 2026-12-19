@@ -3,9 +3,15 @@ import {
   ChangeDetectionStrategy,
   Component,
   ElementRef,
+  inject,
   signal,
   viewChild,
 } from '@angular/core';
+import { Router } from '@angular/router';
+import {
+  AssistantChatService,
+  ChatHistoryMessage,
+} from './assistant-chat.service';
 
 interface ChatMessage {
   role: 'assistant' | 'user';
@@ -21,20 +27,17 @@ interface ChatMessage {
 })
 export class AssistantChatComponent {
   private readonly messageList = viewChild<ElementRef<HTMLDivElement>>('messageList');
+  private readonly chatService = inject(AssistantChatService);
+  private readonly router = inject(Router);
+  private readonly history: ChatHistoryMessage[] = [];
 
   readonly isOpen = signal(false);
   readonly isLoading = signal(false);
   readonly draft = signal('');
   readonly messages = signal<ChatMessage[]>([
-    { role: 'user', text: 'Which tenants have partial payments or balances right now?' },
     {
       role: 'assistant',
-      text: 'I can help you review tenant balances, rent collected, and property occupancy.',
-    },
-    { role: 'user', text: 'Summarize total rent collected vs owed' },
-    {
-      role: 'assistant',
-      text: 'Review rent collected, outstanding balances, and payment activity across your portfolio.',
+      text: 'Hi! I can help you review tenant balances, rent collected, and property occupancy. What would you like to know?',
     },
   ]);
 
@@ -58,7 +61,7 @@ export class AssistantChatComponent {
     this.draft.set(value);
   }
 
-  sendMessage(event: SubmitEvent): void {
+  async sendMessage(event: SubmitEvent): Promise<void> {
     event.preventDefault();
     const text = this.draft().trim();
     if (!text || this.isLoading()) return;
@@ -67,15 +70,30 @@ export class AssistantChatComponent {
     this.draft.set('');
     this.isLoading.set(true);
 
-    window.setTimeout(() => {
+    this.history.push({ role: 'user', content: text });
+
+    try {
+      const response = await this.chatService.send(text, [...this.history]);
+
+      this.history.push({ role: 'assistant', content: response.message });
+      this.messages.update((messages) => [
+        ...messages,
+        { role: 'assistant', text: response.message },
+      ]);
+
+      if (response.type === 'redirect') {
+        await this.router.navigateByUrl(response.url);
+      }
+    } catch {
       this.messages.update((messages) => [
         ...messages,
         {
           role: 'assistant',
-          text: 'The assistant service is not connected yet. Your message is ready to be sent once it is configured.',
+          text: 'Sorry, I could not reach the assistant service. Please try again.',
         },
       ]);
+    } finally {
       this.isLoading.set(false);
-    }, 1400);
+    }
   }
 }
