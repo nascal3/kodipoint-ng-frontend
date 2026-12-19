@@ -153,9 +153,11 @@
 .chat-messages {
   display: flex;
   min-height: 0;
+  min-width: 0;
   flex: 1;
   flex-direction: column;
   gap: 16px;
+  overflow-x: hidden;
   overflow-y: auto;
   padding: 22px;
   scrollbar-color: #bdc9d8 transparent;
@@ -164,6 +166,7 @@
 
 .message-row {
   display: flex;
+  min-width: 0;
   align-items: flex-start;
   gap: 14px;
 }
@@ -185,8 +188,11 @@
 
 .message-bubble {
   max-width: 86%;
+  min-width: 0;
   margin: 0;
   padding: 16px 19px;
+  overflow-wrap: anywhere;
+  word-break: break-word;
   color: #29394e;
   background: #ffffff;
   border: 1px solid #dbe3ed;
@@ -270,8 +276,9 @@
   display: flex;
   min-height: 58px;
   align-items: center;
+  flex-wrap: wrap;
   gap: 9px;
-  overflow-x: auto;
+  overflow-x: hidden;
   padding: 0 22px;
   background: #f1f5fa;
   border-top: 1px solid #dce5ef;
