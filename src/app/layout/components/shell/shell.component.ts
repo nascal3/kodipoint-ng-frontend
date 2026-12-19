@@ -1,15 +1,16 @@
-import {ChangeDetectionStrategy, Component, inject, signal} from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { Router, RouterOutlet } from '@angular/router';
 import { HeaderComponent } from '../header/header.component';
 import { SidebarComponent } from '../sidebar/sidebar.component';
 import { AuthTokenService } from '@app/core/services/auth-token.service';
-import {UserService} from '@app/core/services/user.service';
+import { UserService } from '@app/core/services/user.service';
 import { InvoiceService } from '@app/features/invoice/services/invoice.service';
+import { AssistantChatComponent } from '../assistant-chat/assistant-chat.component';
 
 @Component({
   selector: 'app-shell',
   standalone: true,
-  imports: [RouterOutlet, HeaderComponent, SidebarComponent],
+  imports: [RouterOutlet, HeaderComponent, SidebarComponent, AssistantChatComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './shell.component.html',
   styleUrl: './shell.component.scss',
