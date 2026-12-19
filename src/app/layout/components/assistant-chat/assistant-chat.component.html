@@ -50,7 +50,14 @@
               </svg>
             </span>
           }
-          <p class="message-bubble">{{ message.text }}</p>
+          @if (message.role === 'assistant') {
+            <div
+              class="message-bubble message-markdown"
+              [innerHTML]="message.html"
+            ></div>
+          } @else {
+            <p class="message-bubble">{{ message.text }}</p>
+          }
         </div>
       }
       @if (isLoading()) {

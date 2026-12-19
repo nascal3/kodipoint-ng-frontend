@@ -1,3 +1,5 @@
+import { marked } from 'marked';
+import DOMPurify from 'dompurify';
 import {
   afterRenderEffect,
   ChangeDetectionStrategy,
@@ -7,6 +9,7 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
+import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
 import { Router } from '@angular/router';
 import {
   AssistantChatService,
@@ -16,6 +19,7 @@ import {
 interface ChatMessage {
   role: 'assistant' | 'user';
   text: string;
+  html?: SafeHtml;
 }
 
 @Component({
@@ -29,6 +33,7 @@ export class AssistantChatComponent {
   private readonly messageList = viewChild<ElementRef<HTMLDivElement>>('messageList');
   private readonly chatService = inject(AssistantChatService);
   private readonly router = inject(Router);
+  private readonly sanitizer = inject(DomSanitizer);
   private readonly history: ChatHistoryMessage[] = [];
 
   readonly isOpen = signal(false);
@@ -38,6 +43,9 @@ export class AssistantChatComponent {
     {
       role: 'assistant',
       text: 'Hi! I can help you review tenant balances, rent collected, and property occupancy. What would you like to know?',
+      html: this.renderMarkdown(
+        'Hi! I can help you review tenant balances, rent collected, and property occupancy. What would you like to know?',
+      ),
     },
   ]);
 
@@ -78,22 +86,36 @@ export class AssistantChatComponent {
       this.history.push({ role: 'assistant', content: response.message });
       this.messages.update((messages) => [
         ...messages,
-        { role: 'assistant', text: response.message },
+        {
+          role: 'assistant',
+          text: response.message,
+          html: this.renderMarkdown(response.message),
+        },
       ]);
 
       if (response.type === 'redirect') {
         await this.router.navigateByUrl(response.url);
       }
     } catch {
+      const errorText =
+        'Sorry, I could not reach the assistant service. Please try again.';
       this.messages.update((messages) => [
         ...messages,
         {
           role: 'assistant',
-          text: 'Sorry, I could not reach the assistant service. Please try again.',
+          text: errorText,
+          html: this.renderMarkdown(errorText),
         },
       ]);
     } finally {
       this.isLoading.set(false);
     }
+  }
+
+  private renderMarkdown(text: string): SafeHtml {
+    const html = DOMPurify.sanitize(
+      marked.parse(text, { async: false, breaks: true, gfm: true }) as string,
+    );
+    return this.sanitizer.bypassSecurityTrustHtml(html);
   }
 }
