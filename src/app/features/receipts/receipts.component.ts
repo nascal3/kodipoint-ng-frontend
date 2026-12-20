@@ -1,8 +1,10 @@
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, computed, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { PageEvent } from '@angular/material/paginator';
 import { ActivatedRoute, RouterLink } from '@angular/router';
+import { skip } from 'rxjs';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MATERIAL_MODULES } from '@app/shared/material.imports';
 import { DATE_RANGE_DATE_PROVIDERS } from '../dashboard/components/date-range-date-adapter';
 import { ReceiptService } from './services/receipt.service';
@@ -32,6 +34,7 @@ export class ReceiptsComponent {
   private readonly snackbar = inject(SnackbarService);
   private readonly permissionsService = inject(PermissionsService);
   private readonly route = inject(ActivatedRoute);
+  private readonly destroyRef = inject(DestroyRef);
 
   readonly receipts = this.receiptService.getReceipts;
   readonly pagination = this.receiptService.getPagination;
@@ -93,6 +96,18 @@ export class ReceiptsComponent {
       this.linkedSearch.set(search);
       this.searchQuery.set(search);
     }
+
+    this.route.queryParamMap
+      .pipe(skip(1), takeUntilDestroyed(this.destroyRef))
+      .subscribe((params) => {
+        const nextSearch = params.get('search') ?? '';
+        this.linkedSearch.set(nextSearch || null);
+        if (nextSearch !== this.searchQuery()) {
+          this.searchQuery.set(nextSearch);
+          this.page.set(1);
+          this.loadReceipts();
+        }
+      });
 
     this.loadReceipts();
   }

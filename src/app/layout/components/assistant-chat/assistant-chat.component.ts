@@ -94,7 +94,19 @@ export class AssistantChatComponent {
       ]);
 
       if (response.type === 'redirect') {
-        await this.router.navigateByUrl(response.url);
+        const navigated = await this.router.navigateByUrl(response.url);
+        if (!navigated) {
+          const errorText =
+            'I tried to open that page, but the link was invalid.';
+          this.messages.update((messages) => [
+            ...messages,
+            {
+              role: 'assistant',
+              text: errorText,
+              html: this.renderMarkdown(errorText),
+            },
+          ]);
+        }
       }
     } catch {
       const errorText =

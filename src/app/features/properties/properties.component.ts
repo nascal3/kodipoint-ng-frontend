@@ -1,11 +1,12 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, ViewChild, inject, OnInit, signal } from '@angular/core';
 import {CommonModule, NgOptimizedImage} from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { ActivatedRoute } from '@angular/router';
 import { MATERIAL_MODULES } from '@app/shared/material.imports';
 import { PropertyService } from '@app/features/properties/services/properties.service';
 import { DashboardService } from '@app/features/dashboard/services/dashboard.service';
 import { Country, PropertyItem, propertyUseType } from '@app/features/properties/models/properties.models';
-import { EMPTY, Subject, catchError, debounceTime, map, merge, of, switchMap, forkJoin } from 'rxjs';
+import { EMPTY, Subject, catchError, debounceTime, map, merge, of, skip, switchMap, forkJoin } from 'rxjs';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { AddPropertyModalComponent } from '@app/features/properties/add-property-modal/add-property-modal.component';
 import { PropertyChargesModalComponent } from '@app/features/properties/property-charges-modal/property-charges-modal.component';
@@ -41,6 +42,7 @@ export class PropertiesComponent implements OnInit {
   private readonly dashboardService = inject(DashboardService);
   private readonly snackbarService = inject(SnackbarService);
   private readonly permissionsService = inject(PermissionsService);
+  private readonly route = inject(ActivatedRoute);
   private readonly destroyRef = inject(DestroyRef);
   @ViewChild(PropertyUnitsModalComponent) private readonly unitsModal?: PropertyUnitsModalComponent;
   private readonly propertyFiltersChanged = new Subject<void>();
@@ -140,6 +142,22 @@ export class PropertiesComponent implements OnInit {
     this.permissionsService.loadPermissions().subscribe({
       error: (error) => console.error('Failed to load permissions:', error),
     });
+
+    const initialSearch = this.route.snapshot.queryParamMap.get('search') ?? '';
+    if (initialSearch) {
+      this.searchQuery.set(initialSearch);
+    }
+
+    this.route.queryParamMap
+      .pipe(skip(1), takeUntilDestroyed(this.destroyRef))
+      .subscribe((params) => {
+        const search = params.get('search') ?? '';
+        if (search !== this.searchQuery()) {
+          this.searchQuery.set(search);
+          this.propertyFiltersChanged.next();
+        }
+      });
+
     this.watchPropertyFilters();
     this.watchKpiRefresh();
     this.loadCountries();
