@@ -5,7 +5,7 @@
     <section class="panel identity-card">
       <div class="profile-avatar">{{ profileInitials() }}</div>
       <h2>{{ profileName() }}</h2>
-      <span class="role-badge">{{ userProfile()?.role || '—' }}</span>
+      <span class="role-badge">{{ roleBadgeLabel() }}</span>
 
       <dl class="profile-meta">
         <div><dt>Organization</dt><dd>{{ organization()?.name || userProfile()?.organization || profileName() }}</dd></div>

@@ -92,6 +92,11 @@ export class ProfileSettingsComponent implements OnInit {
     const user = this.userProfile();
     return user ? `${user.firstName} ${user.lastName}`.trim() : '';
   });
+  readonly roleBadgeLabel = computed(() => {
+    const user = this.userProfile();
+    if (!user) return '—';
+    return user.is_owner ? 'Administrator' : 'Member';
+  });
   readonly daysSincePasswordUpdate = computed(() => {
     const user = this.userProfile();
     if (!user?.passwordUpdatedAt) return 0;

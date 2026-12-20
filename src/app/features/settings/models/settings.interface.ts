@@ -7,6 +7,7 @@ export interface UserProfileResponse {
   email: string;
   firstName: string;
   id: string;
+  is_owner?: boolean;
   lastName: string;
   organization: string | null;
   passwordUpdatedAt: string | null;
