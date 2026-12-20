@@ -1,9 +1,10 @@
-import { ChangeDetectionStrategy, Component, computed, effect, inject, signal } from '@angular/core';
-import { ActivatedRoute, RouterLink } from '@angular/router';
+import { ChangeDetectionStrategy, Component, DestroyRef, computed, effect, inject, signal } from '@angular/core';
+import { ActivatedRoute, ParamMap, RouterLink } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { PageEvent } from '@angular/material/paginator';
-import { debounceTime, distinctUntilChanged, Subject } from 'rxjs';
+import { debounceTime, distinctUntilChanged, skip, Subject } from 'rxjs';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MATERIAL_MODULES } from '@app/shared/material.imports';
 import { InvoiceService } from './services/invoice.service';
 import { ReceiptService } from '../receipts/services/receipt.service';
@@ -40,6 +41,7 @@ export class InvoiceComponent {
   private readonly snackbarService = inject(SnackbarService);
   private readonly permissionsService = inject(PermissionsService);
   private readonly route = inject(ActivatedRoute);
+  private readonly destroyRef = inject(DestroyRef);
   private readonly searchInput$ = new Subject<string>();
 
   readonly invoices = this.invoiceService.getInvoices;
@@ -63,13 +65,19 @@ export class InvoiceComponent {
       error: (error) => console.error('Failed to load permissions:', error),
     });
 
-    const invoiceSearch = this.route.snapshot.queryParamMap.get('search');
-    if (invoiceSearch) {
-      this.searchQuery.set(invoiceSearch);
-    }
+    this.applyQueryParams(this.route.snapshot.queryParamMap);
 
     this.loadInvoiceSummary();
     this.loadInvoices();
+
+    this.route.queryParamMap
+      .pipe(skip(1), takeUntilDestroyed(this.destroyRef))
+      .subscribe((params) => {
+        if (this.applyQueryParams(params)) {
+          this.page.set(1);
+          this.loadInvoices();
+        }
+      });
 
     this.searchInput$
       .pipe(debounceTime(300), distinctUntilChanged())
@@ -135,6 +143,18 @@ export class InvoiceComponent {
 
   loadInvoices(): void {
     this.invoiceService.loadInvoices(this.buildQueryParams());
+  }
+
+  private applyQueryParams(params: ParamMap): boolean {
+    const search = params.get('search') ?? '';
+    const statusParam = (params.get('status') ?? '').toUpperCase();
+    const status = this.filterOptions.some((option) => option.value === statusParam)
+      ? statusParam
+      : 'all';
+    const changed = search !== this.searchQuery() || status !== this.selectedFilter();
+    this.searchQuery.set(search);
+    this.selectedFilter.set(status);
+    return changed;
   }
 
   onFilterChange(value: string): void {
