@@ -73,7 +73,7 @@
                 <strong>
                   {{ memberName(member) }}
                   @if (member.isOwner) {
-                    <span class="owner-label">Owner</span>
+                    <span class="owner-label">Administrator</span>
                   }
                 </strong>
                 <span>{{ member.user.email }}</span>
@@ -110,16 +110,20 @@
         <ng-container matColumnDef="permissions">
           <th mat-header-cell *matHeaderCellDef scope="col">Permissions</th>
           <td mat-cell class="permissions-cell" *matCellDef="let member">
-            <button
-              mat-stroked-button
-              type="button"
-              class="permissions-button"
-              [attr.aria-label]="'Manage permissions for ' + memberName(member)"
-              (click)="openPermissions(member)">
-              <mat-icon class="material-symbol" aria-hidden="true">admin_panel_settings</mat-icon>
-              <span>Permissions</span>
-              <span class="permission-count">{{ member.permissions.length }}</span>
-            </button>
+            @if (!member.isOwner) {
+              <button
+                mat-stroked-button
+                type="button"
+                class="permissions-button"
+                [attr.aria-label]="'Manage permissions for ' + memberName(member)"
+                (click)="openPermissions(member)">
+                <mat-icon class="material-symbol" aria-hidden="true">admin_panel_settings</mat-icon>
+                <span>Permissions</span>
+                <span class="permission-count">{{ member.permissions.length }}</span>
+              </button>
+            } @else {
+              <span class="owner-actions-placeholder" aria-hidden="true">--</span>
+            }
           </td>
         </ng-container>
 

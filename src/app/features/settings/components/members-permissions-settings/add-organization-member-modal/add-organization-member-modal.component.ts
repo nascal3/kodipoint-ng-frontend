@@ -13,7 +13,7 @@ import {
   OrganizationPermission,
 } from '../../../models/settings.interface';
 import { SettingsService } from '../../../services/settings.service';
-import { groupOrganizationPermissions } from '../permission-groups';
+import { groupOrganizationPermissions, toggleLinkedPermission } from '../permission-groups';
 
 const DEFAULT_PERMISSIONS = ['properties:read', 'tenants:read', 'reports:read'];
 
@@ -176,13 +176,7 @@ export class AddOrganizationMemberModalComponent {
   }
 
   togglePermission(permission: string, checked: boolean): void {
-    this.selectedPermissions.update((current) =>
-      checked
-        ? current.includes(permission)
-          ? current
-          : [...current, permission]
-        : current.filter((item) => item !== permission),
-    );
+    this.selectedPermissions.update((current) => toggleLinkedPermission(current, permission, checked));
   }
 
   removePermission(permission: string): void {

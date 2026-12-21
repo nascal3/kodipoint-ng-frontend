@@ -8,7 +8,7 @@ import { PermissionsService } from '@app/core/services/permissions.service';
 import { SnackbarService } from '@app/shared/components/snackbar/snackbar.service';
 import { OrganizationMember, OrganizationPermission } from '../../../models/settings.interface';
 import { SettingsService } from '../../../services/settings.service';
-import { groupOrganizationPermissions } from '../permission-groups';
+import { groupOrganizationPermissions, toggleLinkedPermission } from '../permission-groups';
 
 @Component({
   selector: 'app-member-permissions-modal',
@@ -80,13 +80,7 @@ export class MemberPermissionsModalComponent implements OnInit {
   }
 
   togglePermission(permission: string, checked: boolean): void {
-    this.selectedPermissions.update((current) =>
-      checked
-        ? current.includes(permission)
-          ? current
-          : [...current, permission]
-        : current.filter((item) => item !== permission),
-    );
+    this.selectedPermissions.update((current) => toggleLinkedPermission(current, permission, checked));
   }
 
   removePermission(permission: string): void {
