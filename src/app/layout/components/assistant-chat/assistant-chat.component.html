@@ -110,6 +110,9 @@
     type="button"
     [attr.aria-label]="isOpen() ? 'Close KodiPoint AI chat' : 'Open KodiPoint AI chat'"
     [attr.aria-expanded]="isOpen()"
+    matTooltip="KodiPoint AI assistant"
+    matTooltipPosition="above"
+    [matTooltipDisabled]="isOpen()"
     (click)="toggle()"
   >
     @if (isOpen()) {

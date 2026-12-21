@@ -1,3 +1,4 @@
+import { MatTooltipModule } from '@angular/material/tooltip';
 import { marked } from 'marked';
 import DOMPurify from 'dompurify';
 import {
@@ -26,6 +27,7 @@ interface ChatMessage {
   selector: 'app-assistant-chat',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [MatTooltipModule],
   templateUrl: './assistant-chat.component.html',
   styleUrl: './assistant-chat.component.scss',
 })
