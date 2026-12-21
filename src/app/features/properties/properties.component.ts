@@ -178,6 +178,8 @@ export class PropertiesComponent implements OnInit {
     return `${negative ? '-' : ''}${digits.replace(/\B(?=(\d{3})+(?!\d))/g, ',')}${fraction}`;
   }
 
+  readonly placeholderAvatar = 'avatar/placeholder.svg';
+
   getTenantAvatars(property: PropertyItem): string[] {
     const avatars = [...this.tenantAvatars()];
     let seed = 0;
@@ -190,6 +192,14 @@ export class PropertiesComponent implements OnInit {
       [avatars[i], avatars[j]] = [avatars[j], avatars[i]];
     }
     return avatars.slice(0, 4);
+  }
+
+  onAvatarError(event: Event): void {
+    const img = event.target as HTMLImageElement;
+    if (!img.dataset['fallback']) {
+      img.dataset['fallback'] = 'true';
+      img.src = this.placeholderAvatar;
+    }
   }
 
   getPropertyImage(property: PropertyItem): string {

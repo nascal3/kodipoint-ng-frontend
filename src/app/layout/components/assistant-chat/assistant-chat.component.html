@@ -62,7 +62,7 @@
       }
       @if (isLoading()) {
         <div class="message-row loading-row" role="status" aria-label="Assistant is thinking">
-          <span class="message-mark loading-mark" aria-hidden="true">
+          <span class="message-mark loading-mark fix-margins" aria-hidden="true">
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <path d="M20 11a8 8 0 1 0 1 4" />
               <path d="M20 5v6h-6" />
@@ -105,11 +105,15 @@
     </form>
   </div>
   <button
+    #chatLauncher
     class="chat-launcher"
     [class.is-expanded]="isOpen()"
     type="button"
     [attr.aria-label]="isOpen() ? 'Close KodiPoint AI chat' : 'Open KodiPoint AI chat'"
     [attr.aria-expanded]="isOpen()"
+    matTooltip="KodiPoint AI assistant"
+    matTooltipPosition="above"
+    [matTooltipDisabled]="isOpen()"
     (click)="toggle()"
   >
     @if (isOpen()) {

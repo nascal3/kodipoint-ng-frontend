@@ -138,6 +138,10 @@ export class MembersPermissionsSettingsComponent implements OnInit {
   }
 
   openPermissions(member: OrganizationMember): void {
+    if (member.isOwner) {
+      return;
+    }
+
     this.dialog
       .open<MemberPermissionsModalComponent, { member: OrganizationMember }, string[]>(
         MemberPermissionsModalComponent,

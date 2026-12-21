@@ -379,10 +379,11 @@
                   @if (property.occupiedUnits > 0) {
                     @for (avatar of getTenantAvatars(property); track $index) {
                       <img
-                        [src]="avatar"
+                        [src]="avatar || placeholderAvatar"
                         alt=""
                         class="tenant-avatar"
                         loading="lazy"
+                        (error)="onAvatarError($event)"
                       />
                     }
                   }
